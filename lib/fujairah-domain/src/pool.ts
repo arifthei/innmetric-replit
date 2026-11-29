@@ -158,23 +158,33 @@ type Pool = {
 };
 const initial: Pool = { cycle: null, completedCycles: [] };
 
-function current(context: DomainContext<null>, revision: number) {
+function current(
+  context: DomainContext<null>,
+  revision: number,
+  includeEnded = false,
+) {
   const pool = (context.data as Pool | null) ?? initial;
-  if (!pool.cycle || pool.cycle.revision !== revision) {
+  const cycle =
+    pool.cycle?.revision === revision
+      ? pool.cycle
+      : includeEnded
+        ? pool.completedCycles.find((item) => item.revision === revision)
+        : undefined;
+  if (!cycle) {
     throw new FujairahError(
       409,
       "cycle_changed",
       "Review the current future installment cycle.",
     );
   }
-  if (pool.cycle.receipt) {
+  if (cycle.receipt) {
     throw new FujairahError(
       409,
       "cycle_closed",
       "This simulated installment has already been cleared.",
     );
   }
-  return { pool, cycle: pool.cycle };
+  return { pool, cycle };
 }
 
 export const poolModule: FujairahModule = {
@@ -194,23 +204,26 @@ export const poolModule: FujairahModule = {
             );
           }
           const pool = (data as Pool | null) ?? initial;
-          const prior = pool.cycle?.receipt
-            ? pool.cycle
-            : pool.completedCycles.at(-1);
+          const today = at.slice(0, 10);
+          const ended =
+            pool.cycle && (pool.cycle.receipt || pool.cycle.endsOn <= today)
+              ? pool.cycle
+              : null;
+          const prior = ended ?? pool.completedCycles.at(-1);
           if (
-            payload.startsOn <= at.slice(0, 10) ||
+            payload.startsOn <= today ||
             (prior && payload.startsOn <= prior.endsOn)
           ) {
             throw new FujairahError(
               409,
               "invalid_cycle",
-              "Choose a future installment cycle after any cleared cycle.",
+              "Choose a future installment cycle after any ended cycle.",
             );
           }
           return {
             data: {
-              completedCycles: pool.cycle?.receipt
-                ? [...pool.completedCycles, pool.cycle]
+              completedCycles: ended
+                ? [...pool.completedCycles, ended]
                 : pool.completedCycles,
               cycle: {
                 ...payload,
@@ -295,7 +308,7 @@ export const poolModule: FujairahModule = {
               "Only the Department can record a simulated cleared receipt.",
             );
           }
-          const { pool, cycle } = current(context, payload.cycleRevision);
+          const { pool, cycle } = current(context, payload.cycleRevision, true);
           if (cycle.assessment?.revision !== payload.assessmentRevision) {
             throw new FujairahError(
               409,
@@ -310,19 +323,25 @@ export const poolModule: FujairahModule = {
               "The simulated installment must be eligible and the cycle ended.",
             );
           }
-          return {
-            data: {
-              ...pool,
-              cycle: {
-                ...cycle,
-                receipt: {
-                  receiptRef: `demo-pool-receipt-${version}`,
-                  at,
-                  amountMinor: cycle.assessment.proposedMinor,
-                  status: "simulated_cleared",
-                },
-              },
+          const cleared: Cycle = {
+            ...cycle,
+            receipt: {
+              receiptRef: `demo-pool-receipt-${version}`,
+              at,
+              amountMinor: cycle.assessment.proposedMinor,
+              status: "simulated_cleared",
             },
+          };
+          return {
+            data:
+              pool.cycle === cycle
+                ? { ...pool, cycle: cleared }
+                : {
+                    ...pool,
+                    completedCycles: pool.completedCycles.map((item) =>
+                      item === cycle ? cleared : item,
+                    ),
+                  },
             reason:
               "Department recorded a simulated future receipt; no funds moved.",
           };
