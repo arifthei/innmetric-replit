@@ -346,8 +346,9 @@ function PilotCard({
       {offer && (
         <>
           <p>
-            Pilot: {amount(offer.priceMinor)} · Then{" "}
-            {amount(offer.monthlyPriceMinor, "USD")}/month
+            Pilot: {amount(offer.priceMinor)}
+            {subscription.status !== "cancelled" &&
+              ` · Then ${amount(offer.monthlyPriceMinor, "USD")}/month`}
           </p>
           {!ended && subscription.status === "pending" && (
             <p>
