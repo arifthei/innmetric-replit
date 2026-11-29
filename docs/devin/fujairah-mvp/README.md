@@ -4,7 +4,9 @@ Start with [the first session prompt](SESSIONS.md#1-hotel-case-and-retest). Read
 
 ## What to build first
 
-Use one sample hotel to show a broken guest booking path, hotel approval, a repair and a repeat check. Add a cost worksheet and independent review after that path works. Repeat the same path for a second sample hotel. The paid work and contribution terms belong to a later phase.
+Use one sample hotel to show a broken guest booking path, hotel approval, a repair and a repeat check. Add a cost worksheet and independent review after that path works. Repeat it for a second sample hotel. Treat the opening of `/collab/` as a short presentation about the hotel service, room-based prices and the proposed Fujairah programme. Keep operational controls in a separate preview.
+
+After the free pilot, Standard costs USD 7.49 per room per month and Premium costs USD 9.79. A paid hotel agreement can also specify a performance fee on independently verified cost savings and incremental room revenue. A future supplier fund would receive one-way transfers from InnMetric’s own collected service income. The Department decides how the fund is held and used.
 
 ## Code that exists today
 
@@ -16,7 +18,7 @@ Use one sample hotel to show a broken guest booking path, hotel approval, a repa
 | [`demo-api.ts`](../../../artifacts/innmetric-pitch/src/lib/demo-api.ts) and [`programme-demo.ts`](../../../artifacts/api-server/src/routes/programme-demo.ts) | Vite client and Express demo API. The `X-Demo-Session` identifier and role picker simulate roles. A pilot API needs server-verified identity and hotel membership. |
 | [`innmetric` website](https://github.com/arifthei/innmetric) | `web/collab.source.json` pins the source commit. Its staging script builds the UI and copies the matching rules and fixtures to Netlify. The deployed demo API stores synthetic sessions in Netlify Blobs. |
 
-Develop the pilot in an isolated preview with synthetic data. Use a distinct route and store before installing access for real participants. The public demo currently uses fictional examples and must stay available while pilot work is under review. The website's production pin changes only as part of a separately approved release. A quick fix to public demo wording cannot substitute for changing the underlying cash transaction.
+Develop the pilot in an isolated preview with synthetic data. Use a distinct route and store before enabling access for real participants. Keep the old hotel-funded ledger and walkthrough out of the new public story. Any retained historical fixture belongs in a clearly marked development environment. When publishing a replacement, update the website’s production pin and retire its old public demo, action and export endpoints. Verify the public landing and direct partner URLs in the same release.
 
 ## Working setup
 
