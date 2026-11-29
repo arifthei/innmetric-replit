@@ -315,7 +315,6 @@ export function createRuntime({
       propertyId === undefined
         ? session.properties.filter((item) => canView(actor, item.id))
         : [scopedProperty(session, actor, propertyId)];
-    const ids = new Set(properties.map((item) => item.id));
     const showProgramme = propertyId === undefined && canViewProgramme(actor);
     const programme: [string, JsonValue][] = [];
     if (showProgramme) {
@@ -329,28 +328,47 @@ export function createRuntime({
         if (view !== undefined) programme.push([extension.id, view]);
       }
     }
+    const programmeView = Object.fromEntries(programme);
+    const propertyViews = properties.map((property) => {
+      const visible: [string, JsonValue][] = [];
+      for (const extension of modules) {
+        if (extension.scope !== "property") continue;
+        const view = extension.project?.({
+          actor,
+          property,
+          data: session.extensions[extension.id]?.[property.id] ?? null,
+        });
+        if (view !== undefined) visible.push([extension.id, view]);
+      }
+      return { ...property, extensions: Object.fromEntries(visible) };
+    });
+    const viewsById = new Map(
+      propertyViews.map((property) => [property.id, property.extensions]),
+    );
+    const events = session.events.flatMap((event) => {
+      const visible =
+        event.propertyId === null
+          ? showProgramme
+            ? programmeView
+            : undefined
+          : viewsById.get(event.propertyId);
+      if (!visible) return [];
+      const extension = actions.get(event.action);
+      if (!extension)
+        return Object.hasOwn(enrollmentActions, event.action) ? [event] : [];
+      if (!Object.hasOwn(visible, extension.id)) return [];
+      return actor.role === "hotel"
+        ? [{ ...event, reason: "Module action recorded.", evidenceRefs: [] }]
+        : [event];
+    });
     return {
       contractVersion,
       dataMode: session.dataMode,
       version: session.version,
       viewer: { id: actor.id, role: actor.role },
-      programme: Object.fromEntries(programme),
-      properties: properties.map((property) => {
-        const visible: [string, JsonValue][] = [];
-        for (const extension of modules) {
-          if (extension.scope !== "property") continue;
-          const view = extension.project?.({
-            actor,
-            property,
-            data: session.extensions[extension.id]?.[property.id] ?? null,
-          });
-          if (view !== undefined) visible.push([extension.id, view]);
-        }
-        return { ...property, extensions: Object.fromEntries(visible) };
-      }),
-      events: session.events.filter((event) =>
-        event.propertyId === null ? showProgramme : ids.has(event.propertyId),
-      ),
+      programme: programmeView,
+      properties: propertyViews,
+      events,
     };
   }
 
