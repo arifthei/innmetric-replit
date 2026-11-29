@@ -261,6 +261,8 @@ export function createRuntime({
                 session.extensions[extension.id]?.[prepared.property.id] ??
                 null,
               documents: adapters.documents,
+              extensionData: (id) =>
+                session.extensions[id]?.[prepared.property.id] ?? null,
             },
             updated.property.track,
           );
@@ -278,6 +280,7 @@ export function createRuntime({
         at,
         version,
         data: session.extensions[extension.id]?.[key] ?? null,
+        extensionData: (id: string) => session.extensions[id]?.[key] ?? null,
         documents: adapters.documents,
       };
       const updated =

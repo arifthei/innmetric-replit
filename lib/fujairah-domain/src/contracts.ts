@@ -97,6 +97,7 @@ export interface DomainContext<ScopeProperty> {
   readonly version: number;
   readonly property: ScopeProperty;
   readonly data: JsonValue;
+  readonly extensionData: (id: string) => JsonValue;
   readonly documents: DocumentAdapter;
 }
 

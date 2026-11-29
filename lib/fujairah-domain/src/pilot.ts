@@ -40,7 +40,7 @@ export type Participation = {
   readonly offer: Offer;
 };
 
-type PilotState = {
+export type PilotState = {
   readonly offer: Offer | null;
   readonly participation: Participation | null;
   readonly findings: readonly Finding[];

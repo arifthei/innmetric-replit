@@ -524,10 +524,12 @@ function Findings({
 
 function Worksheet({
   worksheet,
+  pilot,
   role,
   run,
 }: {
   worksheet?: WorksheetView;
+  pilot: Pilot;
   role: DemoRole;
   run: Run;
 }) {
@@ -537,6 +539,12 @@ function Worksheet({
       role.startsWith("hotel-") ? "hotel" : (role as "operator" | "department")
     ];
   const measurement = worksheet?.measurement;
+  const canPrepare =
+    pilot.participation &&
+    (worksheet ||
+      pilot.findings.some(({ proposals }) =>
+        proposals.some(({ retests }) => retests.length > 0),
+      ));
   return (
     <Card
       title="Measurement and reconciliation"
@@ -604,25 +612,32 @@ function Worksheet({
       ) : (
         <p>No worksheet prepared.</p>
       )}
-      {role === "operator" && (
-        <div className="fujairah-controls">
-          <label>
-            Example
-            <select
-              className="role-select"
-              value={scenario}
-              onChange={(event) => setScenario(event.target.value)}
-            >
-              <option value="comparable">Comparable</option>
-              <option value="indicative">Indicative</option>
-              <option value="verify_only">Verify only</option>
-            </select>
-          </label>
-          <Button onClick={() => run("measurement.record", { scenario })}>
-            {worksheet ? "Replace worksheet" : "Prepare worksheet"}
-          </Button>
-        </div>
-      )}
+      {role === "operator" &&
+        (canPrepare ? (
+          <div className="fujairah-controls">
+            <label>
+              Example
+              <select
+                className="role-select"
+                value={scenario}
+                onChange={(event) => setScenario(event.target.value)}
+              >
+                <option value="comparable">Comparable</option>
+                <option value="indicative">Indicative</option>
+                <option value="verify_only">Verify only</option>
+              </select>
+            </label>
+            <Button onClick={() => run("measurement.record", { scenario })}>
+              {worksheet ? "Replace worksheet" : "Prepare worksheet"}
+            </Button>
+          </div>
+        ) : (
+          <p>
+            {pilot.participation
+              ? "Record a repair retest before preparing a worksheet."
+              : "Sign pilot terms before preparing a worksheet."}
+          </p>
+        ))}
     </Card>
   );
 }
@@ -982,6 +997,7 @@ export function FujairahApp() {
                     <Findings pilot={pilot} role={role} run={propertyAction} />
                     <Worksheet
                       key={property.id + "-worksheet"}
+                      pilot={pilot}
                       worksheet={
                         property.extensions.measurement as
                           WorksheetView | undefined
