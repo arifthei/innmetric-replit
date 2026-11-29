@@ -214,7 +214,7 @@ export const poolModule: FujairahModule = {
             if (!cycle) continue;
             if (cycle.receipt || cycle.endsOn <= today) {
               completedCycles.push(cycle);
-            } else if (cycle.assessment && cycle.startsOn <= today) {
+            } else if (cycle.startsOn <= today) {
               activeCycle = cycle;
             }
           }
