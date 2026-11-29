@@ -47,11 +47,11 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await role("operator");
   await clickButton("Apply approved repair");
   await clickButton("Record clear retest");
-  await clickButton("Prepare worksheet");
-  await visible("Review inputs");
   await clickButton("Simulate day 45");
   await visible("Subscription: Active");
   await visible("Results are read-only.");
+  await clickButton("Prepare worksheet");
+  await visible("Review inputs");
   await role("hotel-cove");
   await clickButton("Cancel subscription");
   await visible("Subscription: Cancelled");
