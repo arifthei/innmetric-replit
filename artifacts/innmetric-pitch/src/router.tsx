@@ -1,6 +1,7 @@
-import { Route, Router, Switch } from 'wouter';
+import { lazy, Suspense } from 'react';
+import { Route, Router, Switch, useSearch } from 'wouter';
 
-import App from './ProgrammeApp';
+import { PitchOverview } from './PitchOverview';
 import { IreckonuPitch } from './partners/Ireckonu';
 import { TorusLegacyPitch } from './partners/TorusLegacy';
 import { APP_BASE, PARTNER_ROUTES } from './partners/routes';
@@ -19,13 +20,32 @@ function canonicalizePath() {
 
 canonicalizePath();
 
+// The earlier hotel-funded simulation is for local regression checks only.
+// Production builds cannot enable it, even with the query or env flag present.
+const LegacyWorkspace = import.meta.env.DEV && import.meta.env.VITE_ENABLE_LEGACY_WORKSPACE === 'true'
+  ? lazy(() => import('./ProgrammeApp'))
+  : null;
+
+function PresentationEntry() {
+  const search = useSearch();
+  if (LegacyWorkspace && new URLSearchParams(search).get('workspace') === 'legacy') {
+    return (
+      <>
+        <p className="demo-banner" role="note">Legacy workspace — earlier hotel-funded model. Not the current InnMetric proposal.</p>
+        <Suspense fallback={<p>Loading legacy workspace…</p>}><LegacyWorkspace /></Suspense>
+      </>
+    );
+  }
+  return <PitchOverview />;
+}
+
 export function DemoRouter() {
   return (
     <Router base={APP_BASE}>
       <Switch>
         <Route path="/partners/ireckonu" component={IreckonuPitch} />
         <Route path="/partners/torus-legacy" component={TorusLegacyPitch} />
-        <Route component={App} />
+        <Route component={PresentationEntry} />
       </Switch>
     </Router>
   );

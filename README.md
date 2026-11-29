@@ -1,8 +1,8 @@
 # InnMetric Programme Demo
 
-A synthetic hotel-discovery and service-coordination demo for a proposed Tourism Department programme, with a separate InnMetric commercial-services workflow.
+The source for the public InnMetric presentation at `/collab/`. The opening covers hotel booking checks, room-based subscription prices and the proposed supplier fund. It includes a fictional hotel example.
 
-**This is demonstration software, not a live government programme or financial service.** Evidence, role identities, receipts and payments are simulated. No government affiliation, verified real-world savings or live financial integration is established.
+An earlier hotel-funded workspace is available in development for regression checks. Its records and payments are simulated. The current proposal describes future contributions from InnMetric’s own collected service income.
 
 ## Start here
 
@@ -112,9 +112,13 @@ pnpm --filter @workspace/api-server run test
 DEMO_API_BASE=http://localhost:8080/api \
   pnpm --filter @workspace/api-server run test:integration
 
-# Browser journey; requires both services behind the shared-origin proxy
-# Set DEMO_WEB_URL if your proxy does not listen at localhost:80.
+# Public presentation and partner routes. No programme API is required.
+# Set DEMO_WEB_URL to your local public build or Vite entry.
 pnpm --filter @workspace/innmetric-pitch run test:browser
+
+# Earlier hotel-funded workspace. Requires Vite dev mode and the same-origin demo API.
+# Start Vite with VITE_ENABLE_LEGACY_WORKSPACE=true before running this check.
+pnpm --filter @workspace/innmetric-pitch run test:browser:legacy
 
 # Build the API and demo frontend
 pnpm --filter @workspace/api-server run build
@@ -131,7 +135,7 @@ PORT=4173 BASE_PATH=/collab/ VITE_DEMO_API_BASE=/collab/api \
   pnpm --filter @workspace/innmetric-pitch run build
 ```
 
-`VITE_DEMO_API_BASE` defaults to `/api`, so the Replit build above is unchanged. On innmetric.com the Netlify build uses the same pinned revision for the interface, demo rules and fixtures. A Netlify function saves each simulated session. Running the hosted pitch requires only a browser. Routes are `/`, `/partners/ireckonu/` and `/partners/torus-legacy/` under the base path; the two partner pitches do not call the API.
+`VITE_DEMO_API_BASE` defaults to `/api`. The public presentation at `/` and the partner routes `/partners/ireckonu/` and `/partners/torus-legacy/` work without the API. For historical regression checks, start the Vite development server with `VITE_ENABLE_LEGACY_WORKSPACE=true` and open `/?workspace=legacy` under its base path. Production builds exclude this workspace. Updating the website pin and retiring the old public demo, action and export endpoints are separate changes in the website repository.
 
 The browser script uses `chromium` by default; set `CHROMIUM_BIN` for a different executable location. These commands describe available checks, not a guarantee that all checks currently pass.
 

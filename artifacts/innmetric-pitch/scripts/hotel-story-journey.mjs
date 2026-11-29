@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { runJourney } from "./cdp-harness.mjs";
 
-const BANNER = "Demonstration data. Not a live service or government programme.";
+const BANNER = "Legacy workspace — earlier hotel-funded model. Not the current InnMetric proposal.";
 const KAKI = "rgb(138, 75, 46)";
 // 6 hotel service steps and 14 proposed programme steps.
 const TOTAL_STEPS = 20;
@@ -263,4 +263,4 @@ await runJourney(async ({ evaluate, waitFor, clickButton, selectValue }) => {
   await bannerShown();
 
   console.log(`Hotel story journey passed: ${TOTAL_STEPS} steps, sign-off gate, reversal, repeat checks, monitoring, every programme perspective, three-party outcome, Hotel C scoping and reset in ${elapsed} ms.`);
-});
+}, { legacy: true });

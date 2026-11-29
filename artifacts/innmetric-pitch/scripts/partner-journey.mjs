@@ -3,8 +3,10 @@ import { runJourney } from "./cdp-harness.mjs";
 
 /**
  * Partner meeting journeys. DEMO_WEB_URL is the main demo address (for example http://localhost/collab/ or
- * https://<host>/innmetric-pitch/). Part one needs the programme API; part two blocks it on purpose.
+ * https://<host>/innmetric-pitch/). Set DEMO_LEGACY_TESTS=true only against an opted-in dev server
+ * to include the old workspace history checks. Partner checks always block the programme API.
  */
+const legacyTests = process.env.DEMO_LEGACY_TESTS === "true";
 const base = new URL(process.env.DEMO_WEB_URL ?? "http://localhost:80/innmetric-pitch/");
 if (!base.pathname.endsWith("/")) base.pathname += "/";
 const url = (path) => new URL(path, base).toString();
@@ -57,35 +59,37 @@ await runJourney(async ({ send, evaluate }) => {
   };
   const noHorizontalScroll = () => evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1");
 
-  // Part one: Back/Forward between the main demo and a partner page keeps the page and the simulated role.
-  await waitFor(`${exists("#role-picker")} && ${exists(".crumb strong")} && !document.querySelector('#role-picker').disabled`, "the main demo");
-  const unlabelled = await evaluate("[...document.querySelectorAll('.sidebar .nav-item')].filter((el) => !el.getAttribute('aria-label')).length");
-  assert.equal(unlabelled, 0, "Every sidebar link needs an accessible name for the icon-only phone layout.");
-  await evaluate(`(() => {
-    const control = document.querySelector('#role-picker');
-    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(control, 'department');
-    control.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
-  await waitFor("document.querySelector('#role-picker').value === 'department' && !document.querySelector('#role-picker').disabled", "the department perspective");
-  await click('.sidebar .nav-item[aria-label="Department funds"]');
-  await waitFor("document.querySelector('.crumb strong')?.innerText === 'Department funds'", "department funds");
+  if (legacyTests) {
+    // Part one: Back/Forward between the main demo and a partner page keeps the page and the simulated role.
+    await waitFor(`${exists("#role-picker")} && ${exists(".crumb strong")} && !document.querySelector('#role-picker').disabled`, "the main demo");
+    const unlabelled = await evaluate("[...document.querySelectorAll('.sidebar .nav-item')].filter((el) => !el.getAttribute('aria-label')).length");
+    assert.equal(unlabelled, 0, "Every sidebar link needs an accessible name for the icon-only phone layout.");
+    await evaluate(`(() => {
+      const control = document.querySelector('#role-picker');
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(control, 'department');
+      control.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await waitFor("document.querySelector('#role-picker').value === 'department' && !document.querySelector('#role-picker').disabled", "the department perspective");
+    await click('.sidebar .nav-item[aria-label="Department funds"]');
+    await waitFor("document.querySelector('.crumb strong')?.innerText === 'Department funds'", "department funds");
 
-  const mainIsUnchanged = async (round) => {
-    await waitFor(`${exists("#role-picker")} && document.querySelector('.crumb strong')?.innerText === 'Department funds'`, `the main demo after Back (${round})`);
-    await sleep(800); // A stray role switch would land within this window.
-    assert.equal(await evaluate("document.querySelector('.crumb strong').innerText"), "Department funds", `page after Back (${round})`);
-    assert.equal(await evaluate("document.querySelector('#role-picker').value"), "department", `role after Back (${round})`);
-  };
-  await click('[data-testid="nav-partner-ireckonu"]');
-  await waitFor(exists('[data-testid="partner-ireckonu"]'), "the Ireckonu page");
-  for (const round of [1, 2]) {
+    const mainIsUnchanged = async (round) => {
+      await waitFor(`${exists("#role-picker")} && document.querySelector('.crumb strong')?.innerText === 'Department funds'`, `the main demo after Back (${round})`);
+      await sleep(800); // A stray role switch would land within this window.
+      assert.equal(await evaluate("document.querySelector('.crumb strong').innerText"), "Department funds", `page after Back (${round})`);
+      assert.equal(await evaluate("document.querySelector('#role-picker').value"), "department", `role after Back (${round})`);
+    };
+    await click('[data-testid="nav-partner-ireckonu"]');
+    await waitFor(exists('[data-testid="partner-ireckonu"]'), "the Ireckonu page");
+    for (const round of [1, 2]) {
+      await evaluate("history.back()");
+      await mainIsUnchanged(round);
+      await evaluate("history.forward()");
+      await waitFor(exists('[data-testid="partner-ireckonu"]'), `the Ireckonu page after Forward (${round})`);
+    }
     await evaluate("history.back()");
-    await mainIsUnchanged(round);
-    await evaluate("history.forward()");
-    await waitFor(exists('[data-testid="partner-ireckonu"]'), `the Ireckonu page after Forward (${round})`);
+    await mainIsUnchanged(3);
   }
-  await evaluate("history.back()");
-  await mainIsUnchanged(3);
 
   // Part two: the meeting views work with the programme API blocked.
   await send("Network.enable");
@@ -170,5 +174,5 @@ await runJourney(async ({ send, evaluate }) => {
 
   await noApiCalls("The Torus Legacy page");
 
-  console.log("Partner journey passed: Back/Forward keeps page and role, both Present views with the API blocked, approval order, refresh, restart, meeting brief, phone width and no cross-partner names.");
-});
+  console.log("Partner journey passed: both Present views with the API blocked, approval order, refresh, restart, meeting brief, phone width and no cross-partner names. Legacy history checks run only when explicitly enabled.");
+}, { legacy: legacyTests });

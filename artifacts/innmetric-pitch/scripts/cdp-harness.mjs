@@ -2,14 +2,18 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve, sep } from "node:path";
 
 /**
  * Minimal Chromium DevTools harness shared by the browser journeys.
  * Starts headless Chromium, opens the demo and hands page helpers to the journey.
  */
-export async function runJourney(journey) {
+export async function runJourney(journey, { legacy = false } = {}) {
 const port = 19300 + Math.floor(Math.random() * 1000);
-const profileDir = `/tmp/innmetric-demo-browser-${randomUUID()}`;
+const profileDir = join(tmpdir(), `innmetric-demo-browser-${randomUUID()}`);
+const entry = new URL(process.env.DEMO_WEB_URL ?? "http://localhost:80/innmetric-pitch/");
+if (legacy) entry.searchParams.set("workspace", "legacy");
 const browser = spawn(
   process.env.CHROMIUM_BIN ?? "chromium",
   [
@@ -22,7 +26,7 @@ const browser = spawn(
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${profileDir}`,
   ],
-  { stdio: "ignore", detached: true },
+  { stdio: "ignore", detached: process.platform !== "win32", windowsHide: true },
 );
 
 let socket;
@@ -41,7 +45,7 @@ try {
   assert.ok(ready, "Chromium DevTools did not start.");
 
   const targetResponse = await fetch(
-    `${devtoolsBase}/json/new?${encodeURIComponent(process.env.DEMO_WEB_URL ?? "http://localhost:80/innmetric-pitch/")}`,
+    `${devtoolsBase}/json/new?${encodeURIComponent(entry.toString())}`,
     { method: "PUT" },
   );
   assert.equal(targetResponse.status, 200);
@@ -141,6 +145,7 @@ try {
       } catch {}
     }
   }
+  assert.ok(resolve(profileDir).startsWith(`${resolve(tmpdir())}${sep}`), "Browser profile must remain in the temporary directory.");
   await rm(profileDir, {
     recursive: true,
     force: true,
