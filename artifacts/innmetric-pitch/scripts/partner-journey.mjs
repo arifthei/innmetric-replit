@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { runJourney } from "./cdp-harness.mjs";
 
 /**
- * Partner meeting journeys. DEMO_WEB_URL is the main demo address (for example http://localhost/collab/ or
- * https://<host>/innmetric-pitch/). Part one needs the programme API; part two blocks it on purpose.
+ * Partner meeting journeys. DEMO_WEB_URL is the obsolete build's address.
+ * Part one needs the programme API; part two blocks it on purpose.
  */
 const base = new URL(process.env.DEMO_WEB_URL ?? "http://localhost:80/innmetric-pitch/");
 if (!base.pathname.endsWith("/")) base.pathname += "/";
@@ -171,4 +171,4 @@ await runJourney(async ({ send, evaluate }) => {
   await noApiCalls("The Torus Legacy page");
 
   console.log("Partner journey passed: Back/Forward keeps page and role, both Present views with the API blocked, approval order, refresh, restart, meeting brief, phone width and no cross-partner names.");
-}, { obsolete: true });
+});
