@@ -5,7 +5,11 @@ import {
   FujairahError,
   type FujairahModule,
 } from "#src/contracts";
-import { createWorksheetActions, projectWorksheet } from "#src/worksheet";
+import {
+  createWorksheetActions,
+  projectWorksheet,
+  requireObservedPeriod,
+} from "#src/worksheet";
 
 const scenarios = ["comparable", "indicative", "verify_only"] as const;
 
@@ -156,6 +160,7 @@ export function createMeasurementModule({
               );
             }
             const measurement = measure(payload.scenario);
+            requireObservedPeriod(measurement, at);
             return {
               data: {
                 measurement,

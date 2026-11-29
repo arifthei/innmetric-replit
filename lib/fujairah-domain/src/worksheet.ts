@@ -81,6 +81,16 @@ function current(
   return worksheet;
 }
 
+export function requireObservedPeriod(measurement: Measurement, at: string) {
+  if (at.slice(0, 10) < measurement.post.through) {
+    throw new FujairahError(
+      409,
+      "post_period_not_ready",
+      `Post-period evidence is available from ${measurement.post.through} on the demo clock.`,
+    );
+  }
+}
+
 export function createWorksheetActions(independentReviewEnabled: boolean) {
   return {
     "worksheet.sign"(raw: unknown) {
@@ -94,6 +104,7 @@ export function createWorksheetActions(independentReviewEnabled: boolean) {
         apply(context: DomainContext<Readonly<Property>>) {
           const worksheet = current(context, payload.worksheetRevision);
           const { actor, at } = context;
+          requireObservedPeriod(worksheet.measurement, at);
           const decision = { actorId: actor.id, at, status: "signed" } as const;
           return {
             data: {
