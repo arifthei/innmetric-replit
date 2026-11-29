@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { runJourney } from "./cdp-harness.mjs";
 
 await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectValue }) => {
-  const text = (value) => `document.body.innerText.includes(${JSON.stringify(value)})`;
+  const text = (value) => `document.body.innerText.replaceAll("\\u00a0", " ").includes(${JSON.stringify(value)})`;
   const visible = (value) => waitFor(text(value), value);
   const role = (value) => selectValue("#fujairah-role", value);
   const clickButton = async (label) => {
@@ -30,15 +30,26 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await role("department");
   await clickButton("Confirm introduction");
   await role("operator");
+  await clickButton("Offer free pilot");
+  await visible("Pilot arm: Free · Pilot fee: AED 0.00");
   await clickButton("Offer paid pilot");
+  await visible("Pilot arm: Paid · Pilot fee: AED 530.00");
+  await visible("Post-pilot rate: USD 778.96/month");
+  await role("department");
+  await visible("Pilot arm: Paid · Pilot fee: AED 530.00");
+  await visible("Post-pilot rate: USD 778.96/month");
+  await visible("First-month options: Standard rate, 50% reduction, or fee waived.");
+  assert.equal(await evaluate(text(" · Then USD")), false);
   await role("hotel-cove");
   await visible("Subscription starts automatically after 45 days unless you cancel.");
   await clickButton("Sign pilot terms");
   await visible("Subscription: Pending");
   await visible(" · Then USD");
+  await visible("First month: 50% discount or free.");
   await waitFor("!document.body.innerText.includes('Department pool')", "pool terms are not visible to the hotel");
   await clickButton("Free month");
   await role("operator");
+  await visible("Selected first-month option: Fee waived");
   await clickButton("Record mobile booking fault");
   await clickButton("Repeat matching check");
   await clickButton("Propose repair");
@@ -72,6 +83,7 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await visible("Subscription: Cancelled");
   await waitFor(`!${text(" · Then USD")}`, "cancelled subscriptions have no monthly price");
   await role("department");
+  await waitFor(`!${text("Post-pilot rate:")}`, "cancelled subscriptions have no Department rate");
   await clickButton("Save cycle terms");
   await role("operator");
   await clickButton("Assess sample collections");
