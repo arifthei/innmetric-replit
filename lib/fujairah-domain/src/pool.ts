@@ -162,7 +162,7 @@ const initial: Pool = { cycle: null, completedCycles: [] };
 function current(
   context: DomainContext<null>,
   revision: number,
-  includeEnded = false,
+  action: "assess" | "receipt",
 ) {
   const pool = (context.data as Pool | null) ?? initial;
   const cycle =
@@ -170,14 +170,16 @@ function current(
       ? pool.cycle
       : pool.activeCycle?.revision === revision
         ? pool.activeCycle
-        : includeEnded
-          ? pool.completedCycles.find((item) => item.revision === revision)
-          : undefined;
+        : pool.completedCycles.find(
+            (item) =>
+              item.revision === revision &&
+              (action === "receipt" || !item.assessment),
+          );
   if (!cycle) {
     throw new FujairahError(
       409,
       "cycle_changed",
-      "Review the current future installment cycle.",
+      "Review the available installment cycles.",
     );
   }
   if (cycle.receipt) {
@@ -188,6 +190,17 @@ function current(
     );
   }
   return { pool, cycle };
+}
+
+function updateCycle(pool: Pool, cycle: Cycle, updated: Cycle): Pool {
+  if (pool.cycle === cycle) return { ...pool, cycle: updated };
+  if (pool.activeCycle === cycle) return { ...pool, activeCycle: updated };
+  return {
+    ...pool,
+    completedCycles: pool.completedCycles.map((item) =>
+      item === cycle ? updated : item,
+    ),
+  };
 }
 
 export const poolModule: FujairahModule = {
@@ -258,7 +271,11 @@ export const poolModule: FujairahModule = {
               "Only InnMetric can assess its synthetic collections.",
             );
           }
-          const { pool, cycle } = current(context, payload.cycleRevision);
+          const { pool, cycle } = current(
+            context,
+            payload.cycleRevision,
+            "assess",
+          );
           const proposedMinor =
             cycle.fixedAmountMinor ??
             Math.floor(
@@ -287,13 +304,8 @@ export const poolModule: FujairahModule = {
             },
           };
           return {
-            data: {
-              ...pool,
-              ...(pool.activeCycle === cycle
-                ? { activeCycle: assessed }
-                : { cycle: assessed }),
-            },
-            reason: "Future installment eligibility simulated.",
+            data: updateCycle(pool, cycle, assessed),
+            reason: "Installment eligibility simulated.",
           };
         },
       };
@@ -319,7 +331,11 @@ export const poolModule: FujairahModule = {
               "Only the Department can record a simulated cleared receipt.",
             );
           }
-          const { pool, cycle } = current(context, payload.cycleRevision, true);
+          const { pool, cycle } = current(
+            context,
+            payload.cycleRevision,
+            "receipt",
+          );
           if (cycle.assessment?.revision !== payload.assessmentRevision) {
             throw new FujairahError(
               409,
@@ -344,17 +360,7 @@ export const poolModule: FujairahModule = {
             },
           };
           return {
-            data:
-              pool.cycle === cycle
-                ? { ...pool, cycle: cleared }
-                : pool.activeCycle === cycle
-                  ? { ...pool, activeCycle: cleared }
-                  : {
-                      ...pool,
-                      completedCycles: pool.completedCycles.map((item) =>
-                        item === cycle ? cleared : item,
-                      ),
-                    },
+            data: updateCycle(pool, cycle, cleared),
             reason:
               "Department recorded a simulated future receipt; no funds moved.",
           };

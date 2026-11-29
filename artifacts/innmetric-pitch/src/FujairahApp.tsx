@@ -779,11 +779,11 @@ function PoolCard({
   run: Run;
 }) {
   const [selectedBasis, setSelectedBasis] = useState<string>();
-  const { activeCycle, cycle } = pool;
+  const { activeCycle, cycle, completedCycles } = pool;
   const prior =
     cycle && cycle.startsOn <= now.slice(0, 10)
       ? cycle
-      : (activeCycle ?? pool.completedCycles.at(-1));
+      : (activeCycle ?? completedCycles.at(-1));
   const retained = [
     ...(activeCycle ? [activeCycle] : []),
     ...(cycle ? [cycle] : []),
@@ -824,49 +824,56 @@ function PoolCard({
       help="Future installments use InnMetric collections only. All settings and receipts here are synthetic and restricted to InnMetric and the Department."
     >
       <p>Pilot balance: {amount(pool.pilot.balanceMinor)}</p>
-      {retained.map((cycle) => (
-        <div key={cycle.revision}>
-          <p>
-            {label(cycle.basis)} · {cycle.startsOn} to {cycle.endsOn}
-          </p>
-          <p>
-            {[
-              cycle.revenueDeltaBasisPoints &&
-                `${cycle.revenueDeltaBasisPoints / 100}% revenue-linked`,
-              cycle.subscriptionBasisPoints &&
-                `${cycle.subscriptionBasisPoints / 100}% subscriptions`,
-              cycle.fixedAmountMinor && amount(cycle.fixedAmountMinor),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-            {" · "}Minimum {cycle.minimumClients} clients and{" "}
-            {amount(cycle.minimumCollectedRevenueMinor)} collected
-          </p>
-          {cycle.assessment && (
-            <p>
-              {cycle.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
-              {amount(cycle.assessment.proposedMinor)}
-            </p>
-          )}
-          {!cycle.receipt && role === "operator" && (
-            <Button
-              onClick={() =>
-                run("pool.evaluate", {
-                  cycleRevision: cycle.revision,
-                  billableClients: 4,
-                  collectedRevenueMinor: 1_200_000,
-                  collectedDeltaLinkedMinor: 300_000,
-                  collectedSubscriptionMinor: 900_000,
-                })
-              }
-            >
-              {cycle === activeCycle
-                ? `Assess sample collections for ${cycle.endsOn}`
-                : "Assess sample collections"}
-            </Button>
-          )}
-        </div>
-      ))}
+      {[...completedCycles.filter((item) => !item.receipt), ...retained].map(
+        (item) => {
+          const completed = completedCycles.includes(item);
+          return (
+            <div key={item.revision}>
+              <p>
+                {label(item.basis)} · {item.startsOn} to {item.endsOn}
+              </p>
+              <p>
+                {[
+                  item.revenueDeltaBasisPoints &&
+                    `${item.revenueDeltaBasisPoints / 100}% revenue-linked`,
+                  item.subscriptionBasisPoints &&
+                    `${item.subscriptionBasisPoints / 100}% subscriptions`,
+                  item.fixedAmountMinor && amount(item.fixedAmountMinor),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {" · "}Minimum {item.minimumClients} clients and{" "}
+                {amount(item.minimumCollectedRevenueMinor)} collected
+              </p>
+              {item.assessment && (
+                <p>
+                  {item.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
+                  {amount(item.assessment.proposedMinor)}
+                </p>
+              )}
+              {!item.receipt &&
+                (!completed || !item.assessment) &&
+                role === "operator" && (
+                  <Button
+                    onClick={() =>
+                      run("pool.evaluate", {
+                        cycleRevision: item.revision,
+                        billableClients: 4,
+                        collectedRevenueMinor: 1_200_000,
+                        collectedDeltaLinkedMinor: 300_000,
+                        collectedSubscriptionMinor: 900_000,
+                      })
+                    }
+                  >
+                    {item === cycle
+                      ? "Assess sample collections"
+                      : `Assess sample collections for ${item.endsOn}`}
+                  </Button>
+                )}
+            </div>
+          );
+        },
+      )}
       {role === "department" && (
         <form
           key={upcoming ? `upcoming-${upcoming.revision}` : `new-${day(0)}`}
@@ -976,7 +983,7 @@ function PoolCard({
           </button>
         </form>
       )}
-      {[...pool.completedCycles, ...retained].map((item) =>
+      {[...completedCycles, ...retained].map((item) =>
         item.receipt ? (
           <p key={item.revision}>
             Simulated receipt: {amount(item.receipt.amountMinor)} ·{" "}
