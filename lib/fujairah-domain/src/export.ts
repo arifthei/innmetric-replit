@@ -17,6 +17,29 @@ function propertyReport(property: PropertyView) {
   };
 }
 
+function worksheetReview(property: PropertyView) {
+  const current = worksheet(property);
+  if (!current) return [];
+  const { baseline, post } = current.measurement;
+  const period = ({
+    from,
+    through,
+    sourceRefs,
+  }: typeof post | NonNullable<typeof baseline>) => ({
+    from,
+    through,
+    sourceRefs,
+  });
+  return [
+    {
+      propertyId: property.id,
+      worksheetRevision: current.worksheetRevision,
+      baseline: baseline && period(baseline),
+      post: period(post),
+    },
+  ];
+}
+
 function total(amounts: readonly number[]) {
   return amounts.length === 0
     ? null
@@ -75,6 +98,7 @@ export function exportFujairah(
   return {
     ...header,
     scope: "programme" as const,
+    worksheetReviews: view.properties.flatMap(worksheetReview),
     summary: {
       measuredProperties: worksheets.length,
       reconciledProperties: reconciled.length,

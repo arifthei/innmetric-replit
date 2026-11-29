@@ -560,6 +560,21 @@ function Worksheet({
           <p>
             Room revenue change: {amount(measurement.roomRevenueChangeMinor)}
           </p>
+          <details>
+            <summary>
+              Review inputs · Revision {worksheet.worksheetRevision}
+            </summary>
+            <p>
+              Baseline:{" "}
+              {measurement.baseline
+                ? `${measurement.baseline.from} to ${measurement.baseline.through} · ${measurement.baseline.sourceRefs.join(", ")}`
+                : "No baseline evidence"}
+            </p>
+            <p>
+              Post period: {measurement.post.from} to {measurement.post.through}{" "}
+              · {measurement.post.sourceRefs.join(", ")}
+            </p>
+          </details>
           <p>
             Signed:{" "}
             {(["operator", "hotel", "department"] as const)
