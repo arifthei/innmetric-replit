@@ -246,6 +246,16 @@ export const enrollmentActions = {
       apply(property: Property, actor: Actor, at: string) {
         requireRole(actor, "operator");
         requireStatus(property, "scheduled");
+        if (
+          !property.introduction.scheduledAt ||
+          at < property.introduction.scheduledAt
+        ) {
+          throw new FujairahError(
+            409,
+            "meeting_not_due",
+            "Wait until the scheduled time or correct the meeting date before recording it.",
+          );
+        }
         return {
           property: {
             ...property,
