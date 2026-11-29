@@ -1,0 +1,15 @@
+{
+  "name": "@workspace/fujairah-domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "imports": {
+    "#src/*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "prettier --check src test package.json tsconfig.json README.md"
+  }
+}
