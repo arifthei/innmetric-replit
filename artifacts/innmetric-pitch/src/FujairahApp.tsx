@@ -161,6 +161,7 @@ function Enrollment({
   const { introduction: intro, track } = property;
   const [date, setDate] = useState("");
   const [outcome, setOutcome] = useState("knowledge_exchange");
+  const [followUp, setFollowUp] = useState<string>();
   const operator = role === "operator";
   const inputTime = new Date(date || now);
   const meetingDue = !!intro.scheduledAt && intro.scheduledAt <= now;
@@ -168,13 +169,23 @@ function Enrollment({
   return (
     <Card
       title="Department introduction"
-      help="Both tracks start with Department support. Meeting-only hotels share expertise without signing a pilot."
+      help="Meeting-only hotels share expertise without signing a pilot. A meeting can be recorded only once its scheduled time has passed."
     >
       <p>
         {track ? label(track) + " track" : "Choose a participation track"} ·{" "}
         {label(intro.status)}
       </p>
+      <p>
+        The Department introduces all eligible hotels. Major chains are exempt.
+      </p>
       {intro.outcome && <p>{label(intro.outcome)}</p>}
+      {intro.status === "held" && intro.followUp && (
+        <p>
+          {intro.followUp === "none"
+            ? "Meeting complete. No further action."
+            : `Next step: ${label(intro.followUp)}.`}
+        </p>
+      )}
       {intro.scheduledAt && (
         <p>Meeting: {new Date(intro.scheduledAt).toLocaleString()}</p>
       )}
@@ -243,11 +254,31 @@ function Enrollment({
             <select
               className="role-select"
               value={outcome}
-              onChange={(event) => setOutcome(event.target.value)}
+              onChange={(event) => {
+                setOutcome(event.target.value);
+                setFollowUp(undefined);
+              }}
             >
               <option value="knowledge_exchange">Knowledge exchange</option>
               <option value="service_interest">Service interest</option>
               <option value="declined_service">Declined service</option>
+            </select>
+          </label>
+          <label>
+            Next step
+            <select
+              className="role-select"
+              value={
+                followUp ??
+                (outcome === "service_interest"
+                  ? "discuss_service"
+                  : "share_summary")
+              }
+              onChange={(event) => setFollowUp(event.target.value)}
+            >
+              <option value="share_summary">Share summary</option>
+              <option value="discuss_service">Discuss service</option>
+              <option value="none">No further action</option>
             </select>
           </label>
           <Button
@@ -258,9 +289,10 @@ function Enrollment({
                 topics: ["collaboration"],
                 learnings: ["process_exchange"],
                 followUp:
-                  outcome === "service_interest"
+                  followUp ??
+                  (outcome === "service_interest"
                     ? "discuss_service"
-                    : "share_summary",
+                    : "share_summary"),
                 outcome,
               })
             }
@@ -311,10 +343,11 @@ function PilotCard({
             Pilot: {amount(offer.priceMinor)} · Then{" "}
             {amount(offer.monthlyPriceMinor, "USD")}/month
           </p>
-          <p>
-            First month: {offer.discountBasisPoints / 100}% discount or free,
-            with cancellation available.
-          </p>
+          {!ended && subscription.status === "pending" && (
+            <p>
+              First month: {offer.discountBasisPoints / 100}% discount or free.
+            </p>
+          )}
         </>
       )}
       {participation && (
@@ -323,6 +356,12 @@ function PilotCard({
           Subscription: {label(subscription.status)}
         </p>
       )}
+      {!offer && role !== "operator" && <p>Waiting for InnMetric’s offer.</p>}
+      {ended &&
+        subscription.status === "cancelled" &&
+        !subscription.conversion && (
+          <p>Pilot complete. No subscription started.</p>
+        )}
       {subscription.firstMonth && (
         <p>
           Simulated first month:{" "}
@@ -359,11 +398,18 @@ function PilotCard({
       {!participation &&
         offer &&
         (isHotel ? (
-          <Button
-            onClick={() => run("pilot.sign", { offerRevision: offer.revision })}
-          >
-            Sign pilot terms
-          </Button>
+          <>
+            <p>
+              Subscription starts automatically after 45 days unless you cancel.
+            </p>
+            <Button
+              onClick={() =>
+                run("pilot.sign", { offerRevision: offer.revision })
+              }
+            >
+              Sign pilot terms
+            </Button>
+          </>
         ) : (
           <p>Waiting for the hotel to sign.</p>
         ))}
