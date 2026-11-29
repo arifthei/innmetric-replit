@@ -91,12 +91,15 @@ export function createRuntime({
 } = {}) {
   const actions = new Map<string, FujairahModule>();
   const moduleIds = new Set<string>();
-  for (const module of modules) {
-    if (!/^[a-z][a-z0-9_]*$/.test(module.id) || moduleIds.has(module.id)) {
+  for (const extension of modules) {
+    if (
+      !/^[a-z][a-z0-9_]*$/.test(extension.id) ||
+      moduleIds.has(extension.id)
+    ) {
       throw new Error("Duplicate or invalid Fujairah module ID.");
     }
-    moduleIds.add(module.id);
-    for (const type of Object.keys(module.actions)) {
+    moduleIds.add(extension.id);
+    for (const type of Object.keys(extension.actions)) {
       if (
         !/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/.test(type) ||
         actions.has(type) ||
@@ -104,7 +107,7 @@ export function createRuntime({
       ) {
         throw new Error("Duplicate or invalid Fujairah module action.");
       }
-      actions.set(type, module);
+      actions.set(type, extension);
     }
   }
 
@@ -147,8 +150,8 @@ export function createRuntime({
     const enrollment = Object.hasOwn(enrollmentActions, action.type)
       ? enrollmentActions[action.type as keyof typeof enrollmentActions]
       : undefined;
-    const module = actions.get(action.type);
-    if (!enrollment && !module) {
+    const extension = actions.get(action.type);
+    if (!enrollment && !extension) {
       throw new FujairahError(
         400,
         "unknown_action",
@@ -157,7 +160,7 @@ export function createRuntime({
     }
     if (
       property === null &&
-      module?.scope === "programme" &&
+      extension?.scope === "programme" &&
       !canViewProgramme(actor)
     ) {
       throw new FujairahError(
@@ -168,10 +171,10 @@ export function createRuntime({
     }
     const prepared =
       property === null
-        ? module?.scope === "programme" && {
+        ? extension?.scope === "programme" && {
             kind: "programme" as const,
-            module,
-            action: module.actions[action.type](action.payload),
+            extension,
+            action: extension.actions[action.type](action.payload),
           }
         : enrollment
           ? {
@@ -179,11 +182,11 @@ export function createRuntime({
               property,
               action: enrollment(action.payload),
             }
-          : module?.scope === "property" && {
+          : extension?.scope === "property" && {
               kind: "property" as const,
-              module,
+              extension,
               property,
-              action: module.actions[action.type](action.payload),
+              action: extension.actions[action.type](action.payload),
             };
     if (!prepared) {
       throw new FujairahError(
@@ -242,13 +245,13 @@ export function createRuntime({
       );
       result = updated;
     } else {
-      const { module } = prepared;
+      const { extension } = prepared;
       const key = action.propertyId ?? "programme";
       const context = {
         actor,
         at,
         version,
-        data: session.extensions[module.id]?.[key] ?? null,
+        data: session.extensions[extension.id]?.[key] ?? null,
         documents: adapters.documents,
       };
       const updated =
@@ -257,7 +260,7 @@ export function createRuntime({
           : prepared.action.apply({ ...context, property: prepared.property });
       extensions = {
         ...extensions,
-        [module.id]: { ...extensions[module.id], [key]: updated.data },
+        [extension.id]: { ...extensions[extension.id], [key]: updated.data },
       };
       result = updated;
     }
@@ -295,14 +298,14 @@ export function createRuntime({
     const showProgramme = propertyId === undefined && canViewProgramme(actor);
     const programme: [string, JsonValue][] = [];
     if (showProgramme) {
-      for (const module of modules) {
-        if (module.scope !== "programme") continue;
-        const view = module.project?.({
+      for (const extension of modules) {
+        if (extension.scope !== "programme") continue;
+        const view = extension.project?.({
           actor,
           property: null,
-          data: session.extensions[module.id]?.programme ?? null,
+          data: session.extensions[extension.id]?.programme ?? null,
         });
-        if (view !== undefined) programme.push([module.id, view]);
+        if (view !== undefined) programme.push([extension.id, view]);
       }
     }
     return {
@@ -313,14 +316,14 @@ export function createRuntime({
       programme: Object.fromEntries(programme),
       properties: properties.map((property) => {
         const visible: [string, JsonValue][] = [];
-        for (const module of modules) {
-          if (module.scope !== "property") continue;
-          const view = module.project?.({
+        for (const extension of modules) {
+          if (extension.scope !== "property") continue;
+          const view = extension.project?.({
             actor,
             property,
-            data: session.extensions[module.id]?.[property.id] ?? null,
+            data: session.extensions[extension.id]?.[property.id] ?? null,
           });
-          if (view !== undefined) visible.push([module.id, view]);
+          if (view !== undefined) visible.push([extension.id, view]);
         }
         return { ...property, extensions: Object.fromEntries(visible) };
       }),
