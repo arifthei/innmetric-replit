@@ -1,9 +1,10 @@
 import type { BillingAdapter } from "#src/adapters";
-import { choice, fields, FujairahError } from "#src/contracts";
+import { choice, fields, FujairahError, type Session } from "#src/contracts";
 import {
   definePilotAction,
   requireParticipation,
   type Participation,
+  type PilotState,
 } from "#src/pilot";
 
 type Option = "regular" | "discounted_month" | "free_month";
@@ -46,6 +47,39 @@ function convert(
     startedAt: participating.endsAt,
     firstMonth: billing.preview({ amountMinor, currency: monthlyCurrency }),
   };
+}
+
+export function settleDueSubscriptions(
+  session: Session,
+  at: string,
+  billing: BillingAdapter,
+): Session {
+  const pilots = session.extensions.pilot;
+  if (!pilots) return session;
+  let next = pilots;
+  for (const [id, data] of Object.entries(pilots)) {
+    const pilot = data as PilotState;
+    if (
+      pilot.participation &&
+      pilot.subscription.status === "pending" &&
+      at >= pilot.participation.endsAt
+    ) {
+      next = {
+        ...next,
+        [id]: {
+          ...pilot,
+          subscription: convert(
+            pilot.subscription,
+            pilot.participation,
+            billing,
+          ),
+        },
+      };
+    }
+  }
+  return next === pilots
+    ? session
+    : { ...session, extensions: { ...session.extensions, pilot: next } };
 }
 
 function noOptions(raw: unknown) {
