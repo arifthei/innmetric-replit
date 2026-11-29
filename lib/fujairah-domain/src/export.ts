@@ -1,5 +1,6 @@
 import { FujairahError } from "#src/contracts";
 import type { createRuntime } from "#src/index";
+import type { PilotState } from "#src/pilot";
 import type { WorksheetView } from "#src/worksheet";
 
 type Projection = ReturnType<ReturnType<typeof createRuntime>["project"]>;
@@ -10,11 +11,17 @@ function worksheet(property: PropertyView) {
 }
 
 function propertyReport(property: PropertyView) {
+  const findings = bookingFindings(property);
   return {
     propertyId: property.id,
     name: property.name,
     worksheet: worksheet(property),
+    ...(findings === undefined ? {} : { findings }),
   };
+}
+
+function bookingFindings(property: PropertyView) {
+  return (property.extensions.pilot as PilotState | undefined)?.findings;
 }
 
 function worksheetReview(property: PropertyView) {
@@ -99,6 +106,10 @@ export function exportFujairah(
     ...header,
     scope: "programme" as const,
     worksheetReviews: view.properties.flatMap(worksheetReview),
+    bookingFindings: view.properties.flatMap((property) => {
+      const findings = bookingFindings(property);
+      return findings?.length ? [{ propertyId: property.id, findings }] : [];
+    }),
     summary: {
       measuredProperties: worksheets.length,
       reconciledProperties: reconciled.length,

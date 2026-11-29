@@ -415,8 +415,6 @@ function Findings({
     >
       {!pilot.participation ? (
         <p>Sign pilot terms to start checking.</p>
-      ) : !active ? (
-        <p>The test window has closed.</p>
       ) : !finding ? (
         <p>No finding recorded.</p>
       ) : (
@@ -424,6 +422,44 @@ function Findings({
           {label(finding.kind)} · {label(finding.status)}
         </p>
       )}
+      {pilot.participation && !active && (
+        <p>The test window has closed. Results are read-only.</p>
+      )}
+      {pilot.findings.map((item) => (
+        <details key={item.id}>
+          <summary>
+            {label(item.kind)} · {label(item.status)} · {item.id}
+          </summary>
+          <ul>
+            {item.observations.map((check) => (
+              <li key={check.evidenceRef}>
+                Observation: {label(check.result)} · {check.evidenceRef}
+              </li>
+            ))}
+            {item.proposals.map((repair) => (
+              <li key={repair.scopeVersion}>
+                Scope {repair.scopeVersion}: {label(repair.repair)} ·{" "}
+                {repair.rolledBackAt
+                  ? "Rolled back"
+                  : repair.appliedAt
+                    ? "Applied"
+                    : repair.approval
+                      ? "Approved"
+                      : "Proposed"}
+                {repair.retests.length > 0 && (
+                  <ul>
+                    {repair.retests.map((check) => (
+                      <li key={check.evidenceRef}>
+                        Retest: {label(check.result)} · {check.evidenceRef}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
       {active && operator && (!finding || finding.status === "resolved") && (
         <Button
           onClick={() =>
