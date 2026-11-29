@@ -48,6 +48,11 @@ type Cycle = {
   basis: string;
   startsOn: string;
   endsOn: string;
+  minimumClients: number;
+  minimumCollectedRevenueMinor: number;
+  revenueDeltaBasisPoints: number | null;
+  subscriptionBasisPoints: number | null;
+  fixedAmountMinor: number | null;
   assessment: {
     revision: number;
     eligible: boolean;
@@ -771,7 +776,7 @@ function PoolCard({
   role: DemoRole;
   run: Run;
 }) {
-  const [basis, setBasis] = useState("both");
+  const [selectedBasis, setSelectedBasis] = useState<string>();
   const { cycle } = pool;
   const nowMs = Date.parse(now);
   const ended =
@@ -783,12 +788,31 @@ function PoolCard({
     new Date(start + offset * 86_400_000).toISOString().slice(0, 10);
   const upcoming =
     cycle && !cycle.receipt && cycle.startsOn > day(0) ? cycle : null;
-  const terms: Record<string, object> = {
-    revenue_delta_share: { revenueDeltaBasisPoints: 500 },
-    subscription_share: { subscriptionBasisPoints: 1_000 },
-    both: { revenueDeltaBasisPoints: 500, subscriptionBasisPoints: 1_000 },
-    fixed_amount: { fixedAmountMinor: 100_000 },
+  const basis = selectedBasis ?? upcoming?.basis ?? "both";
+  const termFields = {
+    revenueDeltaBasisPoints: {
+      title: "Revenue-linked share (%)",
+      initial: (upcoming?.revenueDeltaBasisPoints ?? 500) / 100,
+      maximum: 100,
+    },
+    subscriptionBasisPoints: {
+      title: "Subscription share (%)",
+      initial: (upcoming?.subscriptionBasisPoints ?? 1_000) / 100,
+      maximum: 100,
+    },
+    fixedAmountMinor: {
+      title: "Fixed installment (AED)",
+      initial: (upcoming?.fixedAmountMinor ?? 100_000) / 100,
+      maximum: 10_000_000,
+    },
   };
+  const bases = {
+    revenue_delta_share: ["revenueDeltaBasisPoints"],
+    subscription_share: ["subscriptionBasisPoints"],
+    both: ["revenueDeltaBasisPoints", "subscriptionBasisPoints"],
+    fixed_amount: ["fixedAmountMinor"],
+  } as const;
+  const termNames = bases[basis as keyof typeof bases];
   return (
     <Card
       title="Department pool"
@@ -796,9 +820,24 @@ function PoolCard({
     >
       <p>Pilot balance: {amount(pool.pilot.balanceMinor)}</p>
       {cycle && (
-        <p>
-          {label(cycle.basis)} · {cycle.startsOn} to {cycle.endsOn}
-        </p>
+        <>
+          <p>
+            {label(cycle.basis)} · {cycle.startsOn} to {cycle.endsOn}
+          </p>
+          <p>
+            {[
+              cycle.revenueDeltaBasisPoints &&
+                `${cycle.revenueDeltaBasisPoints / 100}% revenue-linked`,
+              cycle.subscriptionBasisPoints &&
+                `${cycle.subscriptionBasisPoints / 100}% subscriptions`,
+              cycle.fixedAmountMinor && amount(cycle.fixedAmountMinor),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            {" · "}Minimum {cycle.minimumClients} clients and{" "}
+            {amount(cycle.minimumCollectedRevenueMinor)} collected
+          </p>
+        </>
       )}
       {cycle?.assessment && (
         <p>
@@ -807,36 +846,113 @@ function PoolCard({
         </p>
       )}
       {role === "department" && (
-        <div className="fujairah-controls">
+        <form
+          key={upcoming ? `upcoming-${upcoming.revision}` : `new-${day(0)}`}
+          className="fujairah-controls"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const values = new FormData(event.currentTarget);
+            const minor = (name: string) =>
+              Math.round(Number(values.get(name)) * 100);
+            run("pool.configure", {
+              basis,
+              terms: Object.fromEntries(
+                termNames.map((name) => [name, minor(name)]),
+              ),
+              startsOn: values.get("startsOn"),
+              endsOn: values.get("endsOn"),
+              minimumClients: Number(values.get("minimumClients")),
+              minimumCollectedRevenueMinor: minor(
+                "minimumCollectedRevenueMinor",
+              ),
+            });
+          }}
+        >
           <label>
             Future basis
             <select
               className="role-select"
               value={basis}
-              onChange={(event) => setBasis(event.target.value)}
+              onChange={(event) => setSelectedBasis(event.target.value)}
             >
-              {Object.keys(terms).map((value) => (
+              {Object.keys(bases).map((value) => (
                 <option key={value} value={value}>
                   {label(value)}
                 </option>
               ))}
             </select>
           </label>
-          <Button
-            onClick={() =>
-              run("pool.configure", {
-                basis,
-                terms: terms[basis],
-                startsOn: upcoming?.startsOn ?? day(1),
-                endsOn: upcoming?.endsOn ?? day(90),
-                minimumClients: 4,
-                minimumCollectedRevenueMinor: 1_000_000,
-              })
-            }
-          >
-            Configure example cycle
-          </Button>
-        </div>
+          <label>
+            Starts on
+            <input
+              className="role-select"
+              name="startsOn"
+              type="date"
+              min={day(1)}
+              defaultValue={upcoming?.startsOn ?? day(1)}
+              required
+            />
+          </label>
+          <label>
+            Ends on
+            <input
+              className="role-select"
+              name="endsOn"
+              type="date"
+              min={day(2)}
+              defaultValue={upcoming?.endsOn ?? day(90)}
+              required
+            />
+          </label>
+          {termNames.map((name) => {
+            const field = termFields[name];
+            return (
+              <label key={name}>
+                {field.title}
+                <input
+                  className="role-select"
+                  name={name}
+                  type="number"
+                  min="0.01"
+                  max={field.maximum}
+                  step="0.01"
+                  defaultValue={field.initial}
+                  required
+                />
+              </label>
+            );
+          })}
+          <label>
+            Minimum clients
+            <input
+              className="role-select"
+              name="minimumClients"
+              type="number"
+              min="1"
+              max="1000000"
+              defaultValue={upcoming?.minimumClients ?? 4}
+              required
+            />
+          </label>
+          <label>
+            Minimum collections (AED)
+            <input
+              className="role-select"
+              name="minimumCollectedRevenueMinor"
+              type="number"
+              min="0.01"
+              max="10000000"
+              step="0.01"
+              defaultValue={
+                (upcoming?.minimumCollectedRevenueMinor ?? 1_000_000) / 100
+              }
+              required
+            />
+          </label>
+          <button className="btn" type="submit">
+            Save cycle terms
+          </button>
+        </form>
       )}
       {cycle && !cycle.receipt && role === "operator" && (
         <Button

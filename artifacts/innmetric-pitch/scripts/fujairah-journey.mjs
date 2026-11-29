@@ -18,6 +18,7 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await clickButton("Schedule meeting");
   await clickButton("Record held meeting");
   await visible("Knowledge exchange");
+  await visible("Next step: Share summary.");
   await send("Page.reload");
   await visible("Knowledge exchange");
   await selectValue("#fujairah-property", "hotel-cove");
@@ -28,6 +29,7 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await role("operator");
   await clickButton("Offer paid pilot");
   await role("hotel-cove");
+  await visible("Subscription starts automatically after 45 days unless you cancel.");
   await clickButton("Sign pilot terms");
   await visible("Subscription: Pending");
   await waitFor("!document.body.innerText.includes('Department pool')", "pool terms are not visible to the hotel");
@@ -53,7 +55,7 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await clickButton("Cancel subscription");
   await visible("Subscription: Cancelled");
   await role("department");
-  await clickButton("Configure example cycle");
+  await clickButton("Save cycle terms");
   await role("operator");
   await clickButton("Assess sample collections");
   await role("department");
@@ -61,10 +63,15 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await waitFor(receiptLabel, "a receivable cycle");
   await clickButton(await evaluate(receiptLabel));
   await visible("Simulated receipt:");
-  await clickButton("Configure example cycle");
-  await clickButton("Configure example cycle");
+  await clickButton("Save cycle terms");
   await selectValue("select:has(option[value='fixed_amount'])", "fixed_amount");
-  await clickButton("Configure example cycle");
+  await evaluate(`(() => {
+    const field = document.querySelector('input[name="fixedAmountMinor"]');
+    field.value = "1245";
+    return field.checkValidity();
+  })()`);
+  await clickButton("Save cycle terms");
   await visible("Fixed amount ·");
+  await visible("1,245.00");
   console.log("Fujairah journey passed: meeting, refresh, paid pilot, simulated conversion, cancellation and hotel scope.");
 });
