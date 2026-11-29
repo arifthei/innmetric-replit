@@ -17,7 +17,6 @@ import {
   type DemoRole,
   type FujairahView,
 } from "./lib/fujairah-api";
-import { appHref, PARTNER_ROUTES } from "./partners/routes";
 import {
   hasAppliedRepairRetest,
   type Finding,
@@ -1171,21 +1170,9 @@ export function FujairahApp() {
           <div className="page">
             <header className="page-head">
               <div>
-                <div className="eyebrow">Fujairah hotel booking pilot</div>
+                <div className="eyebrow">Fujairah tourism programme</div>
                 <h1>InnMetric x Fujairah</h1>
               </div>
-              <nav className="btn-row" aria-label="Partner pitches">
-                {PARTNER_ROUTES.map(({ id, path, label: text }) => (
-                  <a
-                    key={id}
-                    className="btn"
-                    href={appHref(path)}
-                    data-testid={`nav-partner-${id}`}
-                  >
-                    {text}
-                  </a>
-                ))}
-              </nav>
             </header>
             {error && (
               <p role="alert" className="notice red">

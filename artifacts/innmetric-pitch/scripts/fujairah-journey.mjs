@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { runJourney } from "./cdp-harness.mjs";
 
 await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectValue }) => {
@@ -8,7 +9,9 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
     await waitFor(`[...document.querySelectorAll('button:not(:disabled)')].some(button => button.innerText.trim() === ${JSON.stringify(label)})`, `enabled ${label} button`);
     await click(label);
   };
-  await waitFor("document.querySelector('h1')?.innerText === 'InnMetric x Fujairah'", "the main tab");
+  await waitFor("document.querySelector('h1')?.innerText === 'InnMetric x Fujairah'", "the Fujairah programme");
+  assert.equal(await evaluate("document.title"), "InnMetric x Fujairah");
+  assert.equal(await evaluate("document.querySelector('.collab-tabs, [data-testid^=nav-partner-]')"), null);
   await clickButton("Start demo");
   await clickButton("Meeting track");
   await clickButton("Request introduction");

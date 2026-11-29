@@ -5,6 +5,8 @@ import {
   GetProgrammeDemoResponse,
 } from "@workspace/api-zod";
 
+import { API_BASE } from "./api-base";
+
 export type DemoRole = "innmetric" | "department" | "hotel" | "provider";
 export type DemoAction =
   | "role.switch"
@@ -40,19 +42,6 @@ export type DemoSnapshot = ReturnType<typeof GetProgrammeDemoResponse.parse>;
 export type DemoExport = ReturnType<typeof ExportProgrammeDemoResponse.parse>;
 
 const SESSION_KEY = "innmetric-programme-demo-session-v1";
-
-/**
- * Where the programme API lives. Replit routes `/api` on the same origin, so that stays the default.
- * The Netlify build of innmetric.com/collab/ sets VITE_DEMO_API_BASE=/collab/api, served by the site's
- * Netlify demo function.
- */
-export function resolveApiBase(raw: string | undefined) {
-  const value = (raw ?? "").trim().replace(/\/+$/, "");
-  // vite.config.ts rejects anything else at build time; never let a bad value break the partner pages.
-  return value.startsWith("/") && !value.startsWith("//") ? value : "/api";
-}
-
-export const API_BASE = resolveApiBase(import.meta.env.VITE_DEMO_API_BASE);
 
 export function getOrCreateSessionId() {
   let id = sessionStorage.getItem(SESSION_KEY);
