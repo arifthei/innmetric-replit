@@ -114,7 +114,7 @@ export function createMeasurementModule({
         const payload = { scenario: choice(scenario, scenarios) };
         return {
           payload,
-          apply({ actor, property, version, data, extensionData }) {
+          apply({ actor, property, version, at, extensionData }) {
             if (actor.role !== "operator") {
               throw new FujairahError(
                 403,
@@ -137,16 +137,19 @@ export function createMeasurementModule({
                 "Sign pilot terms before preparing a worksheet.",
               );
             }
-            if (
-              !data &&
-              !pilot.findings.some(({ proposals }) =>
-                proposals.some(({ retests }) => retests.length > 0),
-              )
-            ) {
+            const retested = pilot.findings.some(({ proposals }) =>
+              proposals.some(({ retests }) => retests.length > 0),
+            );
+            const ended =
+              at >= pilot.participation.endsAt ||
+              pilot.subscription.status === "active" ||
+              (pilot.subscription.status === "cancelled" &&
+                pilot.subscription.conversion !== null);
+            if (!retested && !(ended && payload.scenario === "verify_only")) {
               throw new FujairahError(
                 409,
                 "retest_required",
-                "Record a repair retest before preparing a worksheet.",
+                "Record a repair retest, or use post-only verification after the pilot ends.",
               );
             }
             const measurement = measure(payload.scenario);
