@@ -38,5 +38,17 @@ await runJourney(async ({ send, waitFor, clickButton: click, selectValue }) => {
   await role("hotel-cove");
   await clickButton("Cancel subscription");
   await visible("Subscription: Cancelled");
+  await role("department");
+  await clickButton("Configure example cycle");
+  await role("operator");
+  await clickButton("Assess sample collections");
+  await role("department");
+  const receiptLabel = await waitFor("[...document.querySelectorAll('button:not(:disabled)')].find(button => button.innerText.startsWith('Simulate receipt for '))?.innerText", "a receivable cycle");
+  await clickButton(receiptLabel);
+  await visible("Simulated receipt:");
+  await clickButton("Configure example cycle");
+  await selectValue("select:has(option[value='fixed_amount'])", "fixed_amount");
+  await clickButton("Configure example cycle");
+  await visible("Fixed amount ·");
   console.log("Fujairah journey passed: meeting, refresh, paid pilot, simulated conversion, cancellation and hotel scope.");
 });

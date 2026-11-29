@@ -704,12 +704,17 @@ function PoolCard({
 }) {
   const [basis, setBasis] = useState("both");
   const { cycle } = pool;
-  const start = Math.max(
-    Date.now(),
-    cycle?.receipt ? Date.parse(cycle.endsOn) : 0,
-  );
+  const now = Date.now();
+  const ended =
+    cycle &&
+    (cycle.receipt || cycle.endsOn <= new Date(now).toISOString().slice(0, 10))
+      ? cycle
+      : pool.completedCycles.at(-1);
+  const start = Math.max(now, ended ? Date.parse(ended.endsOn) : 0);
   const day = (offset: number) =>
     new Date(start + offset * 86_400_000).toISOString().slice(0, 10);
+  const upcoming =
+    cycle && !cycle.receipt && cycle.startsOn > day(0) ? cycle : null;
   const terms: Record<string, object> = {
     revenue_delta_share: { revenueDeltaBasisPoints: 500 },
     subscription_share: { subscriptionBasisPoints: 1_000 },
@@ -754,8 +759,8 @@ function PoolCard({
               run("pool.configure", {
                 basis,
                 terms: terms[basis],
-                startsOn: day(1),
-                endsOn: day(90),
+                startsOn: upcoming?.startsOn ?? day(1),
+                endsOn: upcoming?.endsOn ?? day(90),
                 minimumClients: 4,
                 minimumCollectedRevenueMinor: 1_000_000,
               })
