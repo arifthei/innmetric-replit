@@ -240,6 +240,27 @@ export function createRuntime({
         at,
         adapters.documents,
       );
+      if (
+        updated.property.track !== null &&
+        updated.property.track !== prepared.property.track
+      ) {
+        for (const extension of modules) {
+          if (extension.scope !== "property") continue;
+          extension.validateTrackChange?.(
+            {
+              actor,
+              property: prepared.property,
+              at,
+              version,
+              data:
+                session.extensions[extension.id]?.[prepared.property.id] ??
+                null,
+              documents: adapters.documents,
+            },
+            updated.property.track,
+          );
+        }
+      }
       nextProperties = session.properties.map((item) =>
         item.id === action.propertyId ? updated.property : item,
       );
