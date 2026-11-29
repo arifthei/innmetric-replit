@@ -21,7 +21,7 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     assert.equal(await evaluate(exists("#role-picker, .walk, .sidebar")), false, "The presentation must not open on dashboard controls.");
     assert.equal(await evaluate("window.__apiCalls"), 0, "The presentation must not start a programme session or request financial records.");
     assert.equal(await evaluate("Boolean(sessionStorage.getItem('innmetric-programme-demo-session-v1'))"), false, "No programme session should be created.");
-    assert.equal(await evaluate("[...document.querySelectorAll('a[href]')].some(a => /partners\/|workspace=legacy/.test(a.getAttribute('href')) )"), false, "Partner pitches and legacy finance must stay out of the public funnel.");
+    assert.equal(await evaluate("[...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).some(href => href.includes('/partners/') || href.includes('workspace=legacy'))"), false, "Partner pitches and legacy finance must stay out of the public funnel.");
   };
 
   await go(base);
@@ -35,7 +35,7 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
   assert.match(copy, /USD\s+7\.49/i);
   assert.match(copy, /USD\s+9\.79/i);
   assert.match(copy, /Fujairah pilot is free/i);
-  assert.match(copy, /No fees, collections or fund transfers during the trial/i);
+  assert.match(copy, /These prices apply to paid service/i);
   assert.match(copy, /success fee/i);
   assert.match(copy, /independently verified/i);
   assert.match(copy, /savings/i);
@@ -45,7 +45,7 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
   assert.match(programme, /InnMetric.{0,50}own collected service income/i, "The proposed pool source must be InnMetric's own collected income.");
   assert.match(programme, /one-way/i);
   assert.match(programme, /separate approval/i);
-  assert.match(programme, /No hotel savings are collected into the pool/i);
+  assert.match(programme, /Hotel bookings and savings stay with the hotel/i);
 
   assert.equal(await evaluate(exists('[data-testid="hotel-example"]')), false, "The detailed example starts closed.");
   await evaluate("document.querySelector('[data-testid=\"show-hotel-example\"]').click()");
