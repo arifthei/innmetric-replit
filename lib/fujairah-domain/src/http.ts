@@ -93,15 +93,7 @@ function actionTime(
   requested: string | null,
   now: string,
 ) {
-  const previousClose = state.events
-    .slice()
-    .reverse()
-    .find(
-      (event) =>
-        event.propertyId === action.propertyId &&
-        event.action === "subscription.advance",
-    )?.at;
-  let at = previousClose && previousClose > now ? previousClose : now;
+  let at = now;
   if (requested !== "due" || actor.role === "hotel") return at;
   if (action.type === "subscription.advance" && action.propertyId) {
     const view = runtime.project(state, actor, action.propertyId);

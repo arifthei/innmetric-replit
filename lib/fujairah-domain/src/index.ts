@@ -18,6 +18,7 @@ import { poolModule } from "#src/pool";
 
 export { demoRoles } from "#src/adapters";
 export { exportFujairah };
+export { createFujairahHandler } from "#src/http";
 export { contractVersion, FujairahError, choice, fields } from "#src/contracts";
 export type * from "#src/contracts";
 export type * from "#src/adapters";
