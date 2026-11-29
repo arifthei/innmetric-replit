@@ -1,9 +1,10 @@
 import { Route, Router, Switch } from 'wouter';
 
 import App from './ProgrammeApp';
+import { FujairahApp } from './FujairahApp';
 import { IreckonuPitch } from './partners/Ireckonu';
 import { TorusLegacyPitch } from './partners/TorusLegacy';
-import { APP_BASE, PARTNER_ROUTES } from './partners/routes';
+import { APP_BASE, PARTNER_ROUTES, appHref } from './partners/routes';
 
 /**
  * Canonical URLs end in a slash (/collab/, /collab/partners/ireckonu/). The host redirects where it can;
@@ -19,13 +20,26 @@ function canonicalizePath() {
 
 canonicalizePath();
 
+function CollabTabs() {
+  const obsolete = new URLSearchParams(window.location.search).get('tab') === 'obsolete';
+  return (
+    <div className="collab-tabs-shell">
+      <nav className="collab-tabs" aria-label="Collaboration demos">
+        <a href={appHref('/')} aria-current={!obsolete ? 'page' : undefined}>InnMetric x Fujairah</a>
+        <a href={appHref('/?tab=obsolete')} aria-current={obsolete ? 'page' : undefined}>Obsolete</a>
+      </nav>
+      {obsolete ? <App /> : <FujairahApp />}
+    </div>
+  );
+}
+
 export function DemoRouter() {
   return (
     <Router base={APP_BASE}>
       <Switch>
         <Route path="/partners/ireckonu" component={IreckonuPitch} />
         <Route path="/partners/torus-legacy" component={TorusLegacyPitch} />
-        <Route component={App} />
+        <Route component={CollabTabs} />
       </Switch>
     </Router>
   );

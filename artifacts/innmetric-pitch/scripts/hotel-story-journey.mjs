@@ -263,4 +263,4 @@ await runJourney(async ({ evaluate, waitFor, clickButton, selectValue }) => {
   await bannerShown();
 
   console.log(`Hotel story journey passed: ${TOTAL_STEPS} steps, sign-off gate, reversal, repeat checks, monitoring, every programme perspective, three-party outcome, Hotel C scoping and reset in ${elapsed} ms.`);
-});
+}, { obsolete: true });
