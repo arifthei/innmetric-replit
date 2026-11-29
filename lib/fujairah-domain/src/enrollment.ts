@@ -64,9 +64,9 @@ function requireRole(actor: Actor, role: Role) {
 
 function requireStatus(
   property: Property,
-  expected: Property["introduction"]["status"],
+  ...expected: Property["introduction"]["status"][]
 ) {
-  if (property.introduction.status !== expected) {
+  if (!expected.includes(property.introduction.status)) {
     throw new FujairahError(
       409,
       "invalid_transition",
@@ -168,7 +168,7 @@ export const enrollmentActions = {
       payload: { scheduledAt },
       apply(property: Property, actor: Actor) {
         requireRole(actor, "operator");
-        requireStatus(property, "introduced");
+        requireStatus(property, "introduced", "scheduled");
         return {
           property: {
             ...property,
@@ -178,7 +178,10 @@ export const enrollmentActions = {
               scheduledAt,
             },
           },
-          reason: "Senior-management meeting scheduled.",
+          reason:
+            property.introduction.status === "scheduled"
+              ? "Senior-management meeting rescheduled."
+              : "Senior-management meeting scheduled.",
         };
       },
     };
