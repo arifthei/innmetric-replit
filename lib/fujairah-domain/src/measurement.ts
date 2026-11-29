@@ -1,4 +1,5 @@
 import type { PilotState } from "#src/pilot";
+import { hasAppliedRepairRetest } from "#src/findings";
 import {
   choice,
   fields,
@@ -148,15 +149,13 @@ export function createMeasurementModule({
                 "Sign pilot terms before preparing a worksheet.",
               );
             }
-            const retested = pilot.findings.some(({ proposals }) =>
-              proposals.some(({ retests }) => retests.length > 0),
-            );
+            const retested = hasAppliedRepairRetest(pilot.findings);
             const ended = at >= pilot.participation.endsAt;
             if (!retested && !(ended && payload.scenario === "verify_only")) {
               throw new FujairahError(
                 409,
                 "retest_required",
-                "Record a repair retest, or use post-only verification after the pilot ends.",
+                "Record a retest of a currently applied repair, or use post-only verification after the pilot ends.",
               );
             }
             const measurement = measure(payload.scenario);
