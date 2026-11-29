@@ -129,7 +129,10 @@ export function subscriptionActions(billing: BillingAdapter) {
             subscription: {
               status: "cancelled",
               option: current.option,
-              cancelledAt: at,
+              cancelledAt:
+                conversion && conversion.startedAt > at
+                  ? conversion.startedAt
+                  : at,
               conversion,
             },
           },

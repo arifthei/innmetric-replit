@@ -1,6 +1,6 @@
 import { runJourney } from "./cdp-harness.mjs";
 
-await runJourney(async ({ send, waitFor, clickButton: click, selectValue }) => {
+await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectValue }) => {
   const text = (value) => `document.body.innerText.includes(${JSON.stringify(value)})`;
   const visible = (value) => waitFor(text(value), value);
   const role = (value) => selectValue("#fujairah-role", value);
@@ -33,8 +33,22 @@ await runJourney(async ({ send, waitFor, clickButton: click, selectValue }) => {
   await waitFor("!document.body.innerText.includes('Department pool')", "pool terms are not visible to the hotel");
   await clickButton("Free month");
   await role("operator");
+  await clickButton("Record mobile booking fault");
+  await clickButton("Repeat matching check");
+  await clickButton("Propose repair");
+  await role("hotel-cove");
+  await visible("Proposed change: Restore mobile booking button");
+  await visible("Rollback: Restore previous setting");
+  await visible("Scope version");
+  await clickButton("Approve repair");
+  await role("operator");
+  await clickButton("Apply approved repair");
+  await clickButton("Record clear retest");
+  await clickButton("Prepare worksheet");
+  await visible("Review inputs");
   await clickButton("Simulate day 45");
   await visible("Subscription: Active");
+  await visible("Results are read-only.");
   await role("hotel-cove");
   await clickButton("Cancel subscription");
   await visible("Subscription: Cancelled");
@@ -43,9 +57,11 @@ await runJourney(async ({ send, waitFor, clickButton: click, selectValue }) => {
   await role("operator");
   await clickButton("Assess sample collections");
   await role("department");
-  const receiptLabel = await waitFor("[...document.querySelectorAll('button:not(:disabled)')].find(button => button.innerText.startsWith('Simulate receipt for '))?.innerText", "a receivable cycle");
-  await clickButton(receiptLabel);
+  const receiptLabel = "[...document.querySelectorAll('button:not(:disabled)')].find(button => button.innerText.startsWith('Simulate receipt for '))?.innerText";
+  await waitFor(receiptLabel, "a receivable cycle");
+  await clickButton(await evaluate(receiptLabel));
   await visible("Simulated receipt:");
+  await clickButton("Configure example cycle");
   await clickButton("Configure example cycle");
   await selectValue("select:has(option[value='fixed_amount'])", "fixed_amount");
   await clickButton("Configure example cycle");
