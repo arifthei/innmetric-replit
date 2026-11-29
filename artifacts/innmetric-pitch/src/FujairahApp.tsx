@@ -41,6 +41,7 @@ type Pilot = {
 type Pool = {
   pilot: { balanceMinor: number };
   cycle: Cycle | null;
+  activeCycle?: Cycle | null;
   completedCycles: readonly Cycle[];
 };
 type Cycle = {
@@ -777,13 +778,23 @@ function PoolCard({
   run: Run;
 }) {
   const [selectedBasis, setSelectedBasis] = useState<string>();
-  const { cycle } = pool;
+  const { activeCycle, cycle } = pool;
   const nowMs = Date.parse(now);
   const ended =
     cycle && (cycle.receipt || cycle.endsOn <= now.slice(0, 10))
       ? cycle
-      : pool.completedCycles.at(-1);
-  const start = Math.max(nowMs, ended ? Date.parse(ended.endsOn) : 0);
+      : (activeCycle ?? pool.completedCycles.at(-1));
+  const retained = [
+    ...(activeCycle ? [activeCycle] : []),
+    ...(cycle ? [cycle] : []),
+  ];
+  const start = Math.max(
+    nowMs,
+    ended ? Date.parse(ended.endsOn) : 0,
+    cycle?.assessment && cycle.startsOn <= now.slice(0, 10)
+      ? Date.parse(cycle.endsOn)
+      : 0,
+  );
   const day = (offset: number) =>
     new Date(start + offset * 86_400_000).toISOString().slice(0, 10);
   const upcoming =
@@ -819,8 +830,8 @@ function PoolCard({
       help="Future installments use InnMetric collections only. All settings and receipts here are synthetic and restricted to InnMetric and the Department."
     >
       <p>Pilot balance: {amount(pool.pilot.balanceMinor)}</p>
-      {cycle && (
-        <>
+      {retained.map((cycle) => (
+        <div key={cycle.revision}>
           <p>
             {label(cycle.basis)} · {cycle.startsOn} to {cycle.endsOn}
           </p>
@@ -837,14 +848,14 @@ function PoolCard({
             {" · "}Minimum {cycle.minimumClients} clients and{" "}
             {amount(cycle.minimumCollectedRevenueMinor)} collected
           </p>
-        </>
-      )}
-      {cycle?.assessment && (
-        <p>
-          {cycle.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
-          {amount(cycle.assessment.proposedMinor)}
-        </p>
-      )}
+          {cycle.assessment && (
+            <p>
+              {cycle.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
+              {amount(cycle.assessment.proposedMinor)}
+            </p>
+          )}
+        </div>
+      ))}
       {role === "department" && (
         <form
           key={upcoming ? `upcoming-${upcoming.revision}` : `new-${day(0)}`}
@@ -969,7 +980,7 @@ function PoolCard({
           Assess sample collections
         </Button>
       )}
-      {[...pool.completedCycles, ...(cycle ? [cycle] : [])].map((item) =>
+      {[...pool.completedCycles, ...retained].map((item) =>
         item.receipt ? (
           <p key={item.revision}>
             Simulated receipt: {amount(item.receipt.amountMinor)} ·{" "}

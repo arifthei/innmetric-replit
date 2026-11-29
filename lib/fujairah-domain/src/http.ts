@@ -126,10 +126,15 @@ function actionTime(
     const pool = runtime.project(state, actor).programme.pool as
       | {
           cycle?: Cycle | null;
+          activeCycle?: Cycle | null;
           completedCycles?: readonly Cycle[];
         }
       | undefined;
-    const cycle = [pool?.cycle, ...(pool?.completedCycles ?? [])].find(
+    const cycle = [
+      pool?.cycle,
+      pool?.activeCycle,
+      ...(pool?.completedCycles ?? []),
+    ].find(
       (item) =>
         item?.revision ===
         (action.payload as { cycleRevision?: number } | null)?.cycleRevision,

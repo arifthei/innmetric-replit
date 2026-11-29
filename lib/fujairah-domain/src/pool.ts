@@ -154,6 +154,7 @@ type Cycle = ReturnType<typeof configure> & {
 };
 type Pool = {
   readonly cycle: Cycle | null;
+  readonly activeCycle?: Cycle | null;
   readonly completedCycles: readonly Cycle[];
 };
 const initial: Pool = { cycle: null, completedCycles: [] };
@@ -167,9 +168,11 @@ function current(
   const cycle =
     pool.cycle?.revision === revision
       ? pool.cycle
-      : includeEnded
-        ? pool.completedCycles.find((item) => item.revision === revision)
-        : undefined;
+      : pool.activeCycle?.revision === revision
+        ? pool.activeCycle
+        : includeEnded
+          ? pool.completedCycles.find((item) => item.revision === revision)
+          : undefined;
   if (!cycle) {
     throw new FujairahError(
       409,
@@ -205,11 +208,17 @@ export const poolModule: FujairahModule = {
           }
           const pool = (data as Pool | null) ?? initial;
           const today = at.slice(0, 10);
-          const ended =
-            pool.cycle && (pool.cycle.receipt || pool.cycle.endsOn <= today)
-              ? pool.cycle
-              : null;
-          const prior = ended ?? pool.completedCycles.at(-1);
+          const completedCycles = [...pool.completedCycles];
+          let activeCycle: Cycle | null = null;
+          for (const cycle of [pool.activeCycle, pool.cycle]) {
+            if (!cycle) continue;
+            if (cycle.receipt || cycle.endsOn <= today) {
+              completedCycles.push(cycle);
+            } else if (cycle.assessment && cycle.startsOn <= today) {
+              activeCycle = cycle;
+            }
+          }
+          const prior = activeCycle ?? completedCycles.at(-1);
           if (
             payload.startsOn <= today ||
             (prior && payload.startsOn <= prior.endsOn)
@@ -217,14 +226,13 @@ export const poolModule: FujairahModule = {
             throw new FujairahError(
               409,
               "invalid_cycle",
-              "Choose a future installment cycle after any ended cycle.",
+              "Choose a future installment cycle after the current or last ended cycle.",
             );
           }
           return {
             data: {
-              completedCycles: ended
-                ? [...pool.completedCycles, ended]
-                : pool.completedCycles,
+              completedCycles,
+              activeCycle,
               cycle: {
                 ...payload,
                 revision: version,
@@ -269,18 +277,21 @@ export const poolModule: FujairahModule = {
               cycle.minimumCollectedRevenueMinor &&
             proposedMinor > 0 &&
             proposedMinor <= payload.collectedRevenueMinor;
+          const assessed: Cycle = {
+            ...cycle,
+            assessment: {
+              ...payload,
+              revision: context.version,
+              proposedMinor,
+              eligible,
+            },
+          };
           return {
             data: {
               ...pool,
-              cycle: {
-                ...cycle,
-                assessment: {
-                  ...payload,
-                  revision: context.version,
-                  proposedMinor,
-                  eligible,
-                },
-              },
+              ...(pool.activeCycle === cycle
+                ? { activeCycle: assessed }
+                : { cycle: assessed }),
             },
             reason: "Future installment eligibility simulated.",
           };
@@ -336,12 +347,14 @@ export const poolModule: FujairahModule = {
             data:
               pool.cycle === cycle
                 ? { ...pool, cycle: cleared }
-                : {
-                    ...pool,
-                    completedCycles: pool.completedCycles.map((item) =>
-                      item === cycle ? cleared : item,
-                    ),
-                  },
+                : pool.activeCycle === cycle
+                  ? { ...pool, activeCycle: cleared }
+                  : {
+                      ...pool,
+                      completedCycles: pool.completedCycles.map((item) =>
+                        item === cycle ? cleared : item,
+                      ),
+                    },
             reason:
               "Department recorded a simulated future receipt; no funds moved.",
           };
