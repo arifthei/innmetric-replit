@@ -161,22 +161,22 @@ function revise(
   };
 }
 
-function scoped(raw: unknown) {
-  const input = fields(raw, ["findingId", "scopeVersion"]);
-  if (
-    typeof input.scopeVersion !== "number" ||
-    !Number.isSafeInteger(input.scopeVersion) ||
-    input.scopeVersion < 1
-  ) {
+function scopeVersion(value: unknown) {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
     throw new FujairahError(
       400,
       "invalid_payload",
       "Provide a valid scope version.",
     );
   }
+  return value;
+}
+
+function scoped(raw: unknown) {
+  const input = fields(raw, ["findingId", "scopeVersion"]);
   return {
     findingId: findingId(input.findingId),
-    scopeVersion: input.scopeVersion,
+    scopeVersion: scopeVersion(input.scopeVersion),
   };
 }
 
@@ -355,14 +355,23 @@ export function findingsActions() {
     ),
     "findings.retest": definePilotAction(
       "operator",
-      check,
+      (raw) => {
+        const input = fields(raw, [
+          "findingId",
+          "scopeVersion",
+          "conditions",
+          "result",
+        ]);
+        const { scopeVersion: version, ...observation } = input;
+        return { ...check(observation), scopeVersion: scopeVersion(version) };
+      },
       (state, { at, version }, payload) => {
         requireActivePilot(state, at);
         const finding = findingFor(state.findings, payload.findingId);
-        const proposal = finding.proposals.at(-1);
+        const proposal = currentProposal(finding, payload.scopeVersion);
         if (
           finding.status !== "open" ||
-          !proposal?.appliedAt ||
+          !proposal.appliedAt ||
           proposal.rolledBackAt
         ) {
           throw new FujairahError(
