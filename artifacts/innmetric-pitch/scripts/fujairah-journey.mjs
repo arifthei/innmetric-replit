@@ -47,11 +47,23 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await role("operator");
   await clickButton("Apply approved repair");
   await clickButton("Record clear retest");
-  await clickButton("Prepare worksheet");
-  await visible("Review inputs");
+  const worksheetButton = "[...document.querySelectorAll('button')].find(button => button.innerText.trim() === 'Prepare worksheet')";
+  const example = ".fujairah-controls select:has(option[value='indicative'])";
+  const today = new Date().toISOString().slice(0, 10);
+  if (today < "2026-12-15") {
+    await waitFor(`(${worksheetButton})?.disabled === true`, "comparable worksheet blocked before Dec 15");
+    await evaluate(`(${worksheetButton}).parentElement.focus()`);
+    await waitFor("document.querySelector('[role=tooltip]')?.textContent.includes('2026-12-15')", "unavailable worksheet tooltip with the post-period date");
+    await evaluate("document.activeElement.blur()");
+    await selectValue(example, "indicative");
+    await waitFor(`(${worksheetButton})?.disabled === ${today < "2026-12-05"}`, "indicative worksheet uses its shorter evidence period");
+    await selectValue(example, "comparable");
+  }
   await clickButton("Simulate day 45");
   await visible("Subscription: Active");
   await visible("Results are read-only.");
+  await clickButton("Prepare worksheet");
+  await visible("Review inputs");
   await role("hotel-cove");
   await clickButton("Cancel subscription");
   await visible("Subscription: Cancelled");

@@ -94,6 +94,15 @@ export type Finding = {
   readonly proposals: readonly Proposal[];
 };
 
+export function hasAppliedRepairRetest(findings: readonly Finding[]) {
+  return findings.some(({ proposals }) => {
+    const current = proposals.at(-1);
+    return Boolean(
+      current?.appliedAt && !current.rolledBackAt && current.retests.length,
+    );
+  });
+}
+
 function evidence(version: number, at: string, result: Result): Check {
   return { evidenceRef: `demo-evidence-${version}`, at, result };
 }
