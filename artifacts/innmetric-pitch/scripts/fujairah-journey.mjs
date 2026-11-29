@@ -32,6 +32,7 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await visible("Subscription starts automatically after 45 days unless you cancel.");
   await clickButton("Sign pilot terms");
   await visible("Subscription: Pending");
+  await visible(" · Then USD");
   await waitFor("!document.body.innerText.includes('Department pool')", "pool terms are not visible to the hotel");
   await clickButton("Free month");
   await role("operator");
@@ -54,6 +55,7 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await role("hotel-cove");
   await clickButton("Cancel subscription");
   await visible("Subscription: Cancelled");
+  await waitFor(`!${text(" · Then USD")}`, "cancelled subscriptions have no monthly price");
   await role("department");
   await clickButton("Save cycle terms");
   await role("operator");
