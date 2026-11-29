@@ -11,10 +11,13 @@ import {
   projectWorksheet,
   requireObservedPeriod,
 } from "#src/worksheet";
+import {
+  postPeriodThrough,
+  scenarios,
+  type MeasurementScenario,
+} from "#src/measurement-period";
 
-const scenarios = ["comparable", "indicative", "verify_only"] as const;
-
-export function measure(scenario: (typeof scenarios)[number]) {
+export function measure(scenario: MeasurementScenario) {
   const baseline = {
     month: "2025-12",
     from: "2025-12-02",
@@ -29,7 +32,7 @@ export function measure(scenario: (typeof scenarios)[number]) {
 
   const post = {
     from: "2026-12-02",
-    through: "2026-12-15",
+    through: postPeriodThrough(scenario),
     sourceRefs: ["demo-source-pms-dec-2026", "demo-source-cms-dec-2026"],
     occupancyBasisPoints: 6_800,
     directShareBasisPoints: 3_800,
@@ -45,7 +48,6 @@ export function measure(scenario: (typeof scenarios)[number]) {
   const observed = indicative
     ? {
         ...post,
-        through: "2026-12-05",
         eligibleRoomNights: 20,
         sellingCostMinor: 115_000,
         incrementalCostMinor: 10_000,
