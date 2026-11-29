@@ -68,6 +68,7 @@ export interface AuditEvent {
 }
 
 export interface Session {
+  readonly clockOffsetMs?: number;
   readonly contractVersion: typeof contractVersion;
   readonly dataMode: "synthetic";
   readonly version: number;
@@ -97,6 +98,7 @@ export interface DomainContext<ScopeProperty> {
   readonly version: number;
   readonly property: ScopeProperty;
   readonly data: JsonValue;
+  readonly extensionData: (id: string) => JsonValue;
   readonly documents: DocumentAdapter;
 }
 

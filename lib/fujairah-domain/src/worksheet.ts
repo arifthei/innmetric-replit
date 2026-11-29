@@ -8,6 +8,7 @@ import {
   type Role,
 } from "#src/contracts";
 import type { Measurement } from "#src/measurement";
+import { requireParticipation, type PilotState } from "#src/pilot";
 
 const parties = ["operator", "hotel", "department"] as const;
 const exceptions = [
@@ -49,7 +50,7 @@ function revision(raw: unknown) {
 }
 
 function current(
-  { data, property }: DomainContext<Readonly<Property>>,
+  { data, property, extensionData }: DomainContext<Readonly<Property>>,
   expected: number,
 ): Worksheet {
   if (property.track !== "service") {
@@ -67,6 +68,16 @@ function current(
       "Review the current worksheet before responding.",
     );
   }
+  if (!property.introduction.supportRef) {
+    throw new FujairahError(
+      409,
+      "introduction_required",
+      "Record the Department introduction before reviewing a worksheet.",
+    );
+  }
+  requireParticipation(
+    (extensionData("pilot") as PilotState | null)?.participation ?? null,
+  );
   return worksheet;
 }
 

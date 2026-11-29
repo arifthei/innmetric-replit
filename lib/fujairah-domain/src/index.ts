@@ -11,8 +11,14 @@ import {
   type Session,
 } from "#src/contracts";
 import { enrollmentActions } from "#src/enrollment";
+import { exportFujairah } from "#src/export";
+import { measurementModule } from "#src/measurement";
+import { pilotModule } from "#src/pilot";
+import { poolModule } from "#src/pool";
 
 export { demoRoles } from "#src/adapters";
+export { exportFujairah };
+export { createFujairahHandler } from "#src/http";
 export { contractVersion, FujairahError, choice, fields } from "#src/contracts";
 export type * from "#src/contracts";
 export type * from "#src/adapters";
@@ -115,6 +121,7 @@ export function createRuntime({
     return {
       contractVersion,
       dataMode: "synthetic",
+      clockOffsetMs: 0,
       version: 0,
       properties: adapters.data.listProperties().map((seed) => ({
         ...seed,
@@ -256,6 +263,8 @@ export function createRuntime({
                 session.extensions[extension.id]?.[prepared.property.id] ??
                 null,
               documents: adapters.documents,
+              extensionData: (id) =>
+                session.extensions[id]?.[prepared.property.id] ?? null,
             },
             updated.property.track,
           );
@@ -273,6 +282,7 @@ export function createRuntime({
         at,
         version,
         data: session.extensions[extension.id]?.[key] ?? null,
+        extensionData: (id: string) => session.extensions[id]?.[key] ?? null,
         documents: adapters.documents,
       };
       const updated =
@@ -375,4 +385,6 @@ export function createRuntime({
   return { adapters, createSession, applyAction, project };
 }
 
-export const runtime = createRuntime();
+export const runtime = createRuntime({
+  modules: [pilotModule, measurementModule, poolModule],
+});

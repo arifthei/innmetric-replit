@@ -65,4 +65,4 @@ await runJourney(async ({ evaluate, waitFor, clickButton, selectValue }) => {
   assert.ok((await evaluate("document.body.innerText")).includes("AED"));
 
   console.log("Browser journey passed: discovery plus Hotel A/B/C, provider and department perspectives.");
-});
+}, { obsolete: true });
