@@ -780,22 +780,15 @@ function PoolCard({
 }) {
   const [selectedBasis, setSelectedBasis] = useState<string>();
   const { activeCycle, cycle } = pool;
-  const nowMs = Date.parse(now);
-  const ended =
-    cycle && (cycle.receipt || cycle.endsOn <= now.slice(0, 10))
+  const prior =
+    cycle && cycle.startsOn <= now.slice(0, 10)
       ? cycle
       : (activeCycle ?? pool.completedCycles.at(-1));
   const retained = [
     ...(activeCycle ? [activeCycle] : []),
     ...(cycle ? [cycle] : []),
   ];
-  const start = Math.max(
-    nowMs,
-    ended ? Date.parse(ended.endsOn) : 0,
-    cycle?.assessment && cycle.startsOn <= now.slice(0, 10)
-      ? Date.parse(cycle.endsOn)
-      : 0,
-  );
+  const start = Math.max(Date.parse(now), prior ? Date.parse(prior.endsOn) : 0);
   const day = (offset: number) =>
     new Date(start + offset * 86_400_000).toISOString().slice(0, 10);
   const upcoming =
@@ -854,6 +847,23 @@ function PoolCard({
               {cycle.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
               {amount(cycle.assessment.proposedMinor)}
             </p>
+          )}
+          {!cycle.receipt && role === "operator" && (
+            <Button
+              onClick={() =>
+                run("pool.evaluate", {
+                  cycleRevision: cycle.revision,
+                  billableClients: 4,
+                  collectedRevenueMinor: 1_200_000,
+                  collectedDeltaLinkedMinor: 300_000,
+                  collectedSubscriptionMinor: 900_000,
+                })
+              }
+            >
+              {cycle === activeCycle
+                ? `Assess sample collections for ${cycle.endsOn}`
+                : "Assess sample collections"}
+            </Button>
           )}
         </div>
       ))}
@@ -965,21 +975,6 @@ function PoolCard({
             Save cycle terms
           </button>
         </form>
-      )}
-      {cycle && !cycle.receipt && role === "operator" && (
-        <Button
-          onClick={() =>
-            run("pool.evaluate", {
-              cycleRevision: cycle.revision,
-              billableClients: 4,
-              collectedRevenueMinor: 1_200_000,
-              collectedDeltaLinkedMinor: 300_000,
-              collectedSubscriptionMinor: 900_000,
-            })
-          }
-        >
-          Assess sample collections
-        </Button>
       )}
       {[...pool.completedCycles, ...retained].map((item) =>
         item.receipt ? (
