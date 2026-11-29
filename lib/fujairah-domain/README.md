@@ -22,6 +22,8 @@ The Netlify function stages this package from the same source SHA as the demo UI
 
 Both tracks may go through introductions and meetings. A meeting-only property never enters a pilot or billing flow. The major-chain fixture is visible as exempt and cannot enroll. Meeting capture uses coded values, not guest, attendee or other free text.
 
+An operator can correct the track or reschedule an unheld meeting without removing its Department introduction or meeting history. Once held, a meeting-only property that recorded `service_interest` can move to the service track only through the Department's explicit `enrollment.promote_service` action with `{}`. This does not create a pilot offer or subscription.
+
 ## Parallel extension points
 
 - Session 2 owns `src/pilot.ts`, `src/findings.ts`, `src/subscription.ts` and corresponding tests. Use action namespaces `pilot.*`, `findings.*` and `subscription.*`; require the service track where applicable.
@@ -30,3 +32,5 @@ Both tracks may go through introductions and meetings. A meeting-only property n
 Export `FujairahModule` objects from those files and use `createRuntime({ modules })` in isolated tests. The lead registers the combined modules in `src/index.ts` at integration; neither session edits shared dispatch. Use `scope: "property"` for property work and `scope: "programme"` with `propertyId: null` for Department-level work such as the pool. The runtime validates the envelope, scope and version. Each module parses and normalizes its payload, checks role and business rules in `apply` and returns serializable data. Use the supplied version and time; do not perform I/O from `apply`, as writes can be retried. Keep actions and audit reasons and references safe for viewers of that scope. Raw module data is never projected; `project` explicitly exposes approved values by role. The programme projection and events are not available to hotel roles. Do not put pool terms in shared events or unscoped exports.
 
 `AuthAdapter`, `DataAdapter`, `DocumentAdapter`, `BillingAdapter` and `NotificationAdapter` are placeholders with read-only, simulated or no-op defaults. Auth, data access, document retrieval, billing and notifications remain non-production. Keep active transfers and real integrations out of this demo.
+
+An extension absent from the viewer's projection contributes no audit events. In hotel views, visible extension events omit evidence references and use a generic reason. Use the same projection for exports; do not export saved events directly.

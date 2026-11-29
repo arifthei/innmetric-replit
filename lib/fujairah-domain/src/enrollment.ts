@@ -87,10 +87,43 @@ export const enrollmentActions = {
       payload,
       apply(property: Property, actor: Actor) {
         requireRole(actor, "operator");
-        requireStatus(property, "not_requested");
+        requireStatus(
+          property,
+          "not_requested",
+          "requested",
+          "introduced",
+          "scheduled",
+        );
         return {
           property: { ...property, track: payload.track },
-          reason: "Participation track set.",
+          reason:
+            property.track && property.track !== payload.track
+              ? `Participation track corrected from ${property.track} to ${payload.track}.`
+              : "Participation track set.",
+        };
+      },
+    };
+  },
+  "enrollment.promote_service"(raw: unknown) {
+    fields(raw, []);
+    return {
+      payload: {},
+      apply(property: Property, actor: Actor) {
+        requireRole(actor, "department");
+        if (
+          property.track !== "meeting" ||
+          property.introduction.status !== "held" ||
+          property.introduction.outcome !== "service_interest"
+        ) {
+          throw new FujairahError(
+            409,
+            "service_interest_required",
+            "Record a meeting with service interest before confirming the service track.",
+          );
+        }
+        return {
+          property: { ...property, track: "service" as const },
+          reason: "Department confirmed the service track after the meeting.",
         };
       },
     };
@@ -213,6 +246,16 @@ export const enrollmentActions = {
       apply(property: Property, actor: Actor, at: string) {
         requireRole(actor, "operator");
         requireStatus(property, "scheduled");
+        if (
+          !property.introduction.scheduledAt ||
+          at < property.introduction.scheduledAt
+        ) {
+          throw new FujairahError(
+            409,
+            "meeting_not_due",
+            "Wait until the scheduled time or correct the meeting date before recording it.",
+          );
+        }
         return {
           property: {
             ...property,
