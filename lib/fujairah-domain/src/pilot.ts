@@ -111,7 +111,12 @@ export function requireParticipation(
 
 export function requireActivePilot(state: PilotState, at: string) {
   const { signedAt, endsAt } = requireParticipation(state.participation);
-  if (at < signedAt || at >= endsAt) {
+  if (
+    at < signedAt ||
+    at >= endsAt ||
+    state.subscription.status === "active" ||
+    (state.subscription.status === "cancelled" && state.subscription.conversion)
+  ) {
     throw new FujairahError(
       409,
       "pilot_inactive",
