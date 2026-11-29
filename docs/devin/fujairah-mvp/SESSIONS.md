@@ -1,23 +1,27 @@
 # Devin session prompts
 
-Paste one prompt per session. Replace the base ref with the approved commit that session should use. Bring the PR and actual test output to the next session.
+Use these prompts only after implementation is authorized. Give each session the exact base SHA for each repo it touches. Read [README.md](README.md) and [MVP.md](MVP.md) before starting. In the prompts, **demo** means `arifthei/innmetric-replit` on GitHub, not the Replit platform; **website** means `arifthei/innmetric`. Keep all output and user-facing copy in English, use synthetic data and do not deploy to production.
 
-## 1 Hotel case and retest
+## 1 Domain, API and Department introductions
 
-> Read docs/devin/fujairah-mvp/README.md and MVP.md in arifthei/innmetric-replit. Use the branch containing the handoff as your base. Build the smallest working preview for intake, manual evidence, hotel approval, recorded repair and matching retest for one fictional hotel. Reuse the existing hotel views and types where practical. Keep the current collab demo on its existing routes. Use a distinct pilot route and isolated local fixture data. In the draft PR show one successful path, one approval rejection and a failed or inconclusive retest. Show how to run it and document how real roles and evidence would be isolated before deployment. Finish at the draft PR checkpoint.
+> **Base:** Approved demo handoff commit and current website `github/preview` commit. **Own:** demo `lib/fujairah-domain/` package setup, shared contracts, enrollment/meeting modules and tests; website `web/netlify/functions/collab-fujairah.mjs`, handler tests and the matching runtime-staging hook in `web/scripts/stage-collab.mjs`. Implement the separate Blobs store, action validation, session and property scoping, both participation tracks, Department introduction and senior-management meeting states. Stub replaceable auth, data, document, billing and notification adapters. Agree the action and projection extension points and assign disjoint modules to sessions 2 and 3. **Stop:** Linked draft PRs with exact SHAs, handler tests for a meeting journey and isolation, and the versioned contract for the next sessions.
 
-## 2 Cost worksheet and independent review
+## 2 Pilot, repairs and subscription
 
-> Start from the accepted first PR and read MVP.md. Build the AED minor-unit cost worksheet, versioned hotel finance approval and separate independent reviewer disposition for the pilot case. Use two synthetic hotels and four comparable weeks on each side of the change. Cover the AED 1,000 sample, zero and negative differences, incomplete evidence, noncomparable cohorts and embedded OTA commission. Report cost savings and incremental room revenue separately. Keep observed, indicative and verified amounts distinct. Record provenance and invalidation on edit. Use a draft PR with verification tests and a reproducible sample export. The free pilot records no fees or amounts owed.
+> **Base:** Accepted demo SHA from session 1. **Own:** pilot, findings/retest and subscription modules and tests under `lib/fujairah-domain/`. Build the free/AED 530 arms, 45-day clock from signing, versioned approval, repair and matching retest. Run the subscription auto-start, cancellation and both first-month options with simulated time and billing. Do not change session 3's modules. **Stop:** Draft PR with passing happy-path, rejection, retest and subscription-transition tests.
 
-## 3 Department view and permissions
+## 3 Measurement, reconciliation and pool
 
-> Start from the accepted worksheet PR. Build the aggregate Department view, the operator case list and the optional quote-only flow scoped in MVP.md. Enforce server-side viewer and hotel access where a real auth provider exists. Otherwise keep the app running in an explicitly local synthetic mode and list the missing deployment gates. Show both successful and denied access tests. Preserve no-cash behavior. Create a draft PR with the run commands and a short screen recording or synthetic screenshots. Finish when the pilot can be reviewed as one end-to-end story.
+> **Base:** Same accepted demo SHA as session 2; work in parallel. **Own:** measurement, worksheet, pool and scoped export modules and tests under `lib/fujairah-domain/`. Build comparable, indicative and verify-only examples. Separate cost and revenue, require three-party sign-off on a version, and reset approvals on edits. Show the configurable future cycle in authorized synthetic views while holding the pilot pool at AED 0. Test that hotel and public exports exclude restricted pool data. **Stop:** Draft PR with deterministic worksheet tests and a scoped synthetic export.
 
-## 4 Independent QA and demo mismatch
+## 4 UI and Netlify preview
 
-> Review the first approved preview branch against MVP.md. Start this review in read-only mode as soon as the first implementation PR is available. List issues with reproductions and rerun against the final preview ref. Focus on evidence approvals, hotel isolation, review independence, export totals, room-based price examples and the no-cash pilot. Check that the public opening tells the simple hotel and Department story and leaves out the historic hotel-funded ledger. A future fund fixture must identify paid InnMetric income as its source in both receipts and exports. Use a separate draft PR for any demo patch.
+> **Base:** Integrated demo SHA with sessions 2 and 3, plus the accepted website SHA from session 1. **Own:** demo `artifacts/innmetric-pitch/` screens, Fujairah API wiring and browser tests; website `web/collab.source.json` and any necessary Fujairah route integration. Preserve the shell and visual style. Open on **InnMetric x Fujairah**, trim surplus copy or move it to accessible tooltips, and keep **Obsolete** and both partner pages reachable without changing the old backend. Pin the accepted demo source and verify function, store and UI together in a Netlify deploy preview. **Stop:** Linked draft PRs and preview evidence at desktop and mobile widths, including direct load, refresh and one journey through each track.
 
-## Review and handoff
+## 5 Read-only QA
 
-Rebase or stack implementation work on the last accepted PR. Give the next session the exact commit, owned files and contract. Keep reviewer work read-only until an issue is assigned. Report commands run, pass or fail, what data were synthetic, and any blockers. Ask for explicit release approval once the preview passes. Leave production credentials and deploy access out of the environment used for this work.
+> **Base:** First draft PR heads from session 1; revisit the final pinned demo SHA and website preview SHA from session 4. **Own:** no files; report findings to the responsible session. Check the spec, synthetic-data boundaries, approval resets, comparison labels, both pilot arms, subscription options, pool redaction and isolation. Check tab and partner navigation, refresh and recovery from rejected actions so the demo has no dead ends. **Stop:** A severity-ranked report with exact refs, reproducible results, open blockers and a release recommendation. No edits or PR.
+
+## Handoff
+
+Integrate sessions 2 and 3 before session 4 pins the source; the lead owns any shared contract reconciliation. Keep session 1's website work on a draft branch and stage its matching demo checkout locally for handler tests. Stack session 4 on the reviewed website SHA so the new handler, staged runtime and source pin reach the integration preview together. Record exact refs, commands and actual results, preview links and remaining blockers. Keep production credentials and deploy access out of these sessions. Passing QA is not production authorization.

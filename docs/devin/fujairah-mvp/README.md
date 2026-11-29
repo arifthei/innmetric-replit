@@ -1,44 +1,40 @@
-# Fujairah MVP handoff for Devin
+# InnMetric x Fujairah: MVP handoff
 
-Start with [the first session prompt](SESSIONS.md#1-hotel-case-and-retest). Read the [MVP specification](MVP.md) before changing code. Use the Git ref containing this folder as the base for the first task. This pack describes an engineering proposal. Hotel participation, funding terms and government approvals are open.
+This pack records the agreed planning decisions, not a signed Department commitment or authorization to start coding. Read the [specification](MVP.md), then use the [five session prompts](SESSIONS.md) when implementation is authorized. The earlier proposal PDF and correspondence remain unchanged; the updated decisions here take precedence for the MVP.
 
-## What to build first
+## What /collab/ will do
 
-Use one sample hotel to show a broken guest booking path, hotel approval, a repair and a repeat check. Add a cost worksheet and independent review after that path works. Repeat it for a second sample hotel. Treat the opening of `/collab/` as a short presentation about the hotel service, room-based prices and the proposed Fujairah programme. Keep operational controls in a separate preview.
+Keep the existing visual design. Open on **InnMetric x Fujairah**, where a reviewer can follow Department introductions, senior-management meetings, the 45-day service pilot, findings and retests, and the measurement and reconciliation readout. Use short English labels and put supporting detail in accessible tooltips. Keep the existing demo reachable under **Obsolete** without developing its backend or presenting its historical ledger as part of the Fujairah model. Leave the two partner pages intact.
 
-After the free pilot, Standard costs USD 7.49 per room per month and Premium costs USD 9.79. A paid hotel agreement can also specify a performance fee on independently verified cost savings and incremental room revenue. A future supplier fund would receive one-way transfers from InnMetric’s own collected service income. The Department decides how the fund is held and used.
+All eligible Fujairah hotels take part through the Department's formal support; taking the service is a separate decision. This is a working synthetic demo, not a live hotel, billing or fund system.
 
-## Code that exists today
+## Repositories and runtime
 
-| Location | What you can reuse |
+| Layer | Location and responsibility |
 | --- | --- |
-| [`HotelService.tsx`](../../../artifacts/innmetric-pitch/src/HotelService.tsx) | Hotel intake, like-for-like price checks, change approval, rollback, retest and handover. Reuse the useful labels and components. |
-| [`ProgrammeApp.tsx`](../../../artifacts/innmetric-pitch/src/ProgrammeApp.tsx) and [`walkthrough.tsx`](../../../artifacts/innmetric-pitch/src/walkthrough.tsx) | Discovery, hotel case, supplier quote, allocation, accounts, reporting and the guided path. The current sample cash flow starts with a hotel contribution. |
-| [`domain.ts`](../../../artifacts/api-server/src/demo/domain.ts), [`projection.ts`](../../../artifacts/api-server/src/demo/projection.ts) and [`domain.test.ts`](../../../artifacts/api-server/src/demo/domain.test.ts) | Integer money, versioned approvals and state transitions are patterns. The existing calculator compares sample costs and the role projections apply to the demo. |
-| [`demo-api.ts`](../../../artifacts/innmetric-pitch/src/lib/demo-api.ts) and [`programme-demo.ts`](../../../artifacts/api-server/src/routes/programme-demo.ts) | Vite client and Express demo API. The `X-Demo-Session` identifier and role picker simulate roles. A pilot API needs server-verified identity and hotel membership. |
-| [`innmetric` website](https://github.com/arifthei/innmetric) | `web/collab.source.json` pins the source commit. Its staging script builds the UI and copies the matching rules and fixtures to Netlify. The deployed demo API stores synthetic sessions in Netlify Blobs. |
-
-Develop the pilot in an isolated preview with synthetic data. Use a distinct route and store before enabling access for real participants. Keep the old hotel-funded ledger and walkthrough out of the new public story. Any retained historical fixture belongs in a clearly marked development environment. When publishing a replacement, update the website’s production pin and retire its old public demo, action and export endpoints. Verify the public landing and direct partner URLs in the same release.
+| UI | `arifthei/innmetric-replit`: `artifacts/innmetric-pitch`. Reuse [HotelService.tsx](../../../artifacts/innmetric-pitch/src/HotelService.tsx) and the existing demo shell where useful. |
+| Domain | `arifthei/innmetric-replit`: proposed `lib/fujairah-domain/` for pure TypeScript rules, contracts and tests. Reuse the existing [demo domain](../../../artifacts/api-server/src/demo/domain.ts) as a pattern, not as shared state. |
+| API and storage | [`arifthei/innmetric`](https://github.com/arifthei/innmetric): `web/netlify/functions/collab-fujairah.mjs` serves `/collab/api/fujairah/*`. Persist isolated synthetic sessions in a separate Netlify Blobs store. Keep the existing `collab-demo.mjs` function and routes intact for **Obsolete**. |
+| Staging and release | `web/collab.source.json` pins a full source SHA. Extend `web/scripts/stage-collab.mjs` to stage the matching Fujairah rules and fixtures alongside the UI. Validate on the existing Netlify site via a deploy preview; production needs separate approval. No new site, deck edits or code written for or deployed to the Replit platform. |
+| Replaceable adapters | Use synthetic demo roles, CSV/JSON data, document references, simulated billing and no-op notifications behind interfaces. Later connect real identity, CMS/PMS sources, document storage and billing without redesigning the workflow. Demo roles never authorize real data. |
 
 ## Working setup
 
-Use Linux, Node 22 and pnpm 10.34.9. Connect only this repo in Devin. Run these from the repo root for the checked-in baseline.
+Use Linux, Node 22 and pnpm 10.34.9 in this repo. The existing baseline checks are:
 
 ```sh
-corepack enable
-corepack prepare pnpm@10.34.9 --activate
 pnpm install --frozen-lockfile
 pnpm --filter @workspace/api-server run test
 pnpm --filter @workspace/innmetric-pitch run typecheck
 PORT=4173 BASE_PATH=/collab/ VITE_DEMO_API_BASE=/collab/api pnpm --filter @workspace/innmetric-pitch run build
 ```
 
-For the existing API journey, use a disposable PostgreSQL database as described in the [root README](../../../README.md). Give `DEMO_API_BASE` the URL of the running local API. For the browser journeys use Chromium and the local same-origin frontend/API proxy described there. Point `DEMO_WEB_URL` at the local preview. Never run a schema push against a shared or production database. Keep real hotel records, private correspondence and keys out of this repository, fixtures, prompts and PR evidence.
+Test new rules in Node, the function with a handler harness and the integrated preview on the same origin. The new path needs neither Express nor Replit. Real hotel records, private correspondence, guest data and credentials stay out of fixtures, prompts, logs and preview evidence.
 
-## Starting and paying for sessions
+## Sessions and budget
 
-Open one Devin Cloud session with prompt 1. Confirm it is using the intended Git ref. Ask it to open a draft PR and show a working preview and actual test output. When the PR passes, start the next session on the accepted commit. Start the read-only review in parallel with the second build task only once the first PR is available. Use the versioned [prompts](SESSIONS.md) for repeatable work. Each session gets one goal, one branch and a known stopping point.
+Use **five Devin sessions: four implementation sessions and one read-only QA session**. Start 1 first; run 2 and 3 in parallel on its accepted commit. Start 5 when the first implementation PR opens. Start 4 after 2 and 3 are integrated, then have 5 recheck the integrated preview. Hand off exact Git SHAs, test output and remaining blockers at each checkpoint.
 
-Treat USD 200 as the total budget. As planning ceilings, assign up to USD 45 to session 1, USD 55 to session 2, USD 40 to session 3 and USD 25 to session 4. Keep USD 35 in reserve. Check what the gift covers and the available balance in the account. Set session spending limits if your plan supports them, leave auto-reload off, and stop after each checkpoint to review usage and output. These amounts are ceilings on actual spend, including any plan charges or taxes that come out of the same budget. They are not quotes or estimates of what a session will cost.
+Keep the USD 200 total ceiling: session 1 USD 45, session 2 USD 35, session 3 USD 35, session 4 USD 35 and session 5 USD 15, with USD 35 in reserve. These are planning caps, not cost estimates. Confirm the available balance and what the gift covers, set limits if available, leave auto-reload off and review actual spend at each checkpoint.
 
-[Devin GitHub setup](https://docs.devin.ai/integrations/gh) · [Environment setup](https://docs.devin.ai/onboard-devin/environment) · [Usage guidance](https://docs.devin.ai/admin/billing/usage) · [Self-serve limits](https://docs.devin.ai/admin/billing/self-serve)
+[Devin setup](https://docs.devin.ai/integrations/gh) · [Usage guidance](https://docs.devin.ai/admin/billing/usage) · [Spending limits](https://docs.devin.ai/admin/billing/self-serve)
