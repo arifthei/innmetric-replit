@@ -18,7 +18,15 @@ import {
   type FujairahView,
 } from "./lib/fujairah-api";
 import { appHref, PARTNER_ROUTES } from "./partners/routes";
-import type { Finding } from "../../../lib/fujairah-domain/src/findings";
+import {
+  hasAppliedRepairRetest,
+  type Finding,
+} from "../../../lib/fujairah-domain/src/findings";
+import {
+  postPeriodIsAvailable,
+  postPeriodThrough,
+  type MeasurementScenario,
+} from "../../../lib/fujairah-domain/src/measurement-period";
 import type { WorksheetView } from "../../../lib/fujairah-domain/src/worksheet";
 
 type Property = FujairahView["properties"][number];
@@ -637,17 +645,28 @@ function Worksheet({
   role: DemoRole;
   run: Run;
 }) {
-  const [scenario, setScenario] = useState("comparable");
+  const [scenario, setScenario] = useState<MeasurementScenario>("comparable");
   const decision =
     worksheet?.decisions[
       role.startsWith("hotel-") ? "hotel" : (role as "operator" | "department")
     ];
   const measurement = worksheet?.measurement;
-  const retested = pilot.findings.some(({ proposals }) =>
-    proposals.some(({ retests }) => retests.length > 0),
-  );
+  const retested = hasAppliedRepairRetest(pilot.findings);
   const ended = pilot.participation && now >= pilot.participation.endsAt;
-  const canPrepare = pilot.participation && (retested || ended);
+  const canChooseExample = pilot.participation && (retested || ended);
+  const selectedScenario = retested ? scenario : "verify_only";
+  const availableOn = postPeriodThrough(selectedScenario);
+  const periodReady = postPeriodIsAvailable(availableOn, now);
+  const prepareButton = (
+    <Button
+      disabled={!periodReady}
+      onClick={() =>
+        run("measurement.record", { scenario: selectedScenario })
+      }
+    >
+      {worksheet ? "Replace worksheet" : "Prepare worksheet"}
+    </Button>
+  );
   return (
     <Card
       title="Measurement and reconciliation"
@@ -731,35 +750,45 @@ function Worksheet({
         <p>No worksheet prepared.</p>
       )}
       {role === "operator" &&
-        (canPrepare ? (
+        (canChooseExample ? (
           <div className="fujairah-controls">
             <label>
               Example
               <select
                 className="role-select"
-                value={retested ? scenario : "verify_only"}
+                value={selectedScenario}
                 disabled={!retested}
-                onChange={(event) => setScenario(event.target.value)}
+                onChange={(event) =>
+                  setScenario(event.target.value as MeasurementScenario)
+                }
               >
                 <option value="comparable">Comparable</option>
                 <option value="indicative">Indicative</option>
                 <option value="verify_only">Verify only</option>
               </select>
             </label>
-            <Button
-              onClick={() =>
-                run("measurement.record", {
-                  scenario: retested ? scenario : "verify_only",
-                })
-              }
-            >
-              {worksheet ? "Replace worksheet" : "Prepare worksheet"}
-            </Button>
+            {periodReady ? (
+              prepareButton
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    tabIndex={0}
+                    className="cursor-not-allowed [&>button]:pointer-events-none"
+                  >
+                    {prepareButton}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  Evidence available from {availableOn}.
+                </TooltipContent>
+              </Tooltip>
+            )}
           </div>
         ) : (
           <p>
             {pilot.participation
-              ? "Record a repair retest now, or use post-only verification after the pilot ends."
+              ? "Retest an applied repair, or use post-only verification after the pilot ends."
               : "Sign pilot terms before preparing a worksheet."}
           </p>
         ))}
@@ -779,11 +808,11 @@ function PoolCard({
   run: Run;
 }) {
   const [selectedBasis, setSelectedBasis] = useState<string>();
-  const { activeCycle, cycle } = pool;
+  const { activeCycle, cycle, completedCycles } = pool;
   const prior =
     cycle && cycle.startsOn <= now.slice(0, 10)
       ? cycle
-      : (activeCycle ?? pool.completedCycles.at(-1));
+      : (activeCycle ?? completedCycles.at(-1));
   const retained = [
     ...(activeCycle ? [activeCycle] : []),
     ...(cycle ? [cycle] : []),
@@ -824,49 +853,56 @@ function PoolCard({
       help="Future installments use InnMetric collections only. All settings and receipts here are synthetic and restricted to InnMetric and the Department."
     >
       <p>Pilot balance: {amount(pool.pilot.balanceMinor)}</p>
-      {retained.map((cycle) => (
-        <div key={cycle.revision}>
-          <p>
-            {label(cycle.basis)} · {cycle.startsOn} to {cycle.endsOn}
-          </p>
-          <p>
-            {[
-              cycle.revenueDeltaBasisPoints &&
-                `${cycle.revenueDeltaBasisPoints / 100}% revenue-linked`,
-              cycle.subscriptionBasisPoints &&
-                `${cycle.subscriptionBasisPoints / 100}% subscriptions`,
-              cycle.fixedAmountMinor && amount(cycle.fixedAmountMinor),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-            {" · "}Minimum {cycle.minimumClients} clients and{" "}
-            {amount(cycle.minimumCollectedRevenueMinor)} collected
-          </p>
-          {cycle.assessment && (
-            <p>
-              {cycle.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
-              {amount(cycle.assessment.proposedMinor)}
-            </p>
-          )}
-          {!cycle.receipt && role === "operator" && (
-            <Button
-              onClick={() =>
-                run("pool.evaluate", {
-                  cycleRevision: cycle.revision,
-                  billableClients: 4,
-                  collectedRevenueMinor: 1_200_000,
-                  collectedDeltaLinkedMinor: 300_000,
-                  collectedSubscriptionMinor: 900_000,
-                })
-              }
-            >
-              {cycle === activeCycle
-                ? `Assess sample collections for ${cycle.endsOn}`
-                : "Assess sample collections"}
-            </Button>
-          )}
-        </div>
-      ))}
+      {[...completedCycles.filter((item) => !item.receipt), ...retained].map(
+        (item) => {
+          const completed = completedCycles.includes(item);
+          return (
+            <div key={item.revision}>
+              <p>
+                {label(item.basis)} · {item.startsOn} to {item.endsOn}
+              </p>
+              <p>
+                {[
+                  item.revenueDeltaBasisPoints &&
+                    `${item.revenueDeltaBasisPoints / 100}% revenue-linked`,
+                  item.subscriptionBasisPoints &&
+                    `${item.subscriptionBasisPoints / 100}% subscriptions`,
+                  item.fixedAmountMinor && amount(item.fixedAmountMinor),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {" · "}Minimum {item.minimumClients} clients and{" "}
+                {amount(item.minimumCollectedRevenueMinor)} collected
+              </p>
+              {item.assessment && (
+                <p>
+                  {item.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
+                  {amount(item.assessment.proposedMinor)}
+                </p>
+              )}
+              {!item.receipt &&
+                (!completed || !item.assessment) &&
+                role === "operator" && (
+                  <Button
+                    onClick={() =>
+                      run("pool.evaluate", {
+                        cycleRevision: item.revision,
+                        billableClients: 4,
+                        collectedRevenueMinor: 1_200_000,
+                        collectedDeltaLinkedMinor: 300_000,
+                        collectedSubscriptionMinor: 900_000,
+                      })
+                    }
+                  >
+                    {item === cycle
+                      ? "Assess sample collections"
+                      : `Assess sample collections for ${item.endsOn}`}
+                  </Button>
+                )}
+            </div>
+          );
+        },
+      )}
       {role === "department" && (
         <form
           key={upcoming ? `upcoming-${upcoming.revision}` : `new-${day(0)}`}
@@ -976,7 +1012,7 @@ function PoolCard({
           </button>
         </form>
       )}
-      {[...pool.completedCycles, ...retained].map((item) =>
+      {[...completedCycles, ...retained].map((item) =>
         item.receipt ? (
           <p key={item.revision}>
             Simulated receipt: {amount(item.receipt.amountMinor)} ·{" "}
