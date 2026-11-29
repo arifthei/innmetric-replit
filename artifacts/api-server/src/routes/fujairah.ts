@@ -14,7 +14,11 @@ const router: IRouter = Router();
 const records = new Map<string, { data: Session; etag: string }>();
 const store: FujairahStore = {
   async getWithMetadata(id) {
-    return records.get(id) ?? null;
+    const record = records.get(id);
+    if (!record) return null;
+    records.delete(id);
+    records.set(id, record);
+    return record;
   },
   async setJSON(id, data, options) {
     const prior = records.get(id);
@@ -24,7 +28,9 @@ const store: FujairahStore = {
         : !prior || prior.etag !== options.onlyIfMatch
     )
       return { modified: false };
-    if (!prior && records.size >= 128) {
+    if (prior) {
+      records.delete(id);
+    } else if (records.size >= 128) {
       const oldest = records.keys().next().value;
       if (oldest) records.delete(oldest);
     }

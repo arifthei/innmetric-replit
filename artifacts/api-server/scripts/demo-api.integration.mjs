@@ -240,3 +240,19 @@ const oversized = await fetch(fujairah + "/actions", { method: "POST", headers, 
 assert.equal(oversized.status, 413);
 assert.equal((await oversized.json()).code, "action_too_large");
 console.log("Fujairah Express integration passed: session creation, action, scoped export and body limit.");
+
+const createFujairahSession = async () => {
+  const response = await fetch(fujairah + "/sessions", { method: "POST" });
+  assert.equal(response.status, 201);
+  return (await response.json()).sessionId;
+};
+const readFujairahSession = (id) => fetch(fujairah + "/session", {
+  headers: { "X-Fujairah-Session": id },
+});
+const leastRecent = await createFujairahSession();
+for (let index = 0; index < 126; index++) await createFujairahSession();
+assert.equal((await readFujairahSession(session.sessionId)).status, 200);
+await createFujairahSession();
+assert.equal((await readFujairahSession(leastRecent)).status, 404);
+assert.equal((await readFujairahSession(session.sessionId)).status, 200);
+console.log("Fujairah Express integration passed: least-recently-used session eviction.");
