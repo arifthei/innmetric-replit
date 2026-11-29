@@ -130,6 +130,13 @@ export function createMeasurementModule({
               );
             }
             const pilot = extensionData("pilot") as PilotState | null;
+            if (pilot?.participation && !property.introduction.supportRef) {
+              throw new FujairahError(
+                409,
+                "introduction_required",
+                "Record the Department introduction before preparing a worksheet.",
+              );
+            }
             if (!pilot?.participation) {
               throw new FujairahError(
                 409,
