@@ -124,7 +124,13 @@ interface ScopedModule<ScopeProperty> {
 }
 
 export type FujairahModule =
-  | (ScopedModule<Readonly<Property>> & { readonly scope: "property" })
+  | (ScopedModule<Readonly<Property>> & {
+      readonly scope: "property";
+      validateTrackChange?(
+        context: DomainContext<Readonly<Property>>,
+        next: Track,
+      ): void;
+    })
   | (ScopedModule<null> & { readonly scope: "programme" });
 
 export class FujairahError extends Error {

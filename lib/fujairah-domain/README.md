@@ -22,6 +22,8 @@ The Netlify function stages this package from the same source SHA as the demo UI
 
 Both tracks may go through introductions and meetings. A meeting-only property never enters a pilot or billing flow. The major-chain fixture is visible as exempt and cannot enroll. Meeting capture uses coded values, not guest, attendee or other free text.
 
+An operator can correct the track or reschedule an unheld meeting without removing its Department introduction or meeting history. Once held, a meeting-only property that recorded `service_interest` can move to the service track only through the Department's explicit `enrollment.promote_service` action with `{}`. This does not create a pilot offer or subscription.
+
 ## Parallel extension points
 
 - Session 2 owns `src/pilot.ts`, `src/findings.ts`, `src/subscription.ts` and corresponding tests. Use action namespaces `pilot.*`, `findings.*` and `subscription.*`; require the service track where applicable.
