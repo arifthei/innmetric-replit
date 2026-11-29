@@ -1,9 +1,10 @@
 import type { BillingAdapter } from "#src/adapters";
-import { choice, fields, FujairahError } from "#src/contracts";
+import { choice, fields, FujairahError, type Session } from "#src/contracts";
 import {
   definePilotAction,
   requireParticipation,
   type Participation,
+  type PilotState,
 } from "#src/pilot";
 
 type Option = "regular" | "discounted_month" | "free_month";
@@ -48,6 +49,39 @@ function convert(
   };
 }
 
+export function settleDueSubscriptions(
+  session: Session,
+  at: string,
+  billing: BillingAdapter,
+): Session {
+  const pilots = session.extensions.pilot;
+  if (!pilots) return session;
+  let next = pilots;
+  for (const [id, data] of Object.entries(pilots)) {
+    const pilot = data as PilotState;
+    if (
+      pilot.participation &&
+      pilot.subscription.status === "pending" &&
+      at >= pilot.participation.endsAt
+    ) {
+      next = {
+        ...next,
+        [id]: {
+          ...pilot,
+          subscription: convert(
+            pilot.subscription,
+            pilot.participation,
+            billing,
+          ),
+        },
+      };
+    }
+  }
+  return next === pilots
+    ? session
+    : { ...session, extensions: { ...session.extensions, pilot: next } };
+}
+
 function noOptions(raw: unknown) {
   fields(raw, []);
   return {};
@@ -76,6 +110,42 @@ export function subscriptionActions(billing: BillingAdapter) {
         return {
           state: { ...state, subscription: { status: "pending", option } },
           reason: "First-month subscription option recorded.",
+        };
+      },
+    ),
+    "clock.day_45": definePilotAction(
+      "clock",
+      noOptions,
+      (state, { actor, at }) => {
+        if (actor.role === "hotel") {
+          throw new FujairahError(
+            403,
+            "forbidden",
+            "Only programme roles can advance the demo clock.",
+          );
+        }
+        const participating = requireParticipation(state.participation);
+        if (at < participating.endsAt) {
+          throw new FujairahError(
+            409,
+            "closeout_not_due",
+            "Advance the demo clock to day 45.",
+          );
+        }
+        return {
+          state:
+            state.subscription.status === "pending"
+              ? {
+                  ...state,
+                  subscription: convert(
+                    state.subscription,
+                    participating,
+                    billing,
+                  ),
+                }
+              : state,
+          reason:
+            "Demo clock moved to pilot close. Any due subscription conversion is simulated.",
         };
       },
     ),

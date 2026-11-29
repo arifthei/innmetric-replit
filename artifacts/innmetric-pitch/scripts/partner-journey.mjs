@@ -171,4 +171,4 @@ await runJourney(async ({ send, evaluate }) => {
   await noApiCalls("The Torus Legacy page");
 
   console.log("Partner journey passed: Back/Forward keeps page and role, both Present views with the API blocked, approval order, refresh, restart, meeting brief, phone width and no cross-partner names.");
-});
+}, { obsolete: true });

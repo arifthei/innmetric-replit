@@ -1,3 +1,4 @@
+import type { PilotState } from "#src/pilot";
 import {
   choice,
   fields,
@@ -113,7 +114,7 @@ export function createMeasurementModule({
         const payload = { scenario: choice(scenario, scenarios) };
         return {
           payload,
-          apply({ actor, property, version }) {
+          apply({ actor, property, version, at, extensionData }) {
             if (actor.role !== "operator") {
               throw new FujairahError(
                 403,
@@ -126,6 +127,32 @@ export function createMeasurementModule({
                 409,
                 "service_track_required",
                 "This action requires the service track.",
+              );
+            }
+            const pilot = extensionData("pilot") as PilotState | null;
+            if (pilot?.participation && !property.introduction.supportRef) {
+              throw new FujairahError(
+                409,
+                "introduction_required",
+                "Record the Department introduction before preparing a worksheet.",
+              );
+            }
+            if (!pilot?.participation) {
+              throw new FujairahError(
+                409,
+                "pilot_required",
+                "Sign pilot terms before preparing a worksheet.",
+              );
+            }
+            const retested = pilot.findings.some(({ proposals }) =>
+              proposals.some(({ retests }) => retests.length > 0),
+            );
+            const ended = at >= pilot.participation.endsAt;
+            if (!retested && !(ended && payload.scenario === "verify_only")) {
+              throw new FujairahError(
+                409,
+                "retest_required",
+                "Record a repair retest, or use post-only verification after the pilot ends.",
               );
             }
             const measurement = measure(payload.scenario);
