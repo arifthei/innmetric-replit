@@ -8,7 +8,7 @@ Paste one prompt per session. Replace the base ref with the approved commit that
 
 ## 2 Cost worksheet and independent review
 
-> Start from the accepted first PR and read MVP.md. Build the AED minor-unit cost worksheet, versioned hotel finance approval and separate independent reviewer disposition for the pilot case. Use two synthetic hotels and four comparable weeks on each side of the change. Cover the AED 1,000 sample, zero and negative differences, incomplete evidence, noncomparable cohorts and embedded OTA commission. Keep observed, indicative and verified amounts distinct. Record provenance and invalidation on edit. Use a draft PR with verification tests and a reproducible sample export. Keep real financial records and revenue-linked fee calculation out of the preview.
+> Start from the accepted first PR and read MVP.md. Build the AED minor-unit cost worksheet, versioned hotel finance approval and separate independent reviewer disposition for the pilot case. Use two synthetic hotels and four comparable weeks on each side of the change. Cover the AED 1,000 sample, zero and negative differences, incomplete evidence, noncomparable cohorts and embedded OTA commission. Report cost savings and incremental room revenue separately. Keep observed, indicative and verified amounts distinct. Record provenance and invalidation on edit. Use a draft PR with verification tests and a reproducible sample export. The free pilot records no fees or amounts owed.
 
 ## 3 Department view and permissions
 
@@ -16,7 +16,7 @@ Paste one prompt per session. Replace the base ref with the approved commit that
 
 ## 4 Independent QA and demo mismatch
 
-> Review the first approved preview branch against MVP.md. Start this review in read-only mode as soon as the first implementation PR is available. List issues by priority, with a reproduction, and rerun against the final preview ref before sign-off. Focus on evidence approvals, hotel isolation, review independence, export totals and the no-cash pilot. Call out the current public demo's hotel-funded scenario. If separately assigned a demo patch, retire that story or replace its fixture and assertions end to end with a clearly labelled, fictional later-phase InnMetric transfer. A text-only relabel is insufficient when the ledger and exports still identify the hotel as payer. Use a separate draft PR for any demo patch.
+> Review the first approved preview branch against MVP.md. Start this review in read-only mode as soon as the first implementation PR is available. List issues with reproductions and rerun against the final preview ref. Focus on evidence approvals, hotel isolation, review independence, export totals, room-based price examples and the no-cash pilot. Check that the public opening tells the simple hotel and Department story and leaves out the historic hotel-funded ledger. A future fund fixture must identify paid InnMetric income as its source in both receipts and exports. Use a separate draft PR for any demo patch.
 
 ## Review and handoff
 
