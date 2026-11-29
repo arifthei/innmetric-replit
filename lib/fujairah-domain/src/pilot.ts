@@ -145,6 +145,15 @@ export function createPilotModule({
   return {
     id: "pilot",
     scope: "property",
+    validateTrackChange({ data }, next) {
+      if (next === "meeting" && (data as PilotState | null)?.participation) {
+        throw new FujairahError(
+          409,
+          "pilot_signed",
+          "The track cannot change after the hotel signs the pilot terms.",
+        );
+      }
+    },
     actions: {
       "pilot.offer": definePilotAction(
         "operator",
