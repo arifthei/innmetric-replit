@@ -575,12 +575,15 @@ function Worksheet({
       role.startsWith("hotel-") ? "hotel" : (role as "operator" | "department")
     ];
   const measurement = worksheet?.measurement;
-  const canPrepare =
+  const retested = pilot.findings.some(({ proposals }) =>
+    proposals.some(({ retests }) => retests.length > 0),
+  );
+  const ended =
     pilot.participation &&
-    (worksheet ||
-      pilot.findings.some(({ proposals }) =>
-        proposals.some(({ retests }) => retests.length > 0),
-      ));
+    (Date.now() >= Date.parse(pilot.participation.endsAt) ||
+      pilot.subscription.status === "active" ||
+      pilot.subscription.conversion);
+  const canPrepare = pilot.participation && (retested || ended);
   return (
     <Card
       title="Measurement and reconciliation"
@@ -670,7 +673,8 @@ function Worksheet({
               Example
               <select
                 className="role-select"
-                value={scenario}
+                value={retested ? scenario : "verify_only"}
+                disabled={!retested}
                 onChange={(event) => setScenario(event.target.value)}
               >
                 <option value="comparable">Comparable</option>
@@ -678,14 +682,20 @@ function Worksheet({
                 <option value="verify_only">Verify only</option>
               </select>
             </label>
-            <Button onClick={() => run("measurement.record", { scenario })}>
+            <Button
+              onClick={() =>
+                run("measurement.record", {
+                  scenario: retested ? scenario : "verify_only",
+                })
+              }
+            >
               {worksheet ? "Replace worksheet" : "Prepare worksheet"}
             </Button>
           </div>
         ) : (
           <p>
             {pilot.participation
-              ? "Record a repair retest before preparing a worksheet."
+              ? "Record a repair retest now, or use post-only verification after the pilot ends."
               : "Sign pilot terms before preparing a worksheet."}
           </p>
         ))}
