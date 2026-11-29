@@ -86,6 +86,16 @@ async function readAction(request: Request) {
   }
 }
 
+function sessionTime(state: Session, wallTime: string) {
+  if (state.clockOffsetMs === undefined) {
+    return state.events.reduce(
+      (latest, event) => (event.at > latest ? event.at : latest),
+      wallTime,
+    );
+  }
+  return new Date(Date.parse(wallTime) + state.clockOffsetMs).toISOString();
+}
+
 function actionTime(
   state: Session,
   actor: Actor,
@@ -93,9 +103,13 @@ function actionTime(
   requested: string | null,
   now: string,
 ) {
-  let at = now;
-  if (requested !== "due" || actor.role === "hotel") return at;
-  if (action.type === "subscription.advance" && action.propertyId) {
+  let at = sessionTime(state, now);
+  if (actor.role === "hotel") return at;
+  if (
+    (action.type === "clock.day_45" ||
+      (requested === "due" && action.type === "subscription.advance")) &&
+    action.propertyId
+  ) {
     const view = runtime.project(state, actor, action.propertyId);
     const endsAt = view.properties[0].extensions.pilot as
       { participation?: { endsAt?: string } } | undefined;
@@ -103,6 +117,7 @@ function actionTime(
       at = endsAt.participation.endsAt;
   }
   if (
+    requested === "due" &&
     action.type === "pool.record_receipt" &&
     action.propertyId === null &&
     actor.role === "department"
@@ -178,7 +193,10 @@ export function createFujairahHandler({
         for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
           const id = newId();
           if ((await store.setJSON(id, state, { onlyIfNew: true })).modified) {
-            return response({ ...view, sessionId: id }, 201);
+            return response(
+              { ...view, now: sessionTime(state, now()), sessionId: id },
+              201,
+            );
           }
         }
         return failure(
@@ -216,7 +234,8 @@ export function createFujairahHandler({
         if (!action) {
           const view = runtime.project(saved.data, actor, propertyId);
           const audience = url.searchParams.get("export");
-          if (!audience) return response(view);
+          if (!audience)
+            return response({ ...view, now: sessionTime(saved.data, at) });
           if (audience !== "viewer" && audience !== "public") {
             return failure(
               400,
@@ -227,24 +246,35 @@ export function createFujairahHandler({
           return response(exportFujairah(view, { audience, propertyId }));
         }
 
-        const next = runtime.applyAction(
+        const simulatedAt = actionTime(
           saved.data,
           actor,
           action,
-          actionTime(
-            saved.data,
-            actor,
-            action,
-            request.headers.get("X-Fujairah-Simulate"),
-            at,
-          ),
+          request.headers.get("X-Fujairah-Simulate"),
+          at,
         );
+        const updated = runtime.applyAction(
+          saved.data,
+          actor,
+          action,
+          simulatedAt,
+        );
+        const next =
+          updated === saved.data
+            ? updated
+            : {
+                ...updated,
+                clockOffsetMs: Date.parse(simulatedAt) - Date.parse(at),
+              };
         if (
           next === saved.data ||
           (await store.setJSON(sessionId!, next, { onlyIfMatch: saved.etag }))
             .modified
         ) {
-          return response(runtime.project(next, actor));
+          return response({
+            ...runtime.project(next, actor),
+            now: sessionTime(next, at),
+          });
         }
       }
       return failure(

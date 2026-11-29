@@ -68,6 +68,7 @@ export interface AuditEvent {
 }
 
 export interface Session {
+  readonly clockOffsetMs?: number;
   readonly contractVersion: typeof contractVersion;
   readonly dataMode: "synthetic";
   readonly version: number;

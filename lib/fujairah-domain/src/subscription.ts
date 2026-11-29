@@ -79,6 +79,42 @@ export function subscriptionActions(billing: BillingAdapter) {
         };
       },
     ),
+    "clock.day_45": definePilotAction(
+      "clock",
+      noOptions,
+      (state, { actor, at }) => {
+        if (actor.role === "hotel") {
+          throw new FujairahError(
+            403,
+            "forbidden",
+            "Only programme roles can advance the demo clock.",
+          );
+        }
+        const participating = requireParticipation(state.participation);
+        if (at < participating.endsAt) {
+          throw new FujairahError(
+            409,
+            "closeout_not_due",
+            "Advance the demo clock to day 45.",
+          );
+        }
+        return {
+          state:
+            state.subscription.status === "pending"
+              ? {
+                  ...state,
+                  subscription: convert(
+                    state.subscription,
+                    participating,
+                    billing,
+                  ),
+                }
+              : state,
+          reason:
+            "Demo clock moved to pilot close. Any due subscription conversion is simulated.",
+        };
+      },
+    ),
     "subscription.advance": definePilotAction(
       "clock",
       noOptions,
@@ -129,10 +165,7 @@ export function subscriptionActions(billing: BillingAdapter) {
             subscription: {
               status: "cancelled",
               option: current.option,
-              cancelledAt:
-                conversion && conversion.startedAt > at
-                  ? conversion.startedAt
-                  : at,
+              cancelledAt: at,
               conversion,
             },
           },

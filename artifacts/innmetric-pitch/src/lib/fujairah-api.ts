@@ -3,7 +3,7 @@ import { resolveApiBase } from "./demo-api";
 
 export type FujairahView = ReturnType<
   ReturnType<typeof createRuntime>["project"]
->;
+> & { now: string };
 export type DemoRole = "operator" | "department" | "hotel-dune" | "hotel-cove";
 export type Action = {
   type: string;

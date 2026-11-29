@@ -134,12 +134,14 @@ function Card({
 function Button({
   children,
   onClick,
+  disabled,
 }: {
   children: ReactNode;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
-    <button className="btn" type="button" onClick={onClick}>
+    <button className="btn" type="button" disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );
@@ -147,10 +149,12 @@ function Button({
 
 function Enrollment({
   property,
+  now,
   role,
   run,
 }: {
   property: Property;
+  now: string;
   role: DemoRole;
   run: Run;
 }) {
@@ -158,7 +162,8 @@ function Enrollment({
   const [date, setDate] = useState("");
   const [outcome, setOutcome] = useState("knowledge_exchange");
   const operator = role === "operator";
-  const inputTime = date ? new Date(date) : new Date();
+  const inputTime = new Date(date || now);
+  const meetingDue = !!intro.scheduledAt && intro.scheduledAt <= now;
   const validDate = Number.isFinite(inputTime.getTime());
   return (
     <Card
@@ -220,7 +225,7 @@ function Enrollment({
               <Button
                 onClick={() =>
                   run("meeting.schedule", {
-                    scheduledAt: (date ? inputTime : new Date()).toISOString(),
+                    scheduledAt: inputTime.toISOString(),
                   })
                 }
               >
@@ -246,6 +251,7 @@ function Enrollment({
             </select>
           </label>
           <Button
+            disabled={!meetingDue}
             onClick={() =>
               run("meeting.record", {
                 participantRoles: ["general_manager"],
@@ -261,6 +267,7 @@ function Enrollment({
           >
             Record held meeting
           </Button>
+          {!meetingDue && <p>Wait until the meeting time or reschedule.</p>}
         </div>
       )}
       {track === "meeting" &&
@@ -279,16 +286,19 @@ function Enrollment({
 function PilotCard({
   pilot,
   property,
+  now,
   role,
   run,
 }: {
   pilot: Pilot;
   property: Property;
+  now: string;
   role: DemoRole;
   run: Run;
 }) {
   const { offer, participation, subscription } = pilot;
   const isHotel = role.startsWith("hotel-");
+  const ended = !!participation && now >= participation.endsAt;
   const [plan, setPlan] = useState("standard");
   return (
     <Card
@@ -357,7 +367,7 @@ function PilotCard({
         ) : (
           <p>Waiting for the hotel to sign.</p>
         ))}
-      {participation && subscription.status === "pending" && (
+      {participation && subscription.status === "pending" && !ended && (
         <>
           <p>Selected: {label(subscription.option)}</p>
           {isHotel ? (
@@ -371,13 +381,14 @@ function PilotCard({
                 </Button>
               ))}
             </div>
-          ) : (
-            <Button onClick={() => run("subscription.advance", {}, true)}>
-              Simulate day 45
-            </Button>
-          )}
+          ) : null}
         </>
       )}
+      {participation &&
+        !isHotel &&
+        (!ended || subscription.status === "pending") && (
+          <Button onClick={() => run("clock.day_45")}>Simulate day 45</Button>
+        )}
       {participation && isHotel && subscription.status !== "cancelled" && (
         <Button onClick={() => run("subscription.cancel")}>
           {subscription.status === "pending"
@@ -391,10 +402,12 @@ function PilotCard({
 
 function Findings({
   pilot,
+  now,
   role,
   run,
 }: {
   pilot: Pilot;
+  now: string;
   role: DemoRole;
   run: Run;
 }) {
@@ -403,7 +416,7 @@ function Findings({
   const operator = role === "operator";
   const active =
     pilot.participation &&
-    Date.now() < Date.parse(pilot.participation.endsAt) &&
+    now < pilot.participation.endsAt &&
     pilot.subscription.status !== "active" &&
     !pilot.subscription.conversion;
   const scope = finding &&
@@ -561,11 +574,13 @@ function Findings({
 function Worksheet({
   worksheet,
   pilot,
+  now,
   role,
   run,
 }: {
   worksheet?: WorksheetView;
   pilot: Pilot;
+  now: string;
   role: DemoRole;
   run: Run;
 }) {
@@ -578,11 +593,7 @@ function Worksheet({
   const retested = pilot.findings.some(({ proposals }) =>
     proposals.some(({ retests }) => retests.length > 0),
   );
-  const ended =
-    pilot.participation &&
-    (Date.now() >= Date.parse(pilot.participation.endsAt) ||
-      pilot.subscription.status === "active" ||
-      pilot.subscription.conversion);
+  const ended = pilot.participation && now >= pilot.participation.endsAt;
   const canPrepare = pilot.participation && (retested || ended);
   return (
     <Card
@@ -705,22 +716,23 @@ function Worksheet({
 
 function PoolCard({
   pool,
+  now,
   role,
   run,
 }: {
   pool: Pool;
+  now: string;
   role: DemoRole;
   run: Run;
 }) {
   const [basis, setBasis] = useState("both");
   const { cycle } = pool;
-  const now = Date.now();
+  const nowMs = Date.parse(now);
   const ended =
-    cycle &&
-    (cycle.receipt || cycle.endsOn <= new Date(now).toISOString().slice(0, 10))
+    cycle && (cycle.receipt || cycle.endsOn <= now.slice(0, 10))
       ? cycle
       : pool.completedCycles.at(-1);
-  const start = Math.max(now, ended ? Date.parse(ended.endsOn) : 0);
+  const start = Math.max(nowMs, ended ? Date.parse(ended.endsOn) : 0);
   const day = (offset: number) =>
     new Date(start + offset * 86_400_000).toISOString().slice(0, 10);
   const upcoming =
@@ -1038,7 +1050,8 @@ export function FujairahApp() {
               </div>
               {busy && <p role="status">Loading demo…</p>}
               <div className="fujairah-cards">
-                {property &&
+                {view &&
+                  property &&
                   (property.majorChain ? (
                     <Card title={property.name}>
                       <p>Major chain · Exempt from this pilot.</p>
@@ -1047,23 +1060,31 @@ export function FujairahApp() {
                     <Enrollment
                       key={property.id}
                       property={property}
+                      now={view.now}
                       role={role}
                       run={propertyAction}
                     />
                   ))}
-                {property && pilot && (
+                {view && property && pilot && (
                   <>
                     <PilotCard
                       key={property.id + "-pilot"}
                       pilot={pilot}
                       property={property}
+                      now={view.now}
                       role={role}
                       run={propertyAction}
                     />
-                    <Findings pilot={pilot} role={role} run={propertyAction} />
+                    <Findings
+                      pilot={pilot}
+                      now={view.now}
+                      role={role}
+                      run={propertyAction}
+                    />
                     <Worksheet
                       key={property.id + "-worksheet"}
                       pilot={pilot}
+                      now={view.now}
                       worksheet={
                         property.extensions.measurement as
                           WorksheetView | undefined
@@ -1073,9 +1094,10 @@ export function FujairahApp() {
                     />
                   </>
                 )}
-                {pool && (
+                {view && pool && (
                   <PoolCard
                     pool={pool}
+                    now={view.now}
                     role={role}
                     run={(type, payload, simulate) => {
                       void act({ type, propertyId: null, payload, simulate });
