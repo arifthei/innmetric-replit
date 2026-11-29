@@ -11,6 +11,7 @@ import {
   runtime,
 } from "#src/index";
 import { exportFujairah } from "#src/export";
+import { settleDueSubscriptions } from "#src/subscription";
 
 export interface FujairahStore {
   getWithMetadata(
@@ -232,10 +233,15 @@ export function createFujairahHandler({
           );
         }
         if (!action) {
-          const view = runtime.project(saved.data, actor, propertyId);
+          const currentTime = sessionTime(saved.data, at);
+          const current = settleDueSubscriptions(
+            saved.data,
+            currentTime,
+            runtime.adapters.billing,
+          );
+          const view = runtime.project(current, actor, propertyId);
           const audience = url.searchParams.get("export");
-          if (!audience)
-            return response({ ...view, now: sessionTime(saved.data, at) });
+          if (!audience) return response({ ...view, now: currentTime });
           if (audience !== "viewer" && audience !== "public") {
             return failure(
               400,
@@ -263,7 +269,11 @@ export function createFujairahHandler({
           updated === saved.data
             ? updated
             : {
-                ...updated,
+                ...settleDueSubscriptions(
+                  updated,
+                  simulatedAt,
+                  runtime.adapters.billing,
+                ),
                 clockOffsetMs: Date.parse(simulatedAt) - Date.parse(at),
               };
         if (
@@ -271,9 +281,18 @@ export function createFujairahHandler({
           (await store.setJSON(sessionId!, next, { onlyIfMatch: saved.etag }))
             .modified
         ) {
+          const currentTime = sessionTime(next, at);
+          const current =
+            next === saved.data
+              ? settleDueSubscriptions(
+                  next,
+                  currentTime,
+                  runtime.adapters.billing,
+                )
+              : next;
           return response({
-            ...runtime.project(next, actor),
-            now: sessionTime(next, at),
+            ...runtime.project(current, actor),
+            now: currentTime,
           });
         }
       }
