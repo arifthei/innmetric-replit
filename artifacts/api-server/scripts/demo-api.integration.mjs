@@ -215,3 +215,28 @@ assert.equal(afterService.body.balances.cashMinor, 80000);
 assert.ok(afterService.body.openItems.some((item) => item.includes("F4") && item.includes("stays open")));
 
 console.log("API integration passed: isolated sessions, scoped roles, approval gates, ledger, replay, delivery, outcome, export and the hotel service story.");
+
+const fujairah = base + "/fujairah";
+const opened = await fetch(fujairah + "/sessions", { method: "POST" });
+assert.equal(opened.status, 201);
+const session = await opened.json();
+const headers = { "X-Fujairah-Session": session.sessionId, "Content-Type": "application/json" };
+const enrolled = await fetch(fujairah + "/actions", {
+  method: "POST", headers,
+  body: JSON.stringify({
+    type: "enrollment.select_track", propertyId: "hotel-dune", payload: { track: "service" },
+    expectedVersion: session.version, idempotencyKey: randomUUID(),
+  }),
+});
+assert.equal(enrolled.status, 200);
+const scoped = await fetch(fujairah + "/session?export=viewer", {
+  headers: { ...headers, "X-Fujairah-Role": "hotel-dune" },
+});
+assert.equal(scoped.status, 200);
+const hotelReport = await scoped.json();
+assert.equal(hotelReport.properties[0].propertyId, "hotel-dune");
+assert.equal(hotelReport.pool, undefined);
+const oversized = await fetch(fujairah + "/actions", { method: "POST", headers, body: "x".repeat(8193) });
+assert.equal(oversized.status, 413);
+assert.equal((await oversized.json()).code, "action_too_large");
+console.log("Fujairah Express integration passed: session creation, action, scoped export and body limit.");
