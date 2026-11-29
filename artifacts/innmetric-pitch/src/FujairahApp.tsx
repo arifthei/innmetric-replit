@@ -18,7 +18,10 @@ import {
   type FujairahView,
 } from "./lib/fujairah-api";
 import { appHref, PARTNER_ROUTES } from "./partners/routes";
-import type { Finding } from "../../../lib/fujairah-domain/src/findings";
+import {
+  hasAppliedRepairRetest,
+  type Finding,
+} from "../../../lib/fujairah-domain/src/findings";
 import type { WorksheetView } from "../../../lib/fujairah-domain/src/worksheet";
 
 type Property = FujairahView["properties"][number];
@@ -643,9 +646,7 @@ function Worksheet({
       role.startsWith("hotel-") ? "hotel" : (role as "operator" | "department")
     ];
   const measurement = worksheet?.measurement;
-  const retested = pilot.findings.some(({ proposals }) =>
-    proposals.some(({ retests }) => retests.length > 0),
-  );
+  const retested = hasAppliedRepairRetest(pilot.findings);
   const ended = pilot.participation && now >= pilot.participation.endsAt;
   const canPrepare = pilot.participation && (retested || ended);
   return (
@@ -759,7 +760,7 @@ function Worksheet({
         ) : (
           <p>
             {pilot.participation
-              ? "Record a repair retest now, or use post-only verification after the pilot ends."
+              ? "Retest an applied repair, or use post-only verification after the pilot ends."
               : "Sign pilot terms before preparing a worksheet."}
           </p>
         ))}
