@@ -8,6 +8,7 @@ import {
   type Role,
 } from "#src/contracts";
 import type { Measurement } from "#src/measurement";
+import { postPeriodIsAvailable } from "#src/measurement-period";
 import { requireParticipation, type PilotState } from "#src/pilot";
 
 const parties = ["operator", "hotel", "department"] as const;
@@ -82,7 +83,7 @@ function current(
 }
 
 export function requireObservedPeriod(measurement: Measurement, at: string) {
-  if (at.slice(0, 10) < measurement.post.through) {
+  if (!postPeriodIsAvailable(measurement.post.through, at)) {
     throw new FujairahError(
       409,
       "post_period_not_ready",

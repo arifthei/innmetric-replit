@@ -22,6 +22,11 @@ import {
   hasAppliedRepairRetest,
   type Finding,
 } from "../../../lib/fujairah-domain/src/findings";
+import {
+  postPeriodIsAvailable,
+  postPeriodThrough,
+  type MeasurementScenario,
+} from "../../../lib/fujairah-domain/src/measurement-period";
 import type { WorksheetView } from "../../../lib/fujairah-domain/src/worksheet";
 
 type Property = FujairahView["properties"][number];
@@ -640,7 +645,7 @@ function Worksheet({
   role: DemoRole;
   run: Run;
 }) {
-  const [scenario, setScenario] = useState("comparable");
+  const [scenario, setScenario] = useState<MeasurementScenario>("comparable");
   const decision =
     worksheet?.decisions[
       role.startsWith("hotel-") ? "hotel" : (role as "operator" | "department")
@@ -648,7 +653,20 @@ function Worksheet({
   const measurement = worksheet?.measurement;
   const retested = hasAppliedRepairRetest(pilot.findings);
   const ended = pilot.participation && now >= pilot.participation.endsAt;
-  const canPrepare = pilot.participation && (retested || ended);
+  const canChooseExample = pilot.participation && (retested || ended);
+  const selectedScenario = retested ? scenario : "verify_only";
+  const availableOn = postPeriodThrough(selectedScenario);
+  const periodReady = postPeriodIsAvailable(availableOn, now);
+  const prepareButton = (
+    <Button
+      disabled={!periodReady}
+      onClick={() =>
+        run("measurement.record", { scenario: selectedScenario })
+      }
+    >
+      {worksheet ? "Replace worksheet" : "Prepare worksheet"}
+    </Button>
+  );
   return (
     <Card
       title="Measurement and reconciliation"
@@ -732,30 +750,40 @@ function Worksheet({
         <p>No worksheet prepared.</p>
       )}
       {role === "operator" &&
-        (canPrepare ? (
+        (canChooseExample ? (
           <div className="fujairah-controls">
             <label>
               Example
               <select
                 className="role-select"
-                value={retested ? scenario : "verify_only"}
+                value={selectedScenario}
                 disabled={!retested}
-                onChange={(event) => setScenario(event.target.value)}
+                onChange={(event) =>
+                  setScenario(event.target.value as MeasurementScenario)
+                }
               >
                 <option value="comparable">Comparable</option>
                 <option value="indicative">Indicative</option>
                 <option value="verify_only">Verify only</option>
               </select>
             </label>
-            <Button
-              onClick={() =>
-                run("measurement.record", {
-                  scenario: retested ? scenario : "verify_only",
-                })
-              }
-            >
-              {worksheet ? "Replace worksheet" : "Prepare worksheet"}
-            </Button>
+            {periodReady ? (
+              prepareButton
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    tabIndex={0}
+                    className="cursor-not-allowed [&>button]:pointer-events-none"
+                  >
+                    {prepareButton}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  Evidence available from {availableOn}.
+                </TooltipContent>
+              </Tooltip>
+            )}
           </div>
         ) : (
           <p>
