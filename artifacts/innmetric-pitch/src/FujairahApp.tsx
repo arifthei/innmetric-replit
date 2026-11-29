@@ -474,9 +474,16 @@ function Findings({
                 </Button>
               )
             ) : role.startsWith("hotel-") ? (
-              <Button onClick={() => run("findings.approve", scope)}>
-                Approve repair
-              </Button>
+              <>
+                <p>Proposed change: {label(proposal.repair)}</p>
+                <p>
+                  Rollback: {label(proposal.rollback)} · Scope version{" "}
+                  {scope.scopeVersion}
+                </p>
+                <Button onClick={() => run("findings.approve", scope)}>
+                  Approve repair
+                </Button>
+              </>
             ) : (
               <p>Waiting for hotel approval.</p>
             ))}
