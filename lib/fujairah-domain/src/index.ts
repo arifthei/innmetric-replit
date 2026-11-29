@@ -121,6 +121,7 @@ export function createRuntime({
     return {
       contractVersion,
       dataMode: "synthetic",
+      clockOffsetMs: 0,
       version: 0,
       properties: adapters.data.listProperties().map((seed) => ({
         ...seed,

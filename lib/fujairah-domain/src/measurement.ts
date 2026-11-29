@@ -140,11 +140,7 @@ export function createMeasurementModule({
             const retested = pilot.findings.some(({ proposals }) =>
               proposals.some(({ retests }) => retests.length > 0),
             );
-            const ended =
-              at >= pilot.participation.endsAt ||
-              pilot.subscription.status === "active" ||
-              (pilot.subscription.status === "cancelled" &&
-                pilot.subscription.conversion !== null);
+            const ended = at >= pilot.participation.endsAt;
             if (!retested && !(ended && payload.scenario === "verify_only")) {
               throw new FujairahError(
                 409,
