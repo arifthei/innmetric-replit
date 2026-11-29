@@ -7,7 +7,9 @@ import { rm } from "node:fs/promises";
  * Minimal Chromium DevTools harness shared by the browser journeys.
  * Starts headless Chromium, opens the demo and hands page helpers to the journey.
  */
-export async function runJourney(journey) {
+export async function runJourney(journey, { obsolete = false } = {}) {
+  const demoUrl = new URL(process.env.DEMO_WEB_URL ?? "http://localhost:80/innmetric-pitch/");
+  if (obsolete) demoUrl.searchParams.set("tab", "obsolete");
 const port = 19300 + Math.floor(Math.random() * 1000);
 const profileDir = `/tmp/innmetric-demo-browser-${randomUUID()}`;
 const browser = spawn(
@@ -41,7 +43,7 @@ try {
   assert.ok(ready, "Chromium DevTools did not start.");
 
   const targetResponse = await fetch(
-    `${devtoolsBase}/json/new?${encodeURIComponent(process.env.DEMO_WEB_URL ?? "http://localhost:80/innmetric-pitch/")}`,
+    `${devtoolsBase}/json/new?${encodeURIComponent(demoUrl)}`,
     { method: "PUT" },
   );
   assert.equal(targetResponse.status, 200);

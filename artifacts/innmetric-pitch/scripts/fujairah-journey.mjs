@@ -1,0 +1,42 @@
+import { runJourney } from "./cdp-harness.mjs";
+
+await runJourney(async ({ send, waitFor, clickButton: click, selectValue }) => {
+  const text = (value) => `document.body.innerText.includes(${JSON.stringify(value)})`;
+  const visible = (value) => waitFor(text(value), value);
+  const role = (value) => selectValue("#fujairah-role", value);
+  const clickButton = async (label) => {
+    await waitFor(`[...document.querySelectorAll('button:not(:disabled)')].some(button => button.innerText.trim() === ${JSON.stringify(label)})`, `enabled ${label} button`);
+    await click(label);
+  };
+  await waitFor("document.querySelector('h1')?.innerText === 'InnMetric x Fujairah'", "the main tab");
+  await clickButton("Start demo");
+  await clickButton("Meeting track");
+  await clickButton("Request introduction");
+  await role("department");
+  await clickButton("Confirm introduction");
+  await role("operator");
+  await clickButton("Schedule meeting");
+  await clickButton("Record held meeting");
+  await visible("Knowledge exchange");
+  await send("Page.reload");
+  await visible("Knowledge exchange");
+  await selectValue("#fujairah-property", "hotel-cove");
+  await clickButton("Service track");
+  await clickButton("Request introduction");
+  await role("department");
+  await clickButton("Confirm introduction");
+  await role("operator");
+  await clickButton("Offer paid pilot");
+  await role("hotel-cove");
+  await clickButton("Sign pilot terms");
+  await visible("Subscription: Pending");
+  await waitFor("!document.body.innerText.includes('Department pool')", "pool terms are not visible to the hotel");
+  await clickButton("Free month");
+  await role("operator");
+  await clickButton("Simulate day 45");
+  await visible("Subscription: Active");
+  await role("hotel-cove");
+  await clickButton("Cancel subscription");
+  await visible("Subscription: Cancelled");
+  console.log("Fujairah journey passed: meeting, refresh, paid pilot, simulated conversion, cancellation and hotel scope.");
+});

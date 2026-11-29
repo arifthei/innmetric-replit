@@ -11,8 +11,13 @@ import {
   type Session,
 } from "#src/contracts";
 import { enrollmentActions } from "#src/enrollment";
+import { exportFujairah } from "#src/export";
+import { measurementModule } from "#src/measurement";
+import { pilotModule } from "#src/pilot";
+import { poolModule } from "#src/pool";
 
 export { demoRoles } from "#src/adapters";
+export { exportFujairah };
 export { contractVersion, FujairahError, choice, fields } from "#src/contracts";
 export type * from "#src/contracts";
 export type * from "#src/adapters";
@@ -375,4 +380,6 @@ export function createRuntime({
   return { adapters, createSession, applyAction, project };
 }
 
-export const runtime = createRuntime();
+export const runtime = createRuntime({
+  modules: [pilotModule, measurementModule, poolModule],
+});

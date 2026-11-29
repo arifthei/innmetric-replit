@@ -99,6 +99,17 @@
 }
 
 @layer components {
+  .collab-tabs-shell { @apply flex h-[100dvh] min-h-0 flex-col; }
+  .collab-tabs-shell > .demo-root { @apply h-auto min-h-0 flex-1; }
+  .collab-tabs { @apply flex flex-wrap gap-2 border-b border-border bg-sidebar px-4 py-2; }
+  .collab-tabs a { @apply rounded-md px-3 py-2 text-[13px] font-semibold text-stone-ink; }
+  .collab-tabs a[aria-current="page"] { @apply bg-press text-paper; }
+  .fujairah-controls { @apply flex flex-wrap items-end gap-3; }
+  .fujairah-controls label { @apply grid gap-1 text-[12px] font-medium; }
+  .fujairah-cards { @apply grid gap-4 md:grid-cols-2; }
+  .fujairah-card { @apply grid min-w-0 content-start gap-2; }
+  .fujairah-card h2, .fujairah-card p { @apply m-0; }
+  .fujairah-help { @apply inline-flex rounded-full p-1 text-press; }
   /* Shell */
   .demo-root { @apply flex h-[100dvh] flex-col; }
   .demo-banner { @apply flex-none bg-ink px-3 py-1.5 text-center text-[12px] font-medium leading-snug text-paper; }
