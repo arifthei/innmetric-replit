@@ -334,6 +334,7 @@ export function createRuntime({
           actor,
           property: null,
           data: session.extensions[extension.id]?.programme ?? null,
+          extensionData: (id) => session.extensions[id]?.programme ?? null,
         });
         if (view !== undefined) programme.push([extension.id, view]);
       }
@@ -347,6 +348,7 @@ export function createRuntime({
           actor,
           property,
           data: session.extensions[extension.id]?.[property.id] ?? null,
+          extensionData: (id) => session.extensions[id]?.[property.id] ?? null,
         });
         if (view !== undefined) visible.push([extension.id, view]);
       }
