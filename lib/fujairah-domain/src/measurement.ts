@@ -184,11 +184,12 @@ export function createMeasurementModule({
       },
       ...createWorksheetActions(independentReviewEnabled),
     },
-    project({ property, data, extensionData }) {
+    project({ property, data, extensionData, auditEvent }) {
       return property.track === "service"
         ? projectWorksheet(
             data,
             (extensionData("pilot") as PilotState | null)?.findings ?? [],
+            auditEvent,
             independentReviewEnabled,
           )
         : undefined;
