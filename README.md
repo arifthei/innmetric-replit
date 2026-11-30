@@ -112,9 +112,9 @@ pnpm --filter @workspace/api-server run test
 DEMO_API_BASE=http://localhost:8080/api \
   pnpm --filter @workspace/api-server run test:integration
 
-# Browser journey; requires both services behind the shared-origin proxy
+# Fujairah browser journey; requires both services behind the shared-origin proxy
 # Set DEMO_WEB_URL if your proxy does not listen at localhost:80.
-pnpm --filter @workspace/innmetric-pitch run test:browser
+pnpm --filter @workspace/innmetric-pitch run test:browser:fujairah
 
 # Build the API and demo frontend
 pnpm --filter @workspace/api-server run build
@@ -131,7 +131,9 @@ PORT=4173 BASE_PATH=/collab/ VITE_DEMO_API_BASE=/collab/api \
   pnpm --filter @workspace/innmetric-pitch run build
 ```
 
-`VITE_DEMO_API_BASE` defaults to `/api`, so the Replit build above is unchanged. On innmetric.com the Netlify build uses the same pinned revision for the interface, demo rules and fixtures. A Netlify function saves each simulated session. Running the hosted pitch requires only a browser. Routes are `/`, `/partners/ireckonu/` and `/partners/torus-legacy/` under the base path; the two partner pitches do not call the API.
+`VITE_DEMO_API_BASE` defaults to `/api`. The Fujairah build publishes `dist/public` and has no obsolete or partner routes. On innmetric.com the Netlify build uses the same pinned revision for the interface, demo rules and fixtures. A Netlify function saves each simulated session.
+
+The obsolete programme and partner pages build independently with `pnpm --filter @workspace/innmetric-pitch run build:obsolete` (set `PORT`, `BASE_PATH` and, for a non-default API, `VITE_DEMO_API_BASE` as above). Stage `dist/obsolete` under that base. Serve its `index.html` for the base and both partner routes, `/partners/ireckonu/` and `/partners/torus-legacy/`. The partner pages do not call the API. To run the legacy browser journeys, point `DEMO_WEB_URL` at the obsolete build and run `pnpm --filter @workspace/innmetric-pitch run test:browser`.
 
 The browser script uses `chromium` by default; set `CHROMIUM_BIN` for a different executable location. These commands describe available checks, not a guarantee that all checks currently pass.
 

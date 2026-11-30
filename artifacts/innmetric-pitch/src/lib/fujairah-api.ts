@@ -1,5 +1,5 @@
 import type { createRuntime } from "../../../../lib/fujairah-domain/src/index";
-import { resolveApiBase } from "./demo-api";
+import { API_BASE } from "./api-base";
 
 export type FujairahView = ReturnType<
   ReturnType<typeof createRuntime>["project"]
@@ -12,7 +12,7 @@ export type Action = {
   simulate?: boolean;
 };
 
-const base = resolveApiBase(import.meta.env.VITE_DEMO_API_BASE) + "/fujairah";
+const base = API_BASE + "/fujairah";
 const key = "innmetric-fujairah-session-v1";
 
 export class DemoError extends Error {
