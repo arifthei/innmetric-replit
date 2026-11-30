@@ -35,7 +35,9 @@ if (apiBase !== undefined && !/^\/(?!\/)[A-Za-z0-9._~\-/]*$/.test(apiBase)) {
   );
 }
 
-export default defineConfig({
+const project = import.meta.dirname;
+
+export default defineConfig(async ({ mode }) => ({
   base: basePath,
   plugins: [
     react(),
@@ -67,9 +69,11 @@ export default defineConfig({
     },
     dedupe: ['react', 'react-dom'],
   },
-  root: path.resolve(import.meta.dirname),
+  root: mode === 'obsolete' ? path.resolve(project, 'obsolete') : project,
+  envDir: project,
+  publicDir: path.resolve(project, 'public'),
   build: {
-    outDir: path.resolve(import.meta.dirname, 'dist/public'),
+    outDir: path.resolve(project, mode === 'obsolete' ? 'dist/obsolete' : 'dist/public'),
     emptyOutDir: true,
   },
   server: {
@@ -86,4 +90,4 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: true,
   },
-});
+}));

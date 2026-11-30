@@ -1,0 +1,94 @@
+/* Brand palette: paper #F3EDE0, wash #D5E4D4, ink #1C1917, asagi #2F8A84, press #2A6B68, kaki #8A4B2E.
+   Asagi is used for marks, borders and focus only. Text and filled controls use press or kaki so that
+   normal-size text keeps WCAG AA contrast on paper, card and wash. */
+:root {
+  --background: 41 44% 92%;
+  --foreground: 24 10% 10%;
+  --border: 38 24% 80%;
+  --card: 42 52% 96%;
+  --card-foreground: 24 10% 10%;
+  --card-border: 38 24% 80%;
+  --sidebar: 41 38% 89%;
+  --sidebar-foreground: 24 10% 10%;
+  --sidebar-border: 38 22% 78%;
+  --sidebar-primary: 178 44% 29%;
+  --sidebar-primary-foreground: 42 52% 96%;
+  --sidebar-accent: 116 23% 86%;
+  --sidebar-accent-foreground: 178 44% 24%;
+  --sidebar-ring: 177 49% 36%;
+  --popover: 42 52% 96%;
+  --popover-foreground: 24 10% 10%;
+  --popover-border: 38 24% 80%;
+  --primary: 178 44% 29%;
+  --primary-foreground: 42 52% 96%;
+  --secondary: 41 34% 89%;
+  --secondary-foreground: 24 10% 10%;
+  --muted: 41 34% 89%;
+  --muted-foreground: 28 9% 30%;
+  --accent: 116 23% 86%;
+  --accent-foreground: 178 44% 24%;
+  --destructive: 19 50% 36%;
+  --destructive-foreground: 42 52% 96%;
+  --input: 36 18% 70%;
+  --ring: 177 49% 36%;
+  --chart-1: 178 44% 29%;
+  --chart-2: 19 50% 36%;
+  --chart-3: 177 49% 36%;
+  --chart-4: 24 10% 10%;
+  --chart-5: 116 23% 60%;
+  --app-font-sans: 'Figtree', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --app-font-serif: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --app-font-mono: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --radius: .5rem;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background)); --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border)); --color-input: hsl(var(--input)); --color-ring: hsl(var(--ring));
+  --color-card: hsl(var(--card)); --color-card-foreground: hsl(var(--card-foreground)); --color-card-border: hsl(var(--card-border));
+  --color-primary: hsl(var(--primary)); --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary)); --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted)); --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent)); --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive)); --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-sidebar: hsl(var(--sidebar)); --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border)); --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --font-sans: var(--app-font-sans); --font-serif: var(--app-font-serif); --font-mono: var(--app-font-mono);
+}
+
+@theme {
+  --color-paper: #F3EDE0;
+  --color-wash: #D5E4D4;
+  --color-ink: #1C1917;
+  --color-asagi: #2F8A84;
+  --color-press: #2A6B68;
+  --color-kaki: #8A4B2E;
+  /* Legacy token names used by the existing screens, remapped onto the palette. */
+  --color-teal: #2F8A84;
+  --color-teal-strong: #2A6B68;
+  --color-teal-soft: #D5E4D4;
+  --color-teal-line: #A9CBBF;
+  --color-amber-soft: #EFE2D2;
+  --color-amber-ink: #8A4B2E;
+  --color-amber-line: #D9BCA6;
+  --color-red-soft: #EFE2D2;
+  --color-red-ink: #8A4B2E;
+  --color-red-line: #D9BCA6;
+  --color-stone-soft: #EAE3D4;
+  --color-stone-ink: #4A443D;
+}
+
+@layer base {
+  * { @apply border-border; box-sizing: border-box; }
+  :root { font-synthesis: none; text-rendering: optimizeLegibility; }
+  body { @apply m-0 bg-background font-sans text-[14px] leading-normal text-foreground antialiased; }
+  button, input, select, textarea { font: inherit; }
+  button { @apply cursor-pointer; }
+  h1, h2, h3, p { @apply mt-0; }
+  h1 { @apply mb-2 text-[clamp(24px,2.6vw,30px)] font-semibold leading-tight tracking-tight text-ink; }
+  h2 { @apply mb-2 text-[17px] font-semibold leading-snug tracking-tight text-ink; }
+  h3 { @apply mb-1.5 text-[14px] font-semibold leading-snug text-ink; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-press; }
+  html, body, #root { height: 100%; }
+}

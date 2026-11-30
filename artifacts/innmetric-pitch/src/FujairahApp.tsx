@@ -17,7 +17,6 @@ import {
   type DemoRole,
   type FujairahView,
 } from "./lib/fujairah-api";
-import { appHref, PARTNER_ROUTES } from "./partners/routes";
 import {
   hasAppliedRepairRetest,
   type Finding,
@@ -33,6 +32,7 @@ type Property = FujairahView["properties"][number];
 type Pilot = {
   offer: {
     revision: number;
+    arm: "free" | "paid";
     priceMinor: number;
     monthlyPriceMinor: number;
     discountBasisPoints: number;
@@ -40,7 +40,7 @@ type Pilot = {
   participation: { endsAt: string } | null;
   subscription: {
     status: "pending" | "active" | "cancelled";
-    option: string;
+    option: "regular" | "discounted_month" | "free_month";
     firstMonth?: { amountMinor: number };
     conversion?: object | null;
   };
@@ -345,24 +345,54 @@ function PilotCard({
   const { offer, participation, subscription } = pilot;
   const isHotel = role.startsWith("hotel-");
   const ended = !!participation && now >= participation.endsAt;
+  const firstMonthOption = {
+    regular: "Standard rate",
+    discounted_month: "Reduced rate",
+    free_month: "Fee waived",
+  }[subscription.option];
   const [plan, setPlan] = useState("standard");
   return (
     <Card
       title="45-day pilot"
-      help="The clock starts when the hotel signs. At day 45 the subscription automatically starts unless the hotel cancels. No real payment is taken."
+      help={
+        isHotel
+          ? "The clock starts when the hotel signs. At day 45 the subscription automatically starts unless the hotel cancels. No real payment is taken."
+          : "The pilot arm sets the participation fee. Day 45 is measured from hotel signature. Unless cancelled, the subscription starts then; first-month options affect only that month. No real payment is taken."
+      }
     >
       {offer && (
         <>
-          <p>
-            Pilot: {amount(offer.priceMinor)}
-            {subscription.status !== "cancelled" &&
-              ` · Then ${amount(offer.monthlyPriceMinor, "USD")}/month`}
-          </p>
-          {!ended && subscription.status === "pending" && (
+          {isHotel ? (
             <p>
-              First month: {offer.discountBasisPoints / 100}% discount or free.
+              Pilot: {amount(offer.priceMinor)}
+              {subscription.status !== "cancelled" &&
+                ` · Then ${amount(offer.monthlyPriceMinor, "USD")}/month`}
             </p>
+          ) : (
+            <>
+              <p>
+                Pilot arm: {label(offer.arm)} · Pilot fee:{" "}
+                {amount(offer.priceMinor)}
+              </p>
+              {subscription.status !== "cancelled" && (
+                <p>
+                  Post-pilot rate: {amount(offer.monthlyPriceMinor, "USD")}/month
+                </p>
+              )}
+            </>
           )}
+          {!ended &&
+            subscription.status === "pending" &&
+            (isHotel ? (
+              <p>
+                First month: {offer.discountBasisPoints / 100}% discount or free.
+              </p>
+            ) : (
+              <p>
+                First-month options: Standard rate,{" "}
+                {offer.discountBasisPoints / 100}% reduction, or fee waived.
+              </p>
+            ))}
         </>
       )}
       {participation && (
@@ -430,7 +460,10 @@ function PilotCard({
         ))}
       {participation && subscription.status === "pending" && !ended && (
         <>
-          <p>Selected: {label(subscription.option)}</p>
+          <p>
+            {isHotel ? "Selected" : "Selected first-month option"}:{" "}
+            {isHotel ? label(subscription.option) : firstMonthOption}
+          </p>
           {isHotel ? (
             <div className="btn-row">
               {["regular", "discounted_month", "free_month"].map((option) => (
@@ -1171,21 +1204,9 @@ export function FujairahApp() {
           <div className="page">
             <header className="page-head">
               <div>
-                <div className="eyebrow">Fujairah hotel booking pilot</div>
+                <div className="eyebrow">Fujairah tourism programme</div>
                 <h1>InnMetric x Fujairah</h1>
               </div>
-              <nav className="btn-row" aria-label="Partner pitches">
-                {PARTNER_ROUTES.map(({ id, path, label: text }) => (
-                  <a
-                    key={id}
-                    className="btn"
-                    href={appHref(path)}
-                    data-testid={`nav-partner-${id}`}
-                  >
-                    {text}
-                  </a>
-                ))}
-              </nav>
             </header>
             {error && (
               <p role="alert" className="notice red">

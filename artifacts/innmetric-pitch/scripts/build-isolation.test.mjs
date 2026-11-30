@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import test from "node:test";
+
+async function readBuild(directory) {
+  const root = new URL(`../dist/${directory}/`, import.meta.url);
+  const html = await readFile(new URL("index.html", root), "utf8");
+  const assets = new URL("assets/", root);
+  const files = await readdir(assets);
+  const bundles = await Promise.all(
+    files.filter((file) => /\.(js|css)$/.test(file))
+      .map((file) => readFile(new URL(file, assets), "utf8")),
+  );
+  return { html, bundles: bundles.join("\n") };
+}
+
+const partnerContent = /\bIreckonu\b|Torus Legacy|partners\/(?:ireckonu|torus-legacy)|\.partner-page/i;
+
+test("Fujairah output contains no obsolete or partner experience", async () => {
+  const { html, bundles } = await readBuild("public");
+  assert.match(html, /<title>InnMetric x Fujairah<\/title>/);
+  assert.match(bundles, /InnMetric x Fujairah/);
+  assert.doesNotMatch(html + bundles, partnerContent);
+  assert.doesNotMatch(bundles, /collab-tabs|Hotel bookings and tourism funding/);
+});
+
+test("Obsolete output retains the programme and both partner pages without Fujairah", async () => {
+  const { html, bundles } = await readBuild("obsolete");
+  assert.match(html, /<title>InnMetric guided demo<\/title>/);
+  assert.match(bundles, /Hotel bookings and tourism funding/);
+  assert.match(bundles, /partners\/ireckonu/);
+  assert.match(bundles, /partners\/torus-legacy/);
+  assert.doesNotMatch(html + bundles, /InnMetric x Fujairah|\/fujairah\/sessions/);
+});

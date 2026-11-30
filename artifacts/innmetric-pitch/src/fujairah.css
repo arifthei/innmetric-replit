@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');
+@import 'tailwindcss' source(none);
+@import 'tw-animate-css';
+@import './theme.css';
+
+@source './FujairahApp.tsx';
+@source './components/error-boundary.tsx';
+@source './components/ui/tooltip.tsx';
+
+@layer components {
+  .fujairah-controls { @apply flex flex-wrap items-end gap-3; }
+  .fujairah-controls label { @apply grid gap-1 text-[12px] font-medium; }
+  .fujairah-cards { @apply grid gap-4 md:grid-cols-2; }
+  .fujairah-card { @apply grid min-w-0 content-start gap-2; }
+  .fujairah-card h2, .fujairah-card p { @apply m-0; }
+  .fujairah-help { @apply inline-flex rounded-full p-1 text-press; }
+  .demo-root { @apply flex h-[100dvh] flex-col; }
+  .demo-banner { @apply flex-none bg-ink px-3 py-1.5 text-center text-[12px] font-medium leading-snug text-paper; }
+  .eyebrow { @apply mb-1.5 text-[11px] font-semibold uppercase tracking-[.08em] text-press; }
+  .role-select { @apply w-full rounded-md border border-input bg-card px-2.5 py-2 text-[13px] text-ink transition-colors hover:border-stone-ink/40 disabled:cursor-not-allowed disabled:opacity-60; }
+  .main-area { @apply min-w-0 overflow-y-auto; grid-area: main; }
+  .page { @apply mx-auto w-full max-w-[1120px] px-8 pt-8 pb-16; }
+  .page-head { @apply mb-6 flex items-end justify-between gap-5; }
+  .grid { @apply grid gap-4; }
+  .card { @apply rounded-lg border border-card-border bg-card p-5 shadow-[0_1px_2px_rgb(28_25_23/.04)]; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-input bg-card px-3 py-2 text-[13px] font-semibold leading-none text-ink shadow-[0_1px_1px_rgb(28_25_23/.04)] transition-colors duration-150; }
+  .btn:hover:not(:disabled) { @apply border-stone-ink/40 bg-stone-soft; }
+  .btn.primary { @apply border-press bg-press text-paper; }
+  .btn.primary:hover:not(:disabled) { @apply border-[#225855] bg-[#225855]; }
+  .btn.danger { @apply border-red-line bg-card text-red-ink; }
+  .btn.danger:hover:not(:disabled) { @apply bg-red-soft; }
+  .btn:disabled { @apply cursor-not-allowed opacity-50; }
+  .btn-row { @apply flex flex-wrap gap-2; }
+  .notice { @apply rounded-md border border-amber-line bg-amber-soft px-3.5 py-3 text-[13px] leading-relaxed text-amber-ink; }
+  .notice.red { @apply border-red-line bg-red-soft text-red-ink; }
+}
+
+@media (max-width: 900px) {
+  .page { padding: 28px 24px 56px; }
+}
+
+@media (max-width: 700px) {
+  .main-area { flex: 1 1 auto; min-height: 0; }
+  .demo-banner { font-size: 11px; padding: 4px 10px; }
+  .page { padding: 22px 14px 44px; }
+  .page-head { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
