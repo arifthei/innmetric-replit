@@ -134,6 +134,16 @@ export function createRuntime({
     };
   }
 
+  function auditEvent(
+    session: Session,
+    propertyId: string | null,
+    sequence: number,
+  ) {
+    return session.events.find(
+      (event) => event.sequence === sequence && event.propertyId === propertyId,
+    );
+  }
+
   function applyAction(
     session: Session,
     actor: Actor,
@@ -265,6 +275,8 @@ export function createRuntime({
               documents: adapters.documents,
               extensionData: (id) =>
                 session.extensions[id]?.[prepared.property.id] ?? null,
+              auditEvent: (sequence) =>
+                auditEvent(session, prepared.property.id, sequence),
             },
             updated.property.track,
           );
@@ -283,6 +295,8 @@ export function createRuntime({
         version,
         data: session.extensions[extension.id]?.[key] ?? null,
         extensionData: (id: string) => session.extensions[id]?.[key] ?? null,
+        auditEvent: (sequence: number) =>
+          auditEvent(session, action.propertyId, sequence),
         documents: adapters.documents,
       };
       const updated =
@@ -334,6 +348,8 @@ export function createRuntime({
           actor,
           property: null,
           data: session.extensions[extension.id]?.programme ?? null,
+          extensionData: (id) => session.extensions[id]?.programme ?? null,
+          auditEvent: (sequence) => auditEvent(session, null, sequence),
         });
         if (view !== undefined) programme.push([extension.id, view]);
       }
@@ -347,6 +363,8 @@ export function createRuntime({
           actor,
           property,
           data: session.extensions[extension.id]?.[property.id] ?? null,
+          extensionData: (id) => session.extensions[id]?.[property.id] ?? null,
+          auditEvent: (sequence) => auditEvent(session, property.id, sequence),
         });
         if (view !== undefined) visible.push([extension.id, view]);
       }
