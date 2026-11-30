@@ -7,7 +7,7 @@ import {
   type Property,
   type Role,
 } from "#src/contracts";
-import { appliedRepairRetestScopes, type Finding } from "#src/findings";
+import type { Finding } from "#src/findings";
 import type { Measurement } from "#src/measurement";
 import { postPeriodIsAvailable } from "#src/measurement-period";
 import { requireParticipation, type PilotState } from "#src/pilot";
@@ -55,30 +55,30 @@ function revision(raw: unknown) {
 function hasInvalidatedEvidence(
   { worksheetRevision, repairScopeVersions }: Worksheet,
   findings: readonly Finding[],
+  auditEvent: DomainContext<Readonly<Property>>["auditEvent"],
 ) {
-  const currentScopes = appliedRepairRetestScopes(findings);
-  if (repairScopeVersions) {
-    return repairScopeVersions.some((scope) => !currentScopes.includes(scope));
-  }
-  const priorRetestedScopes = findings.flatMap(({ proposals }) =>
-    proposals
-      .filter(({ retests }) =>
-        retests.some(
-          ({ evidenceRef }) =>
-            Number(evidenceRef.slice("demo-evidence-".length)) <
-            worksheetRevision,
-        ),
-      )
-      .map(({ scopeVersion }) => scopeVersion),
-  );
-  return (
-    priorRetestedScopes.length > 0 &&
-    !priorRetestedScopes.some((scope) => currentScopes.includes(scope))
+  const recorded = repairScopeVersions
+    ? undefined
+    : auditEvent(worksheetRevision);
+  const preparedAt =
+    recorded?.action === "measurement.record" ? recorded.at : null;
+  return findings.some(({ proposals }) =>
+    proposals.some(({ scopeVersion, rolledBackAt }) => {
+      if (!rolledBackAt) return false;
+      return repairScopeVersions
+        ? repairScopeVersions.includes(scopeVersion)
+        : preparedAt !== null && rolledBackAt > preparedAt;
+    }),
   );
 }
 
 function current(
-  { data, property, extensionData }: DomainContext<Readonly<Property>>,
+  {
+    data,
+    property,
+    extensionData,
+    auditEvent,
+  }: DomainContext<Readonly<Property>>,
   expected: number,
 ): Worksheet {
   if (property.track !== "service") {
@@ -105,7 +105,7 @@ function current(
   }
   const pilot = extensionData("pilot") as PilotState | null;
   requireParticipation(pilot?.participation ?? null);
-  if (hasInvalidatedEvidence(worksheet, pilot?.findings ?? [])) {
+  if (hasInvalidatedEvidence(worksheet, pilot?.findings ?? [], auditEvent)) {
     throw new FujairahError(
       409,
       "worksheet_repair_invalidated",
@@ -223,6 +223,7 @@ export function createWorksheetActions(independentReviewEnabled: boolean) {
 export function projectWorksheet(
   data: JsonValue,
   findings: readonly Finding[],
+  auditEvent: DomainContext<Readonly<Property>>["auditEvent"],
   independentReviewEnabled: boolean,
 ) {
   const worksheet = data as Worksheet | null;
@@ -234,7 +235,7 @@ export function projectWorksheet(
     (party) => worksheet.decisions[party]?.status === "exception",
   );
   const { measurement } = worksheet;
-  const invalidated = hasInvalidatedEvidence(worksheet, findings);
+  const invalidated = hasInvalidatedEvidence(worksheet, findings, auditEvent);
   return {
     ...worksheet,
     status: invalidated
