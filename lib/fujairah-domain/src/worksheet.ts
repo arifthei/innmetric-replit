@@ -53,25 +53,27 @@ function revision(raw: unknown) {
 }
 
 function hasInvalidatedEvidence(
-  { measurement, worksheetRevision, repairScopeVersions }: Worksheet,
+  { worksheetRevision, repairScopeVersions }: Worksheet,
   findings: readonly Finding[],
 ) {
-  if (measurement.comparison !== "comparable") return false;
+  const currentScopes = appliedRepairRetestScopes(findings);
   if (repairScopeVersions) {
-    const currentScopes = appliedRepairRetestScopes(findings);
     return repairScopeVersions.some((scope) => !currentScopes.includes(scope));
   }
-  // Older comparisons did not record their scopes. Do not certify potentially rolled-back evidence.
-  return findings.some(({ proposals }) =>
-    proposals.some(
-      ({ rolledBackAt, retests }) =>
-        rolledBackAt &&
+  const priorRetestedScopes = findings.flatMap(({ proposals }) =>
+    proposals
+      .filter(({ retests }) =>
         retests.some(
           ({ evidenceRef }) =>
             Number(evidenceRef.slice("demo-evidence-".length)) <
             worksheetRevision,
         ),
-    ),
+      )
+      .map(({ scopeVersion }) => scopeVersion),
+  );
+  return (
+    priorRetestedScopes.length > 0 &&
+    !priorRetestedScopes.some((scope) => currentScopes.includes(scope))
   );
 }
 

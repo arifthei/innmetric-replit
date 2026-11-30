@@ -151,14 +151,11 @@ export function createMeasurementModule({
                 "Sign pilot terms before preparing a worksheet.",
               );
             }
-            const repairScopeVersions = appliedRepairRetestScopes(
-              pilot.findings,
-            );
-            const ended = at >= pilot.participation.endsAt;
-            if (
-              !repairScopeVersions.length &&
-              !(ended && payload.scenario === "verify_only")
-            ) {
+            const currentScopes = appliedRepairRetestScopes(pilot.findings);
+            const postOnlyCloseout =
+              payload.scenario === "verify_only" &&
+              at >= pilot.participation.endsAt;
+            if (!currentScopes.length && !postOnlyCloseout) {
               throw new FujairahError(
                 409,
                 "retest_required",
@@ -171,7 +168,7 @@ export function createMeasurementModule({
               data: {
                 measurement,
                 worksheetRevision: version,
-                repairScopeVersions,
+                repairScopeVersions: postOnlyCloseout ? [] : currentScopes,
                 decisions: {},
                 independentReview: null,
               },
