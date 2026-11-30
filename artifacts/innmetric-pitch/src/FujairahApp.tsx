@@ -684,6 +684,7 @@ function Worksheet({
       role.startsWith("hotel-") ? "hotel" : (role as "operator" | "department")
     ];
   const measurement = worksheet?.measurement;
+  const evidenceInvalidated = worksheet?.status === "evidence_invalidated";
   const retested = hasAppliedRepairRetest(pilot.findings);
   const ended = pilot.participation && now >= pilot.participation.endsAt;
   const canChooseExample = pilot.participation && (retested || ended);
@@ -739,45 +740,52 @@ function Worksheet({
               .map((party) => (party === "hotel" ? "Hotel" : roles[party]))
               .join(", ") || "None"}
           </p>
-          <div className="btn-row">
-            {decision?.status !== "signed" && (
-              <Button
-                onClick={() =>
-                  run("worksheet.sign", {
-                    worksheetRevision: worksheet.worksheetRevision,
-                  })
-                }
-              >
-                Sign worksheet
-              </Button>
-            )}
-            {decision?.status !== "exception" && (
-              <Button
-                onClick={() =>
-                  run("worksheet.record_exception", {
-                    worksheetRevision: worksheet.worksheetRevision,
-                    exception: "source_mismatch",
-                  })
-                }
-              >
-                Record source exception
-              </Button>
-            )}
-            {role === "department" &&
-              worksheet.independentReviewEnabled &&
-              !worksheet.independentReview && (
+          {evidenceInvalidated ? (
+            <p>
+              Repair evidence is no longer valid. Prepare a replacement
+              worksheet before signing.
+            </p>
+          ) : (
+            <div className="btn-row">
+              {decision?.status !== "signed" && (
                 <Button
                   onClick={() =>
-                    run("worksheet.record_independent_review", {
+                    run("worksheet.sign", {
                       worksheetRevision: worksheet.worksheetRevision,
-                      result: "reviewed",
                     })
                   }
                 >
-                  Record independent review
+                  Sign worksheet
                 </Button>
               )}
-          </div>
+              {decision?.status !== "exception" && (
+                <Button
+                  onClick={() =>
+                    run("worksheet.record_exception", {
+                      worksheetRevision: worksheet.worksheetRevision,
+                      exception: "source_mismatch",
+                    })
+                  }
+                >
+                  Record source exception
+                </Button>
+              )}
+              {role === "department" &&
+                worksheet.independentReviewEnabled &&
+                !worksheet.independentReview && (
+                  <Button
+                    onClick={() =>
+                      run("worksheet.record_independent_review", {
+                        worksheetRevision: worksheet.worksheetRevision,
+                        result: "reviewed",
+                      })
+                    }
+                  >
+                    Record independent review
+                  </Button>
+                )}
+            </div>
+          )}
         </>
       ) : (
         <p>No worksheet prepared.</p>

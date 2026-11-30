@@ -94,13 +94,17 @@ export type Finding = {
   readonly proposals: readonly Proposal[];
 };
 
-export function hasAppliedRepairRetest(findings: readonly Finding[]) {
-  return findings.some(({ proposals }) => {
+export function appliedRepairRetestScopes(findings: readonly Finding[]) {
+  return findings.flatMap(({ proposals }) => {
     const current = proposals.at(-1);
-    return Boolean(
-      current?.appliedAt && !current.rolledBackAt && current.retests.length,
-    );
+    return current?.appliedAt && !current.rolledBackAt && current.retests.length
+      ? [current.scopeVersion]
+      : [];
   });
+}
+
+export function hasAppliedRepairRetest(findings: readonly Finding[]) {
+  return appliedRepairRetestScopes(findings).length > 0;
 }
 
 function evidence(version: number, at: string, result: Result): Check {

@@ -1,5 +1,5 @@
 import type { PilotState } from "#src/pilot";
-import { hasAppliedRepairRetest } from "#src/findings";
+import { appliedRepairRetestScopes } from "#src/findings";
 import {
   choice,
   fields,
@@ -151,9 +151,11 @@ export function createMeasurementModule({
                 "Sign pilot terms before preparing a worksheet.",
               );
             }
-            const retested = hasAppliedRepairRetest(pilot.findings);
-            const ended = at >= pilot.participation.endsAt;
-            if (!retested && !(ended && payload.scenario === "verify_only")) {
+            const currentScopes = appliedRepairRetestScopes(pilot.findings);
+            const postOnlyCloseout =
+              payload.scenario === "verify_only" &&
+              at >= pilot.participation.endsAt;
+            if (!currentScopes.length && !postOnlyCloseout) {
               throw new FujairahError(
                 409,
                 "retest_required",
@@ -166,6 +168,7 @@ export function createMeasurementModule({
               data: {
                 measurement,
                 worksheetRevision: version,
+                repairScopeVersions: postOnlyCloseout ? [] : currentScopes,
                 decisions: {},
                 independentReview: null,
               },
@@ -181,9 +184,14 @@ export function createMeasurementModule({
       },
       ...createWorksheetActions(independentReviewEnabled),
     },
-    project({ property, data }) {
+    project({ property, data, extensionData, auditEvent }) {
       return property.track === "service"
-        ? projectWorksheet(data, independentReviewEnabled)
+        ? projectWorksheet(
+            data,
+            (extensionData("pilot") as PilotState | null)?.findings ?? [],
+            auditEvent,
+            independentReviewEnabled,
+          )
         : undefined;
     },
   };

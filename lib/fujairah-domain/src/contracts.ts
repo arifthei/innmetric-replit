@@ -99,6 +99,7 @@ export interface DomainContext<ScopeProperty> {
   readonly property: ScopeProperty;
   readonly data: JsonValue;
   readonly extensionData: (id: string) => JsonValue;
+  readonly auditEvent: (sequence: number) => AuditEvent | undefined;
   readonly documents: DocumentAdapter;
 }
 
@@ -122,6 +123,8 @@ interface ScopedModule<ScopeProperty> {
     readonly actor: Actor;
     readonly property: ScopeProperty;
     readonly data: JsonValue;
+    readonly extensionData: (id: string) => JsonValue;
+    readonly auditEvent: DomainContext<ScopeProperty>["auditEvent"];
   }): JsonValue | undefined;
 }
 
