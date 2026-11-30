@@ -7,6 +7,7 @@ import {
   type Property,
   type Role,
 } from "#src/contracts";
+import { appliedRepairRetestScopes, type Finding } from "#src/findings";
 import type { Measurement } from "#src/measurement";
 import { postPeriodIsAvailable } from "#src/measurement-period";
 import { requireParticipation, type PilotState } from "#src/pilot";
@@ -31,6 +32,7 @@ type Decision = {
 type Worksheet = {
   readonly worksheetRevision: number;
   readonly measurement: Measurement;
+  readonly repairScopeVersions?: readonly number[];
   readonly decisions: Readonly<Partial<Record<Role, Decision>>>;
   readonly independentReview: {
     readonly recordedBy: string;
@@ -48,6 +50,29 @@ function revision(raw: unknown) {
     );
   }
   return raw;
+}
+
+function hasInvalidatedEvidence(
+  { measurement, worksheetRevision, repairScopeVersions }: Worksheet,
+  findings: readonly Finding[],
+) {
+  if (measurement.comparison !== "comparable") return false;
+  if (repairScopeVersions) {
+    const currentScopes = appliedRepairRetestScopes(findings);
+    return repairScopeVersions.some((scope) => !currentScopes.includes(scope));
+  }
+  // Older comparisons did not record their scopes. Do not certify potentially rolled-back evidence.
+  return findings.some(({ proposals }) =>
+    proposals.some(
+      ({ rolledBackAt, retests }) =>
+        rolledBackAt &&
+        retests.some(
+          ({ evidenceRef }) =>
+            Number(evidenceRef.slice("demo-evidence-".length)) <
+            worksheetRevision,
+        ),
+    ),
+  );
 }
 
 function current(
@@ -76,9 +101,15 @@ function current(
       "Record the Department introduction before reviewing a worksheet.",
     );
   }
-  requireParticipation(
-    (extensionData("pilot") as PilotState | null)?.participation ?? null,
-  );
+  const pilot = extensionData("pilot") as PilotState | null;
+  requireParticipation(pilot?.participation ?? null);
+  if (hasInvalidatedEvidence(worksheet, pilot?.findings ?? [])) {
+    throw new FujairahError(
+      409,
+      "worksheet_repair_invalidated",
+      "Repair evidence is no longer valid. Prepare a replacement worksheet.",
+    );
+  }
   return worksheet;
 }
 
@@ -189,6 +220,7 @@ export function createWorksheetActions(independentReviewEnabled: boolean) {
 
 export function projectWorksheet(
   data: JsonValue,
+  findings: readonly Finding[],
   independentReviewEnabled: boolean,
 ) {
   const worksheet = data as Worksheet | null;
@@ -200,15 +232,19 @@ export function projectWorksheet(
     (party) => worksheet.decisions[party]?.status === "exception",
   );
   const { measurement } = worksheet;
+  const invalidated = hasInvalidatedEvidence(worksheet, findings);
   return {
     ...worksheet,
-    status: allSigned
-      ? ("reconciled" as const)
-      : hasException
-        ? ("exception" as const)
-        : ("awaiting_signoff" as const),
+    status: invalidated
+      ? ("evidence_invalidated" as const)
+      : allSigned
+        ? ("reconciled" as const)
+        : hasException
+          ? ("exception" as const)
+          : ("awaiting_signoff" as const),
     independentReviewEnabled,
     savingsClaimEligible:
+      !invalidated &&
       allSigned &&
       measurement.comparison === "comparable" &&
       measurement.evidenceStatus === "complete" &&

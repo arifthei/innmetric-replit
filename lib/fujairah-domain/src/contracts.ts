@@ -122,6 +122,7 @@ interface ScopedModule<ScopeProperty> {
     readonly actor: Actor;
     readonly property: ScopeProperty;
     readonly data: JsonValue;
+    readonly extensionData: (id: string) => JsonValue;
   }): JsonValue | undefined;
 }
 
