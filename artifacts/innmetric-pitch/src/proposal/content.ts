@@ -77,7 +77,7 @@ export const sections: Section[] = [
       { label: 'Optional · separate signature', title: 'Performance fee: TBD', bullets: ['Post-pilot only: TBD% of verified gain, capped at AED TBD per hotel / month.', 'Gain: attributable selling-cost savings plus incremental room revenue above market trend, without double counting.', 'No usable baseline or no positive gain: AED 0 performance fee.', 'Invoice only after reconciliation and sign-off; payment due days: TBD.'] },
       { label: 'Phase 2 · separate approval', title: 'Local supplier pool', bullets: ['InnMetric contributes from its own cleared service income. Hotels pay nothing extra.', 'Basis: subscription share, performance-income share, both or a fixed amount; TBD.', 'Rate, paying-client threshold, collection threshold and instalment schedule: TBD.', 'Department approves custody, allocations and supplier-only use before any transfer.'] },
     ],
-    note: 'Tunahan to confirm: capacity, package prices and room bands, add-on, performance rate / cap, payment days, cancellation / refund terms, incentives and pool economics. Calculator inputs are examples, not offers.',
+    note: 'To be agreed before signature: capacity, package prices and room bands, add-on, performance rate / cap, payment days, cancellation / refund terms, incentives and pool economics. Calculator inputs are examples, not offers.',
   },
   {
     id: 'data', label: 'Data & Security', group: 'Terms & evidence', eyebrow: '06 / Data & security',
@@ -149,7 +149,7 @@ export const sections: Section[] = [
     note: 'Evidence boundary: third-party benchmark references still need source links, geography and period. They are not used here as proof or as forecast inputs. Delivery can start without the AI tools under development.',
   },
   {
-    id: 'questions', label: 'Badreya Q&A', group: 'The decision', eyebrow: '11 / Direct answers',
+    id: 'questions', label: 'Questions & Answers', group: 'The decision', eyebrow: '11 / Direct answers',
     title: 'The questions.\nThe short answers.',
     summary: 'Department commitments, delivery, commercial terms, evidence and safeguards in one place.',
   },
