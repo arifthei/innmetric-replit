@@ -92,7 +92,10 @@ export function ProposalApp() {
   };
 
   return <div className="proposal-shell">
-    <a className="skip-link" href="#proposal-content">Skip to proposal</a>
+    <a className="skip-link" href="#proposal-content" onClick={(event) => {
+      event.preventDefault();
+      document.getElementById('proposal-content')?.focus();
+    }}>Skip to proposal</a>
     <header className="proposal-header">
       <a href="https://innmetric.com/" className="wordmark" aria-label="InnMetric home"><span />innmetric</a>
       <div className="header-context"><span>FUJAIRAH</span><span className="header-rule" />Hotel Distribution Pilot</div>
