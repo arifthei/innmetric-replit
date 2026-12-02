@@ -122,6 +122,18 @@ PORT=23425 BASE_PATH=/innmetric-pitch/ \
   pnpm --filter @workspace/innmetric-pitch run build
 ```
 
+### innmetric.com/fujairah/ proposal
+
+The separate English proposal uses the approved answers, not the simulation UI. It includes twelve sections, an illustrative AED-only phase-2 calculator and a full-proposal print view. Commercial rates, capacity and unresolved terms remain TBD. It uses no API, real hotel records or financial integration.
+
+```bash
+PORT=4174 BASE_PATH=/fujairah/ pnpm --filter @workspace/innmetric-pitch run dev:proposal
+PORT=4174 BASE_PATH=/fujairah/ pnpm --filter @workspace/innmetric-pitch run build:proposal
+pnpm --filter @workspace/innmetric-pitch run test:proposal
+```
+
+Output: `artifacts/innmetric-pitch/dist/proposal`. The website stages it at the revision in `web/fujairah.source.json` without changing either existing demo pin. Build all three modes before `test:build` to check isolation.
+
 ### innmetric.com/collab/ build
 
 The same frontend is also published under `https://innmetric.com/collab/` by the website repository (`arifthei/innmetric`). Its Netlify build runs `web/scripts/stage-collab.mjs`, which checks out the commit pinned in `web/collab.source.json` and builds this package with:
