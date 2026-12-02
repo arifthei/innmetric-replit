@@ -31,3 +31,17 @@ test('invalid and out-of-range inputs cannot create negative or excess cash', ()
     assert.ok(result.pool >= 0 && result.pool <= result.collected);
   }
 });
+
+test('exact percentage boundaries do not exclude a qualifying hotel', () => {
+  const result = calculateScenario({ ...exampleScenario, hotels: 50, takeUp: 58, minHotels: 29 });
+  assert.equal(result.payingHotels, 29);
+  assert.equal(result.thresholdMet, true);
+  assert.equal(result.pool, 2900);
+});
+
+test('half-fils ties round up and retained income conserves collected cash', () => {
+  const result = calculateScenario({ ...exampleScenario, hotels: 1, takeUp: 100, monthlyFee: 10345.5, poolShare: 9, minHotels: 0, minCollected: 0 });
+  assert.equal(result.pool, 931.1);
+  assert.equal(result.retained, 9414.4);
+  assert.equal(Math.round((result.retained + result.pool) * 100), 1034550);
+});
