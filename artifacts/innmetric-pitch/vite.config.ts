@@ -69,11 +69,11 @@ export default defineConfig(async ({ mode }) => ({
     },
     dedupe: ['react', 'react-dom'],
   },
-  root: mode === 'obsolete' ? path.resolve(project, 'obsolete') : project,
+  root: mode === 'obsolete' || mode === 'proposal' ? path.resolve(project, mode) : project,
   envDir: project,
   publicDir: path.resolve(project, 'public'),
   build: {
-    outDir: path.resolve(project, mode === 'obsolete' ? 'dist/obsolete' : 'dist/public'),
+    outDir: path.resolve(project, mode === 'obsolete' || mode === 'proposal' ? `dist/${mode}` : 'dist/public'),
     emptyOutDir: true,
   },
   server: {
