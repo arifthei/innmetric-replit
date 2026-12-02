@@ -32,3 +32,12 @@ test("Obsolete output retains the programme and both partner pages without Fujai
   assert.match(bundles, /partners\/torus-legacy/);
   assert.doesNotMatch(html + bundles, /InnMetric x Fujairah|\/fujairah\/sessions/);
 });
+
+test("Proposal is separate from the synthetic demo and its API", async () => {
+  const { html, bundles } = await readBuild("proposal");
+  assert.match(html, /Fujairah Hotel Distribution Pilot \| InnMetric Proposal/);
+  assert.match(bundles, /Scenario Calculator/);
+  assert.match(bundles, /Badreya Q&A/);
+  assert.doesNotMatch(html + bundles, partnerContent);
+  assert.doesNotMatch(bundles, /\/fujairah\/sessions|\/api\/fujairah|Hotel bookings and tourism funding/);
+});
