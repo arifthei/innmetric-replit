@@ -57,6 +57,7 @@ export function ProposalApp() {
   const [active, setActive] = useState<SectionId>(getSection);
   const [copied, setCopied] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tabList = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const index = sections.findIndex((section) => section.id === active);
 
@@ -65,7 +66,17 @@ export function ProposalApp() {
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
-  useEffect(() => { setCopied(false); }, [active]);
+  useEffect(() => {
+    setCopied(false);
+    const list = tabList.current;
+    const tab = tabRefs.current[sections.findIndex((section) => section.id === active)];
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    // Reveal deep-linked mobile tabs without scrolling the document away from the content.
+    const offset = tab.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    if (offset < 0 || offset + tab.offsetWidth > list.clientWidth) {
+      list.scrollLeft += offset - (list.clientWidth - tab.offsetWidth) / 2;
+    }
+  }, [active]);
 
   const navigate = (id: SectionId, focusContent = false) => {
     setActive(id);
@@ -104,7 +115,7 @@ export function ProposalApp() {
     <div className="proposal-body">
       <aside className="proposal-sidebar">
         <div className="sidebar-title"><span className="eyebrow">Project proposal</span><p>Fujairah<br />Tourism & Antiquities</p></div>
-        <nav aria-label="Proposal sections"><div className="proposal-tabs" role="tablist" aria-label="Proposal sections" aria-orientation="vertical">
+        <nav aria-label="Proposal sections"><div ref={tabList} className="proposal-tabs" role="tablist" aria-label="Proposal sections" aria-orientation="vertical">
           {sections.map((section, i) => <div className="nav-item" key={section.id}>
             {(i === 0 || section.group !== sections[i - 1].group) && <p className="nav-group">{section.group}</p>}
             <button id={`tab-${section.id}`} ref={(element) => { tabRefs.current[i] = element; }} role="tab" aria-selected={active === section.id} aria-controls={`panel-${section.id}`} tabIndex={active === section.id ? 0 : -1} onKeyDown={(event) => onTabKey(event, i)} onClick={() => navigate(section.id)}><span className="nav-number">{String(i + 1).padStart(2, '0')}</span><span>{section.label}</span>{active === section.id && <ArrowUpRight size={14} />}</button>
