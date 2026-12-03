@@ -1,5 +1,5 @@
 import type { PilotState } from "#src/pilot";
-import { appliedRepairRetestScopes } from "#src/findings";
+import { retestedRepairs } from "#src/findings";
 import {
   choice,
   fields,
@@ -12,16 +12,29 @@ import {
   requireObservedPeriod,
 } from "#src/worksheet";
 import {
-  postPeriodThrough,
+  afterDays,
+  fullDaysBetween,
+  measurementWindow,
   scenarios,
   type MeasurementScenario,
 } from "#src/measurement-period";
 
-export function measure(scenario: MeasurementScenario) {
+export function measure(
+  scenario: MeasurementScenario,
+  window = measurementWindow(scenario, [
+    { appliedAt: "2026-11-17T09:00:00.000Z" },
+  ])!,
+) {
+  const previousYear = new Date(window.startsAt);
+  previousYear.setUTCFullYear(previousYear.getUTCFullYear() - 1);
+  const baselineFrom = previousYear.toISOString();
   const baseline = {
-    month: "2025-12",
-    from: "2025-12-02",
-    through: "2025-12-15",
+    month: baselineFrom.slice(0, 7),
+    from: baselineFrom.slice(0, 10),
+    through: afterDays(
+      baselineFrom,
+      fullDaysBetween(window.startsAt, window.endsAt),
+    ).slice(0, 10),
     sourceRefs: ["demo-source-pms-dec-2025", "demo-source-commission-dec-2025"],
     occupancyBasisPoints: 6_400,
     directShareBasisPoints: 3_000,
@@ -31,8 +44,8 @@ export function measure(scenario: MeasurementScenario) {
   };
 
   const post = {
-    from: "2026-12-02",
-    through: postPeriodThrough(scenario),
+    from: window.startsAt.slice(0, 10),
+    through: window.endsAt.slice(0, 10),
     sourceRefs: ["demo-source-pms-dec-2026", "demo-source-cms-dec-2026"],
     occupancyBasisPoints: 6_800,
     directShareBasisPoints: 3_800,
@@ -59,7 +72,6 @@ export function measure(scenario: MeasurementScenario) {
     historical && indicative
       ? {
           ...historical,
-          through: "2025-12-05",
           eligibleRoomNights: 20,
           sellingCostMinor: 100_000,
           roomRevenueMinor: 400_000,
@@ -85,6 +97,7 @@ export function measure(scenario: MeasurementScenario) {
       ? ("indicative" as const)
       : ("complete" as const),
     currency: "AED" as const,
+    observationEndsAt: window.endsAt,
     baseline: matched,
     post: observed,
     exclusions: ["cancelled_stays", "non_room_revenue"],
@@ -151,24 +164,27 @@ export function createMeasurementModule({
                 "Sign pilot terms before preparing a worksheet.",
               );
             }
-            const currentScopes = appliedRepairRetestScopes(pilot.findings);
+            const repairs = retestedRepairs(pilot.findings);
             const postOnlyCloseout =
               payload.scenario === "verify_only" &&
               at >= pilot.participation.endsAt;
-            if (!currentScopes.length && !postOnlyCloseout) {
+            const window = measurementWindow(payload.scenario, repairs);
+            if (!window || (!repairs.length && !postOnlyCloseout)) {
               throw new FujairahError(
                 409,
                 "retest_required",
                 "Record a retest of a currently applied repair, or use post-only verification after the pilot ends.",
               );
             }
-            const measurement = measure(payload.scenario);
+            const measurement = measure(payload.scenario, window);
             requireObservedPeriod(measurement, at);
             return {
               data: {
                 measurement,
                 worksheetRevision: version,
-                repairScopeVersions: postOnlyCloseout ? [] : currentScopes,
+                repairScopeVersions: postOnlyCloseout
+                  ? []
+                  : repairs.map(({ scopeVersion }) => scopeVersion),
                 decisions: {},
                 independentReview: null,
               },
