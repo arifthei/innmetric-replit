@@ -167,6 +167,13 @@ function actionTime(
 
 type Cycle = { revision: number; endsOn: string };
 
+function hasLegacySubscriptionPricing(session: Session) {
+  return Object.values(session.extensions.pilot ?? {}).some((data) => {
+    const offer = (data as PilotState | null)?.offer;
+    return offer != null && offer.monthlyCurrency !== "AED";
+  });
+}
+
 export function createFujairahHandler({
   base,
   getStore,
@@ -249,7 +256,8 @@ export function createFujairahHandler({
           );
         if (
           saved.data.contractVersion !== contractVersion ||
-          saved.data.dataMode !== "synthetic"
+          saved.data.dataMode !== "synthetic" ||
+          hasLegacySubscriptionPricing(saved.data)
         ) {
           return failure(
             409,
