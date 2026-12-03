@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { wavePlan } from '../src/proposal/wave-plan.ts';
+import { pilotDefaults, pilotSchedule, wavePlan } from '../src/proposal/wave-plan.ts';
 
 test('four waves keep the service, full evidence and record deadlines separate', () => {
   const waves = wavePlan(4, 20);
@@ -20,4 +20,36 @@ test('earlier evidence never brings the service or record cutoff forward', () =>
       }
     }
   }
+});
+test('hotels per wave changes the schedule and keeps a partial final wave', () => {
+  const waves = wavePlan(4, 20, 6);
+  assert.deepEqual(waves.map(wave => wave.start), [1, 29, 57, 85]);
+
+  const largerWaves = wavePlan(4, 20, 7);
+  assert.deepEqual(largerWaves.map(wave => wave.start), [1, 29, 57]);
+  assert.equal(largerWaves.at(-1).serviceClose, 101);
+  assert.equal(largerWaves.at(-1).recordsDue, 111);
+
+  const singleWave = wavePlan(4, 20, 20);
+  assert.equal(singleWave.length, 1);
+  assert.equal(singleWave[0].recordsDue, 55);
+});
+
+test('pilot planning uses the proposed defaults and calculates the final dates', () => {
+  assert.deepEqual(pilotDefaults, {
+    reconciliation: 90, founderHours: 50, liaisonHours: 12.5, hotelsPerWave: 5, spacingWeeks: 4, repairDay: 20,
+  });
+  const { waves, serviceClose, recordsDue } = pilotSchedule(pilotDefaults);
+  assert.deepEqual({ waves, serviceClose, recordsDue }, { waves: 4, serviceClose: 129, recordsDue: 139 });
+});
+
+test('pilot schedule responds to capacity, spacing and repair day', () => {
+  const partialWave = pilotSchedule({ ...pilotDefaults, hotelsPerWave: 6 });
+  assert.equal(partialWave.waves, 4);
+  const largerWaves = pilotSchedule({ ...pilotDefaults, hotelsPerWave: 10 });
+  assert.equal(largerWaves.waves, 2);
+  assert.equal(largerWaves.serviceClose, 73);
+  assert.equal(largerWaves.recordsDue, 83);
+  assert.equal(pilotSchedule({ ...pilotDefaults, spacingWeeks: 5 }).serviceClose, 150);
+  assert.equal(pilotSchedule({ ...pilotDefaults, repairDay: 11 }).recordsDue, 136);
 });
