@@ -12,6 +12,13 @@ test('measurement and terms do not fix the adjustable pilot assumptions', () => 
   assert.ok(questions.some(({ target, answer }) => target === 'team' && /The Department .*confirms liaison time/.test(answer)));
 });
 
+test('verification and pilot measures use the agreed reconciliation threshold', () => {
+  const reconciliationCopy = JSON.stringify(sections.filter(({ id }) => ['verification', 'kpis'].includes(id)));
+  assert.match(reconciliationCopy, /agreed revenue reconciliation threshold/);
+  assert.match(reconciliationCopy, /See the Scenario Calculator for the proposed reconciliation threshold/);
+  assert.doesNotMatch(reconciliationCopy, /90%/);
+});
+
 test('public proposal copy reports measures without scores or self-assessment', () => {
   assert.doesNotMatch(JSON.stringify([sections, questions]), /\b(?:scores?|scorecard|scoring|self[- ]assessment|85\s*(?:\/|out of)\s*100)\b/i);
 });
