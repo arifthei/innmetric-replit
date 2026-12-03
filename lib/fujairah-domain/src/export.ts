@@ -1,6 +1,7 @@
 import { FujairahError } from "#src/contracts";
 import type { createRuntime } from "#src/index";
 import type { PilotState } from "#src/pilot";
+import { savingsBasis } from "#src/selling-cost";
 import type { WorksheetView } from "#src/worksheet";
 
 type Projection = ReturnType<ReturnType<typeof createRuntime>["project"]>;
@@ -97,11 +98,7 @@ export function exportFujairah(
     ({ measurement }) => measurement.comparison === "comparable",
   );
   const reconciled = worksheets.filter(({ status }) => status === "reconciled");
-  const included = reconciled.filter(
-    ({ measurement }) =>
-      measurement.comparison === "comparable" &&
-      measurement.evidenceStatus === "complete",
-  );
+  const results = worksheets.map((worksheet) => worksheet.results);
   return {
     ...header,
     scope: "programme" as const,
@@ -111,6 +108,7 @@ export function exportFujairah(
       return findings?.length ? [{ propertyId: property.id, findings }] : [];
     }),
     summary: {
+      savingsBasis,
       measuredProperties: worksheets.length,
       reconciledProperties: reconciled.length,
       comparableProperties: comparable.length,
@@ -118,15 +116,41 @@ export function exportFujairah(
         ({ measurement }) => measurement.evidenceStatus === "indicative",
       ).length,
       verifyOnlyProperties: worksheets.length - comparable.length,
-      completeReconciledComparisons: included.length,
+      completeReconciledComparisons: results.filter(
+        ({ completeReconciledComparison }) => completeReconciledComparison,
+      ).length,
+      claimEligibleProperties: worksheets.filter(
+        ({ savingsClaimEligible }) => savingsClaimEligible,
+      ).length,
+      independentlyVerifiedProperties: worksheets.filter(
+        ({ independentlyVerified }) => independentlyVerified,
+      ).length,
       netSellingCostSavingsMinor: total(
-        included.flatMap(
-          ({ measurement }) => measurement.netSellingCostSavingsMinor ?? [],
+        results.flatMap(
+          ({ reconciledSavingsMinor }) => reconciledSavingsMinor ?? [],
+        ),
+      ),
+      roomRevenueNormalizedSavingsComparisonMinor: total(
+        results.flatMap(
+          ({ roomRevenueNormalizedSavingsComparisonMinor }) =>
+            roomRevenueNormalizedSavingsComparisonMinor ?? [],
+        ),
+      ),
+      claimEligibleSavingsMinor: total(
+        results.flatMap(
+          ({ claimEligibleSavingsMinor }) => claimEligibleSavingsMinor ?? [],
+        ),
+      ),
+      independentlyVerifiedSavingsMinor: total(
+        results.flatMap(
+          ({ independentlyVerifiedSavingsMinor }) =>
+            independentlyVerifiedSavingsMinor ?? [],
         ),
       ),
       roomRevenueChangeMinor: total(
-        included.flatMap(
-          ({ measurement }) => measurement.roomRevenueChangeMinor ?? [],
+        results.flatMap(
+          ({ reconciledRoomRevenueChangeMinor }) =>
+            reconciledRoomRevenueChangeMinor ?? [],
         ),
       ),
     },
