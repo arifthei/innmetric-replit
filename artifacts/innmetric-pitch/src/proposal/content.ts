@@ -12,10 +12,10 @@ export const sections: Section[] = [
     title: 'Which booking failures should Fujairah fix across hotels?',
     summary: 'InnMetric proposes a founder-led pilot with the Fujairah Tourism and Antiquities Department. Each hotel receives approved repairs and a finance worksheet. Management receives a cross-hotel view of recurring faults, reproducible fixes and any independently confirmed change in selling costs.',
     cards: [
-      { title: 'Decision at this meeting', bullets: ['Nominate a liaison and convene tourism operations and finance. Confirm the eligible register, authority for free participation, staff time and the evidence management would accept.', 'Return the signed mobilisation sheet and specimen scorecard for a decision on the first five hotels.'] },
-      { title: 'When management would decide', bullets: ['Allow one to two weeks for mobilisation. Use the Timeline to estimate service and records dates.', 'Schedule the decision meeting after the independent review of the final records.'] },
-      { title: 'Resources to confirm', bullets: ['Two founders would lead. Budget 50 founder-hours for five hotels with one repair each. Confirm specialist cover and a funded independent reviewer before the first signature.', 'Allow 12.5 Department liaison hours for scheduled meetings, plus introductions, exceptions and finance or legal review.'] },
-      { title: 'What Fujairah could do next', bullets: ['Replicate proven booking fixes across eligible properties. Consider supplier work only after a separate funding decision and cleared receipts.', 'Commission visitor-feedback analysis to see what guests praise or struggle with across local tourism services and track the response.'] },
+      { title: 'Decision at this meeting', bullets: ['Nominate a liaison and convene tourism operations and finance. Confirm the eligible register, authority for free participation, staff time and the evidence management would accept.', 'Return the signed mobilisation sheet and sample evidence pack for a decision on the first wave.'] },
+      { title: 'When management would decide', bullets: ['Allow one to two weeks for mobilisation. Use the Timeline to plan wave starts, service close and evidence deadlines.', 'Convene the Department after the independent review of the final records.'] },
+      { title: 'Resources to confirm', bullets: ['Two founders would lead. Use the Scenario Calculator to explore proposed founder and Department liaison time. Confirm specialist cover and a funded independent reviewer before the first signature.', 'Allow separate time for introductions, exceptions and finance or legal review.'] },
+      { title: 'What Fujairah could do next', bullets: ['Replicate proven booking fixes across eligible properties. Consider supplier work only after a separate funding decision and cleared receipts.'] },
     ],
     note: 'The Department would decide on each intake and on any later service. Dates, capacity and thresholds below are planning assumptions for discussion.',
   },
@@ -117,10 +117,10 @@ export const sections: Section[] = [
     ],
   },
   {
-    id: 'kpis', label: 'KPIs', group: 'Terms & evidence', eyebrow: '09 / Scorecard',
+    id: 'kpis', label: 'KPIs', group: 'Terms & evidence', eyebrow: '09 / Pilot measures',
     title: 'Eight measures.\nOne programme view.',
     summary: 'Targets follow each hotel’s baseline in Days 1–10. Every result carries an evidence label; no pilot results are claimed here.',
-    table: { title: 'Pilot scorecard', headers: ['KPI', 'Formula', 'Source', 'Cadence / owner', 'Target'], rows: [
+    table: { title: 'Pilot measures', headers: ['KPI', 'Formula', 'Source', 'Cadence / owner', 'Target'], rows: [
       ['01 · Booking issues', 'Confirmed link, mobile, availability and parity failures', 'Audit', 'Days 1–10, then weekly / Delivery Lead', 'TBD'],
       ['02 · Fix rate', 'Passing retests ÷ hotel-approved findings', 'Change log + retest', 'Weekly / Delivery Lead', 'TBD'],
       ['03 · Direct share', 'Direct completed room nights ÷ all completed room nights', 'PMS / channel manager', 'Weekly / Distribution lead', 'TBD after baseline'],
