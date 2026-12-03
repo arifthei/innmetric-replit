@@ -1,0 +1,36 @@
+.delivery-exhibit {
+  margin: 26px 0;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--green);
+  background: var(--white);
+}
+.delivery-exhibit h2 {
+  margin: 8px 0 14px;
+  font: 400 clamp(23px, 3vw, 34px)/1.15 Georgia, serif;
+  color: var(--ink);
+}
+.delivery-exhibit p, .visitor-steps li {
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 78ch;
+}
+.plan-controls, .evidence-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+}
+.plan-controls label { display: grid; gap: 5px; font-size: 12px; }
+.plan-controls select { font: inherit; padding: 8px; background: white; color: var(--ink); }
+.plan-result { padding: 12px 16px; background: var(--wash); }
+.evidence-values > div { padding: 4px 16px 4px 0; }
+.evidence-values dt { font-size: 12px; color: var(--muted); }
+.evidence-values dd { margin: 5px 0; font-size: 21px; color: var(--green); }
+.visitor-steps { padding-inline-start: 20px; }
+.visitor-steps li { padding: 5px 0 5px 4px; }
+@media print {
+  .delivery-exhibit { padding: 12px; }
+  .delivery-exhibit figcaption { break-after: avoid; }
+  .plan-controls select { appearance: none; border: 0; }
+}

@@ -10,7 +10,7 @@
     "build:obsolete": "vite build --config vite.config.ts --mode obsolete",
     "dev:proposal": "vite --config vite.config.ts --host 0.0.0.0 --mode proposal",
     "build:proposal": "vite build --config vite.config.ts --mode proposal",
-    "test:proposal": "node --test scripts/proposal-calculator.test.mjs",
+    "test:proposal": "node --test scripts/proposal-*.test.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:build": "node --test scripts/build-isolation.test.mjs",
