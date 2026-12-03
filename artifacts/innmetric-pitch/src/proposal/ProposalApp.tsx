@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Printer, RotateCcw } from 'lucide-react';
 import { calculateScenario, exampleScenario, type Scenario } from './calculator';
 import { questions, sections, type SectionId } from './content';
-import { EvidencePack, VisitorCase, WaveCalendar } from './DeliveryExhibits';
+import { EvidencePack, WaveCalendar } from './DeliveryExhibits';
 
 const aed = (value: number) => `AED ${new Intl.NumberFormat('en-AE', { maximumFractionDigits: 2 }).format(value)}`;
 const getSection = (): SectionId => sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
@@ -137,7 +137,6 @@ export function ProposalApp() {
           {section.note && <div className="method-note"><strong>{section.id === 'roadmap' ? 'The decision to start' : 'Boundary / to confirm'}</strong><p>{section.note}</p></div>}
           {section.id === 'timeline' && <WaveCalendar />}
           {section.id === 'implementation' && <EvidencePack />}
-          {section.id === 'benefits' && <VisitorCase />}
           {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details key={question.title} open={i === 0}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true">+</span></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
           {section.id === 'calculator' && <Calculator />}
         </section>)}

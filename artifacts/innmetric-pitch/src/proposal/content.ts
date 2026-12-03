@@ -138,18 +138,20 @@ export const sections: Section[] = [
   {
     id: 'benefits', label: 'Fujairah Benefits', group: 'The decision', eyebrow: 'Fujairah’s tourism sector',
     title: 'Which problems recur, and who can act on them?',
-    summary: 'The hotel pilot gives the Department a list of recurring booking faults and the fixes worth repeating. A separately commissioned feedback service could surface experiences visitors describe publicly without filing a complaint, including experiences with excursions and other local suppliers.',
+    summary: 'The hotel pilot shows the Department which booking faults recur across hotels and which fixes are worth repeating.',
     table: { title: 'Benefit, evidence and Department decision', headers: ['Beneficiary', 'Measure and timing', 'Decision owner and action'], rows: [
       ['Visitors and hotels', 'Weekly: hotels with the same fault / hotels tested, passing retests / approved findings. Closeout: coverage and independently verified selling-cost changes.', 'Tourism operations prioritises the next cross-hotel check. Programme sponsor decides expansion against the KPI gates.'],
-      ['Tourism operations and operators', 'Authorised sources: positive, mixed and adverse themes by language and supplier. Weekly time to triage, evidence-backed closures / actions due, and recurrence per 100 relevant observations.', 'Proposed triage trigger: three independent observations of the same issue in four weeks. Tourism operations checks context with the operator, assigns a due date and reviews recurrence four weeks later.'],
       ['Fujairah suppliers', 'Separately approved phase: AED actually paid to Fujairah suppliers, distinct local businesses paid and accepted jobs / commissioned jobs. Pilot pool stays AED 0.', 'Department finance reconciles cleared receipts and quarterly payments. Procurement checks eligibility and conflicts. Confirm delivery before payment and audit annually. InnMetric takes no supplier commission.'],
-      ['Destination promotion', 'Baseline audience and referrals, qualified itinerary visits, event attendance, cost per qualified action and local production spend.', 'Promotion lead commissions media, social, YouTube, events or special operations through separate value-added service agreements. Release campaign claims against evidence and usage rights.'],
     ] },
     cards: [
-      { title: 'Proposed visitor-intelligence development', bullets: ['Weeks 1–2 after funding: choose one supplier category, an Arabic/English taxonomy and an owner. Confirm rights source by source for collection, model use, retention and reporting. Use web scraping only where that method and use are authorised.', 'Weeks 3–6: build an authorised feed or permitted collector, deduplication and a bilingual review queue. Weeks 7–10: test classification on labelled examples in both languages, then trial human-approved routing, operator responses, reminders and closure tracking.'] },
-      { title: 'Department products and regional work', bullets: ['Offer a managed internal workspace, external supplier access or a white-label turnkey product under an agreed scope. Test roles, correction workflow, training, data export, support and Department-run handover.', 'On-demand tourism projects with the Fujairah E-Government Department require a named sponsor, funding and technical acceptance. Additional emirate pilots and neighbouring-market B2B orders need a local delivery team and paying buyer. Track receipts, local payroll and paid Fujairah contracts separately.'] },
+      { title: 'Later phases', bullets: [
+        'Visitor feedback: identify recurring issues in authorised sources.',
+        'White-label workspace: offer a Department-branded tool for managing tourism services.',
+        'Destination promotion: commission campaigns based on verified local strengths.',
+        'Regional projects: consider separate tourism work with partners in other emirates or nearby markets.',
+      ] },
     ],
-    note: 'Each future workstream starts after its own sponsor, budget, staffing and permissions are agreed. Public comments are a selected sample. Report coverage gaps and operator corrections with the findings.',
+    note: 'These services are outside the hotel pilot. Each needs separate approval, funding, staffing and permissions.',
   },
   {
     id: 'questions', label: 'Questions & Answers', group: 'The decision', eyebrow: '11 / Direct answers',
