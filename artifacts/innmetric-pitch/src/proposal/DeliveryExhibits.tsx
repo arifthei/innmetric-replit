@@ -43,15 +43,3 @@ export function EvidencePack() {
     <p>The closeout pack includes dated before-and-after checks, versioned approval, rollback instructions, redacted finance references, exclusions, signed figures for every comparable hotel including losses, and a register of open cases. Meeting-only contacts are reported separately.</p>
   </figure>;
 }
-
-export function VisitorCase() {
-  return <figure className="delivery-exhibit">
-    <figcaption><span className="eyebrow">Illustrative visitor case · proposed service</span><h2>Visitors praise the excursion but cannot find the pickup point</h2></figcaption>
-    <ol className="visitor-steps">
-      <li><strong>Identify the pattern.</strong> An authorised review feed and permitted collection of public posts surface praise for the guide alongside repeated confusion about the pickup location. A bilingual analyst removes duplicates, checks the wording and records the limits of source coverage.</li>
-      <li><strong>Give the operator a right to respond.</strong> Tourism operations assigns an owner and due date. The excursion operator confirms the location and updates its map pin and booking confirmation. The owner checks dated evidence before closing the action.</li>
-      <li><strong>Look again four weeks later.</strong> Report repeat pickup mentions per 100 relevant observations, sample size and source mix. If coverage is thin, record the operational correction and keep the visitor outcome open.</li>
-    </ol>
-    <p>The Department can use evidence of strengths in a separately approved promotion brief. A visitor can contribute to the picture without initiating a formal complaint.</p>
-  </figure>;
-}
