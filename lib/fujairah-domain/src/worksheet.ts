@@ -9,7 +9,11 @@ import {
 } from "#src/contracts";
 import type { Finding } from "#src/findings";
 import type { Measurement } from "#src/measurement";
-import { postPeriodIsAvailable } from "#src/measurement-period";
+import {
+  comparableDays,
+  fullDaysBetween,
+  postPeriodIsAvailable,
+} from "#src/measurement-period";
 import { requireParticipation, type PilotState } from "#src/pilot";
 
 const parties = ["operator", "hotel", "department"] as const;
@@ -38,8 +42,19 @@ type Worksheet = {
     readonly recordedBy: string;
     readonly at: string;
     readonly result: "reviewed" | "issues_found";
+    readonly evidence?: ReturnType<typeof reviewEvidence>;
   } | null;
 };
+
+function reviewEvidence(worksheet: Worksheet) {
+  const { baseline, post } = worksheet.measurement;
+  return {
+    worksheetRevision: worksheet.worksheetRevision,
+    repairScopeVersions: worksheet.repairScopeVersions ?? [],
+    baselineSourceRefs: baseline?.sourceRefs ?? [],
+    postSourceRefs: post.sourceRefs,
+  };
+}
 
 function revision(raw: unknown) {
   if (typeof raw !== "number" || !Number.isSafeInteger(raw) || raw < 1) {
@@ -116,11 +131,12 @@ function current(
 }
 
 export function requireObservedPeriod(measurement: Measurement, at: string) {
-  if (!postPeriodIsAvailable(measurement.post.through, at)) {
+  const endsAt = measurement.observationEndsAt ?? measurement.post.through;
+  if (!postPeriodIsAvailable(endsAt, at)) {
     throw new FujairahError(
       409,
       "post_period_not_ready",
-      `Post-period evidence is available from ${measurement.post.through} on the demo clock.`,
+      `Post-period evidence is available from ${endsAt} on the demo clock.`,
     );
   }
 }
@@ -202,6 +218,7 @@ export function createWorksheetActions(independentReviewEnabled: boolean) {
               "Independent review is not enabled.",
             );
           }
+          requireObservedPeriod(worksheet.measurement, at);
           return {
             data: {
               ...worksheet,
@@ -209,6 +226,7 @@ export function createWorksheetActions(independentReviewEnabled: boolean) {
                 recordedBy: actor.id,
                 at,
                 result: payload.result,
+                evidence: reviewEvidence(worksheet),
               },
             },
             reason:
@@ -236,23 +254,60 @@ export function projectWorksheet(
   );
   const { measurement } = worksheet;
   const invalidated = hasInvalidatedEvidence(worksheet, findings, auditEvent);
+  const completeComparison =
+    measurement.comparison === "comparable" &&
+    measurement.evidenceStatus === "complete" &&
+    measurement.baseline !== null &&
+    fullDaysBetween(measurement.baseline.from, measurement.baseline.through) >=
+      comparableDays &&
+    fullDaysBetween(measurement.post.from, measurement.post.through) >=
+      comparableDays;
+  const status = invalidated
+    ? ("evidence_invalidated" as const)
+    : allSigned
+      ? ("reconciled" as const)
+      : hasException
+        ? ("exception" as const)
+        : ("awaiting_signoff" as const);
+  const completeReconciledComparison =
+    status === "reconciled" && completeComparison;
+  const reconciledSavingsMinor = completeReconciledComparison
+    ? measurement.netSellingCostSavingsMinor
+    : null;
+  const savingsClaimEligible =
+    measurement.meetsCoverageTarget && (reconciledSavingsMinor ?? 0) > 0;
+  const independentlyVerified =
+    independentReviewEnabled &&
+    savingsClaimEligible &&
+    worksheet.independentReview?.result === "reviewed" &&
+    JSON.stringify(worksheet.independentReview.evidence) ===
+      JSON.stringify(reviewEvidence(worksheet));
   return {
     ...worksheet,
-    status: invalidated
-      ? ("evidence_invalidated" as const)
-      : allSigned
-        ? ("reconciled" as const)
-        : hasException
-          ? ("exception" as const)
-          : ("awaiting_signoff" as const),
+    measurement: {
+      ...measurement,
+      evidenceStatus:
+        measurement.comparison === "comparable" && !completeComparison
+          ? ("indicative" as const)
+          : measurement.evidenceStatus,
+    },
+    status,
     independentReviewEnabled,
-    savingsClaimEligible:
-      !invalidated &&
-      allSigned &&
-      measurement.comparison === "comparable" &&
-      measurement.evidenceStatus === "complete" &&
-      measurement.meetsCoverageTarget &&
-      (measurement.netSellingCostSavingsMinor ?? 0) > 0,
+    savingsClaimEligible,
+    independentlyVerified,
+    results: {
+      completeReconciledComparison,
+      reconciledSavingsMinor,
+      reconciledRoomRevenueChangeMinor: completeReconciledComparison
+        ? measurement.roomRevenueChangeMinor
+        : null,
+      claimEligibleSavingsMinor: savingsClaimEligible
+        ? reconciledSavingsMinor
+        : null,
+      independentlyVerifiedSavingsMinor: independentlyVerified
+        ? reconciledSavingsMinor
+        : null,
+    },
   };
 }
 

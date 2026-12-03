@@ -18,12 +18,13 @@ import {
   type FujairahView,
 } from "./lib/fujairah-api";
 import {
-  hasAppliedRepairRetest,
+  retestedRepairs,
   type Finding,
 } from "../../../lib/fujairah-domain/src/findings";
 import {
+  fullDaysBetween,
+  measurementWindow,
   postPeriodIsAvailable,
-  postPeriodThrough,
   type MeasurementScenario,
 } from "../../../lib/fujairah-domain/src/measurement-period";
 import type { WorksheetView } from "../../../lib/fujairah-domain/src/worksheet";
@@ -37,7 +38,7 @@ type Pilot = {
     monthlyPriceMinor: number;
     discountBasisPoints: number;
   } | null;
-  participation: { endsAt: string } | null;
+  participation: { signedAt: string; endsAt: string } | null;
   subscription: {
     status: "pending" | "active" | "cancelled";
     option: "regular" | "discounted_month" | "free_month";
@@ -685,12 +686,21 @@ function Worksheet({
     ];
   const measurement = worksheet?.measurement;
   const evidenceInvalidated = worksheet?.status === "evidence_invalidated";
-  const retested = hasAppliedRepairRetest(pilot.findings);
+  const repairs = retestedRepairs(pilot.findings);
+  const retested = repairs.length > 0;
   const ended = pilot.participation && now >= pilot.participation.endsAt;
   const canChooseExample = pilot.participation && (retested || ended);
   const selectedScenario = retested ? scenario : "verify_only";
-  const availableOn = postPeriodThrough(selectedScenario);
-  const periodReady = postPeriodIsAvailable(availableOn, now);
+  const window = measurementWindow(selectedScenario, repairs);
+  const periodReady = !!window && postPeriodIsAvailable(window.endsAt, now);
+  const fullWindow = measurementWindow("comparable", repairs);
+  const interimClose = !!(
+    pilot.participation &&
+    fullWindow &&
+    fullWindow.endsAt > pilot.participation.endsAt
+  );
+  const resultAmount = (value: number | null) =>
+    value === null ? "Not available" : amount(value);
   const prepareButton = (
     <Button
       disabled={!periodReady}
@@ -706,15 +716,40 @@ function Worksheet({
       title="Measurement and reconciliation"
       help="Cost savings and room revenue are not combined. Every edit resets all three sign-offs. Post-only evidence verifies observations but does not show change."
     >
+      {pilot.participation && fullWindow && (
+        <p>
+          {interimClose ? "Day 45 is interim. " : ""}
+          Earliest four-week observation endpoint: Day{" "}
+          {fullDaysBetween(pilot.participation.signedAt, fullWindow.endsAt)}
+          {" · "}
+          {fullWindow.endsAt.slice(0, 10)} (UTC). Source record delivery is
+          separate from observation and does not change the service or billing
+          schedule.
+        </p>
+      )}
       {measurement && worksheet ? (
         <>
           <p>
             {label(measurement.comparison)} ·{" "}
             {label(measurement.evidenceStatus)} · {label(worksheet.status)}
           </p>
-          <p>Cost savings: {amount(measurement.netSellingCostSavingsMinor)}</p>
           <p>
-            Room revenue change: {amount(measurement.roomRevenueChangeMinor)}
+            Calculated cost savings: {amount(measurement.netSellingCostSavingsMinor)}
+          </p>
+          <p>
+            Observed room revenue change: {amount(measurement.roomRevenueChangeMinor)}
+          </p>
+          <p>
+            Reconciled comparison savings: {resultAmount(worksheet.results.reconciledSavingsMinor)}
+          </p>
+          <p>
+            Reconciled room revenue change: {resultAmount(worksheet.results.reconciledRoomRevenueChangeMinor)}
+          </p>
+          <p>
+            Claim-eligible savings: {resultAmount(worksheet.results.claimEligibleSavingsMinor)}
+          </p>
+          <p>
+            Independently verified savings (synthetic): {resultAmount(worksheet.results.independentlyVerifiedSavingsMinor)}
           </p>
           <details>
             <summary>
@@ -781,7 +816,7 @@ function Worksheet({
                       })
                     }
                   >
-                    Record independent review
+                    Record synthetic independent confirmation
                   </Button>
                 )}
             </div>
@@ -821,9 +856,19 @@ function Worksheet({
                   </span>
                 </TooltipTrigger>
                 <TooltipContent>
-                  Evidence available from {availableOn}.
+                  Synthetic evidence available from{" "}
+                  {window?.endsAt.replace("T", " ").replace("Z", " UTC")}.
                 </TooltipContent>
               </Tooltip>
+            )}
+            {ended && !periodReady && selectedScenario === "comparable" && (
+              <Button
+                onClick={() =>
+                  run("measurement.record", { scenario: selectedScenario }, true)
+                }
+              >
+                Simulate observation endpoint and prepare worksheet
+              </Button>
             )}
           </div>
         ) : (
