@@ -28,11 +28,11 @@ export const sections: Section[] = [
       ['Baseline', 'Distribution lead and hotel finance', 'Record dates, room, terms, channels and source references. Match historical stays and list missing evidence.'],
       ['Repair', 'Hotel operational approver and vendor', 'Approve a versioned change and reversal plan. Repeat the original journey. Failed or rolled-back fixes stay open and lose claim eligibility.'],
       ['Monitor', 'Distribution lead and hotel finance', 'Reconcile completed stays, costs and relevant market changes weekly. Record scope, coverage, exclusions and approvals.'],
-      ['Report', 'Programme lead and independent reviewer', 'Deliver a redacted hotel pack and aggregate scorecard. Reviewer reproduces eligible claims. Department records its decision and unresolved cases.'],
+      ['Report', 'Programme lead and independent reviewer', 'Deliver a redacted hotel evidence pack and a summary across hotels. Reviewer reproduces eligible claims. Department records its decision and unresolved cases.'],
     ] },
     cards: [
       { title: 'Who enters the service', bullets: ['Seek written Department authority for required free participation within the agreed eligible cohort. Major international chains are exempt from required outreach. Each hotel signs its scope and controls data permission.', 'Aim for about 20 service hotels. Selected hotels may receive the AED 530 flat offer. Acceptance is explicit. Declining the price keeps the applicable free route available.'] },
-      { title: 'When the next wave opens', bullets: ['Candidate operational gate for five hotels: four usable baselines, every applied change retested or rolled back, and confirmed hours for the next four weeks including outstanding closeouts.', 'Release the next intake against that evidence. Defer starts if specialist capacity or permission is missing. Meeting-only introductions create no service or billing obligation.'] },
+      { title: 'When the next wave opens', bullets: ['Proposed gate for a five-hotel wave: four usable baselines, all changes retested or rolled back, and confirmed staff time for the next four weeks, including outstanding closeouts. See Responsibilities for proposed hours.', 'Release the next intake against that evidence. Defer starts if specialist capacity or permission is missing. Meeting-only introductions create no service or billing obligation.'] },
     ],
   },
   {
@@ -62,8 +62,8 @@ export const sections: Section[] = [
       ['Expand, repeat or close', 'Department sponsor', 'Programme founder presents cohort results and capacity. Sponsor records the decision, exception owners and follow-up dates.'],
     ] },
     cards: [
-      { title: 'A five-hotel workload', bullets: ['Planning estimate per hotel: three founder-hours for intake and baseline, three for one repair and retest, two for four weekly checks and two for closeout. Five hotels use 50 hours.', 'Two founders at ten hours weekly for four weeks provide 80 hours. Reserve 12 for governance, leaving 68. A second repair at each hotel uses another 15. Technical, vendor and independent-review work need separate cover.'] },
-      { title: 'Department time and continuity', bullets: ['Allow one hour for kickoff, 30 minutes weekly for 20 weeks and 90 minutes for closeout: 12.5 scheduled liaison hours. Estimate introductions, escalations and legal or finance reviews separately.', 'Log actual hours and weekly peaks in wave one. Before the next intake, name cover for each critical role or defer that work. The reviewer must remain independent.'] },
+      { label: 'Proposed by InnMetric, to confirm · Owner: InnMetric founder', title: 'Founder time', bullets: ['50 founder-hours per five-hotel wave. Per hotel: 3 hours for intake and baseline, 3 for one repair and retest, 2 for four weekly checks and 2 for closeout.', 'Two founders at 10 hours each per week for four weeks provide 80 hours. Reserve 12 hours for governance, leaving 68. A second repair at each hotel adds 15 hours. Arrange separate technical, vendor and independent review cover.'] },
+      { label: 'Proposed by InnMetric, to confirm · Owner: the Department', title: 'Department liaison time', bullets: ['12.5 scheduled liaison hours: 1 hour for kickoff, 30 minutes weekly for 20 weeks and 90 minutes for closeout. Estimate introductions, escalations and legal or finance reviews separately.', 'Log actual hours and weekly peaks in wave one. Before the next intake, confirm cover for critical roles or defer that work. The reviewer remains independent.'] },
     ],
   },
   {
