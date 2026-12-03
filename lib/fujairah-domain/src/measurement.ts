@@ -18,6 +18,7 @@ import {
   scenarios,
   type MeasurementScenario,
 } from "#src/measurement-period";
+import { compareSellingCosts } from "#src/selling-cost";
 
 function sourceRefs(
   { from, through }: { from: string; through: string },
@@ -90,12 +91,17 @@ export function measure(
           roomRevenueMinor: 400_000,
         }
       : historical;
-  const normalizedBaselineSellingCostMinor = matched
-    ? Math.round(
-        (matched.sellingCostMinor * observed.eligibleRoomNights) /
-          matched.eligibleRoomNights,
+  const roomNightSavings = matched
+    ? compareSellingCosts(
+        matched.sellingCostMinor,
+        matched.eligibleRoomNights,
+        observed.eligibleRoomNights,
+        observed,
       )
-    : null;
+    : {
+        normalizedBaselineSellingCostMinor: null,
+        netSellingCostSavingsMinor: null,
+      };
   const revenueCoverageBasisPoints =
     observed.roomRevenueMinor === 0
       ? null
@@ -116,13 +122,7 @@ export function measure(
     exclusions: ["cancelled_stays", "non_room_revenue"],
     confounders: ["seasonality", "rate_changes", "promotions"],
     sellingCostIncludesCommission: true,
-    normalizedBaselineSellingCostMinor,
-    netSellingCostSavingsMinor:
-      normalizedBaselineSellingCostMinor === null
-        ? null
-        : normalizedBaselineSellingCostMinor -
-          observed.sellingCostMinor -
-          observed.incrementalCostMinor,
+    ...roomNightSavings,
     roomRevenueChangeMinor: matched
       ? observed.roomRevenueMinor - matched.roomRevenueMinor
       : null,

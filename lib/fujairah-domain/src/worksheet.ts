@@ -15,6 +15,7 @@ import {
   postPeriodIsAvailable,
 } from "#src/measurement-period";
 import { requireParticipation, type PilotState } from "#src/pilot";
+import { compareSellingCosts, savingsBasis } from "#src/selling-cost";
 
 const parties = ["operator", "hotel", "department"] as const;
 const exceptions = [
@@ -296,8 +297,18 @@ export function projectWorksheet(
     savingsClaimEligible,
     independentlyVerified,
     results: {
+      savingsBasis,
       completeReconciledComparison,
       reconciledSavingsMinor,
+      roomRevenueNormalizedSavingsComparisonMinor:
+        completeReconciledComparison && measurement.baseline
+          ? compareSellingCosts(
+              measurement.baseline.sellingCostMinor,
+              measurement.baseline.roomRevenueMinor,
+              measurement.post.roomRevenueMinor,
+              measurement.post,
+            ).netSellingCostSavingsMinor
+          : null,
       reconciledRoomRevenueChangeMinor: completeReconciledComparison
         ? measurement.roomRevenueChangeMinor
         : null,
