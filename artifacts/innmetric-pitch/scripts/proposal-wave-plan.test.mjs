@@ -21,3 +21,17 @@ test('earlier evidence never brings the service or record cutoff forward', () =>
     }
   }
 });
+
+test('hotels per wave changes the schedule and keeps a partial final wave', () => {
+  const waves = wavePlan(4, 20, 6);
+  assert.deepEqual(waves.map(wave => wave.start), [1, 29, 57, 85]);
+
+  const largerWaves = wavePlan(4, 20, 7);
+  assert.deepEqual(largerWaves.map(wave => wave.start), [1, 29, 57]);
+  assert.equal(largerWaves.at(-1).serviceClose, 101);
+  assert.equal(largerWaves.at(-1).recordsDue, 111);
+
+  const singleWave = wavePlan(4, 20, 20);
+  assert.equal(singleWave.length, 1);
+  assert.equal(singleWave[0].recordsDue, 55);
+});
