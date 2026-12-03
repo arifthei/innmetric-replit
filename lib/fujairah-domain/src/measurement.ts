@@ -19,6 +19,13 @@ import {
   type MeasurementScenario,
 } from "#src/measurement-period";
 
+function sourceRefs(
+  { from, through }: { from: string; through: string },
+  ...systems: ("pms" | "commission" | "cms")[]
+) {
+  return systems.map((system) => `demo-source-${system}-${from}-to-${through}`);
+}
+
 export function measure(
   scenario: MeasurementScenario,
   window = measurementWindow(scenario, [
@@ -28,14 +35,17 @@ export function measure(
   const previousYear = new Date(window.startsAt);
   previousYear.setUTCFullYear(previousYear.getUTCFullYear() - 1);
   const baselineFrom = previousYear.toISOString();
-  const baseline = {
-    month: baselineFrom.slice(0, 7),
+  const baselinePeriod = {
     from: baselineFrom.slice(0, 10),
     through: afterDays(
       baselineFrom,
       fullDaysBetween(window.startsAt, window.endsAt),
     ).slice(0, 10),
-    sourceRefs: ["demo-source-pms-dec-2025", "demo-source-commission-dec-2025"],
+  };
+  const baseline = {
+    month: baselineFrom.slice(0, 7),
+    ...baselinePeriod,
+    sourceRefs: sourceRefs(baselinePeriod, "pms", "commission"),
     occupancyBasisPoints: 6_400,
     directShareBasisPoints: 3_000,
     eligibleRoomNights: 80,
@@ -43,10 +53,13 @@ export function measure(
     roomRevenueMinor: 2_000_000,
   };
 
-  const post = {
+  const postPeriod = {
     from: window.startsAt.slice(0, 10),
     through: window.endsAt.slice(0, 10),
-    sourceRefs: ["demo-source-pms-dec-2026", "demo-source-cms-dec-2026"],
+  };
+  const post = {
+    ...postPeriod,
+    sourceRefs: sourceRefs(postPeriod, "pms", "cms"),
     occupancyBasisPoints: 6_800,
     directShareBasisPoints: 3_800,
     eligibleRoomNights: 100,
