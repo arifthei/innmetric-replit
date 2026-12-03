@@ -161,7 +161,7 @@ export const sections: Section[] = [
   {
     id: 'calculator', label: 'Scenario Calculator', group: 'The decision', eyebrow: '12 / Presentation tool',
     title: 'Change the assumptions.\nNot the agreed terms.',
-    summary: 'An illustrative monthly subscription-income scenario for phase 2. It is not a quote, forecast, approved ratio or funding commitment.',
+    summary: 'Test pilot planning assumptions and an illustrative phase 2 subscription scenario. Neither is a commitment.',
   },
 ];
 

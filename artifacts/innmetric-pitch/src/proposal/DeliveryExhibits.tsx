@@ -1,37 +1,20 @@
-import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { pilotHotels, postRepairDays, type pilotSchedule } from './wave-plan';
 import './exhibits.css';
-import { pilotHotels, postRepairDays, proposedWaveSize, wavePlan } from './wave-plan';
 
-export function WaveCalendar() {
-  const [spacing, setSpacing] = useState(4);
-  const [repairDay, setRepairDay] = useState(20);
-  const [hotelsPerWave, setHotelsPerWave] = useState(proposedWaveSize);
-  const waves = wavePlan(spacing, repairDay, hotelsPerWave);
-  const last = waves[waves.length - 1];
+export function WaveCalendar({ schedule, children }: { schedule: ReturnType<typeof pilotSchedule>; children: ReactNode }) {
   return <figure className="delivery-exhibit">
     <figcaption><span className="eyebrow">Planning scenario</span><h2>When would management receive the evidence?</h2></figcaption>
     <p>Programme Day 1 is the first signature. Hotels in each wave sign together; the last wave may be smaller.</p>
     <p>Example, not a commitment: dates change with the inputs below.</p>
-    <div className="plan-controls">
-      <div className="plan-wave-size">
-        <label htmlFor="hotels-per-wave">Hotels per wave <output htmlFor="hotels-per-wave">{hotelsPerWave}</output></label>
-        <input id="hotels-per-wave" type="range" min="1" max={pilotHotels} value={hotelsPerWave} aria-describedby="wave-size-proposal" onChange={event => setHotelsPerWave(Number(event.target.value))} />
-        <small id="wave-size-proposal">Proposed by InnMetric, to confirm</small>
-      </div>
-      <label>Time between wave starts<select value={spacing} onChange={event => setSpacing(Number(event.target.value))}>
-        {[4, 5, 6].map(weeks => <option key={weeks} value={weeks}>{weeks} weeks</option>)}
-      </select></label>
-      <label>Last qualifying repair<select value={repairDay} onChange={event => setRepairDay(Number(event.target.value))}>
-        {[11, 17, 20].map(day => <option key={day} value={day}>Hotel Day {day}</option>)}
-      </select></label>
-    </div>
+    <div className="plan-controls">{children}</div>
     <div className="proposal-table-wrap" tabIndex={0} role="region" aria-label="Hotel wave calendar">
       <table><caption>Programme days for {pilotHotels} hotels</caption>
         <thead><tr><th scope="col">Wave</th><th scope="col">First day</th><th scope="col">Service ends</th><th scope="col">Observation complete*</th><th scope="col">Records due*</th></tr></thead>
-        <tbody>{waves.map(wave => <tr key={wave.number}><th scope="row">Wave {wave.number}</th><td>{wave.start}</td><td>{wave.serviceClose}</td><td>{wave.observationEnd}</td><td>{wave.recordsDue}</td></tr>)}</tbody>
+        <tbody>{schedule.rows.map(wave => <tr key={wave.number}><th scope="row">Wave {wave.number}</th><td>{wave.start}</td><td>{wave.serviceClose}</td><td>{wave.observationEnd}</td><td>{wave.recordsDue}</td></tr>)}</tbody>
       </table>
     </div>
-    <p className="plan-result" aria-live="polite">Last service ends on <strong>Day {last.serviceClose}</strong>. Final records targeted for <strong>Day {last.recordsDue}</strong>. Allow five working days from a complete pack for independent review, then convene the Department.</p>
+    <p className="plan-result" aria-live="polite">Last service ends on <strong>Day {schedule.serviceClose}</strong>. Final records targeted for <strong>Day {schedule.recordsDue}</strong>. Allow five working days from a complete pack for independent review, then convene the Department.</p>
     <p>*Observation needs {postRepairDays} full comparable days after the latest qualifying repair. The example allows seven calendar days for records after service and observation have both closed. Hotels and reviewer must confirm their actual invoice cycles and availability.</p>
   </figure>;
 }
