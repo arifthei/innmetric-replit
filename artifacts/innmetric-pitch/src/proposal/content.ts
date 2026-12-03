@@ -13,7 +13,7 @@ export const sections: Section[] = [
     summary: 'InnMetric proposes a founder-led pilot with the Fujairah Tourism and Antiquities Department. Each hotel receives approved repairs and a finance worksheet. Management receives a cross-hotel view of recurring faults, reproducible fixes and any independently confirmed change in selling costs.',
     cards: [
       { title: 'Decision at this meeting', bullets: ['Nominate a liaison and convene tourism operations and finance. Confirm the eligible register, authority for free participation, staff time and the evidence management would accept.', 'Return the signed mobilisation sheet and specimen scorecard for a decision on the first five hotels.'] },
-      { title: 'When management would decide', bullets: ['Allow one to two weeks for mobilisation. Four proposed waves start on programme Days 1, 29, 57 and 85. The last service ends on Day 129.', 'With a Day 20 repair and timely records, reserve a decision meeting around week 21 after first signature.'] },
+      { title: 'When management would decide', bullets: ['Allow one to two weeks for mobilisation. Use the Timeline to estimate service and records dates.', 'Schedule the decision meeting after the independent review of the final records.'] },
       { title: 'Resources to confirm', bullets: ['Two founders would lead. Budget 50 founder-hours for five hotels with one repair each. Confirm specialist cover and a funded independent reviewer before the first signature.', 'Allow 12.5 Department liaison hours for scheduled meetings, plus introductions, exceptions and finance or legal review.'] },
       { title: 'What Fujairah could do next', bullets: ['Replicate proven booking fixes across eligible properties. Consider supplier work only after a separate funding decision and cleared receipts.', 'Commission visitor-feedback analysis to see what guests praise or struggle with across local tourism services and track the response.'] },
     ],
@@ -48,7 +48,7 @@ export const sections: Section[] = [
       ['Day 45 / Day 46', 'Close service / subscription transition', 'Interim worksheet if observation is incomplete; subscription only under signed notice and cancellation terms.'],
       ['After the last hotel’s observation and source delivery', 'Consolidated reconciliation and review', 'Department chooses expand, repeat or stop. Set a separate deadline for receiving records.'],
     ] },
-    note: 'A repair on Day 20 has 25 full post-fix days at service close. Day 45 is interim; Day 48 is the earliest four-week observation endpoint. Evidence still needs four comparable weeks before the fix. Record delivery is separate and does not extend the service period.',
+    note: 'If four comparable post-repair weeks are incomplete at service close, issue an interim worksheet. Evidence also needs four comparable weeks before the repair. Record delivery does not extend the service period.',
   },
   {
     id: 'team', label: 'Responsibilities', group: 'The programme', eyebrow: 'People and decisions',
