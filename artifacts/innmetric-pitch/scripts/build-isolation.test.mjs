@@ -42,3 +42,10 @@ test("Proposal is separate from the synthetic demo and its API", async () => {
   assert.doesNotMatch(html + bundles, partnerContent);
   assert.doesNotMatch(bundles, /\/fujairah\/sessions|\/api\/fujairah|Hotel bookings and tourism funding/);
 });
+
+test("Proposal lists expansion services under Later phases without the visitor exhibit", async () => {
+  const { bundles } = await readBuild("proposal");
+  assert.match(bundles, /Later phases.*Visitor feedback:.*White-label workspace:.*Destination promotion:.*Regional projects:/s);
+  assert.match(bundles, /These services are outside the hotel pilot/);
+  assert.doesNotMatch(bundles, /Proposed visitor-intelligence development|Illustrative visitor case/);
+});

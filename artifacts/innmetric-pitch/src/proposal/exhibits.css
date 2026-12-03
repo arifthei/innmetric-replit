@@ -10,7 +10,7 @@
   font: 400 clamp(23px, 3vw, 34px)/1.15 Georgia, serif;
   color: var(--ink);
 }
-.delivery-exhibit p, .visitor-steps li {
+.delivery-exhibit p {
   font-size: 13px;
   line-height: 1.7;
   max-width: 78ch;
@@ -27,8 +27,6 @@
 .evidence-values > div { padding: 4px 16px 4px 0; }
 .evidence-values dt { font-size: 12px; color: var(--muted); }
 .evidence-values dd { margin: 5px 0; font-size: 21px; color: var(--green); }
-.visitor-steps { padding-inline-start: 20px; }
-.visitor-steps li { padding: 5px 0 5px 4px; }
 @media print {
   .delivery-exhibit { padding: 12px; }
   .delivery-exhibit figcaption { break-after: avoid; }
