@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Printer, R
 import { calculateScenario, exampleScenario, type Scenario } from './calculator';
 import { questions, sections, type SectionId } from './content';
 import { EvidencePack, VisitorCase, WaveCalendar } from './DeliveryExhibits';
+import { PilotScenario } from './PilotScenario';
 
 const aed = (value: number) => `AED ${new Intl.NumberFormat('en-AE', { maximumFractionDigits: 2 }).format(value)}`;
 const getSection = (): SectionId => sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
@@ -47,7 +48,7 @@ function Calculator() {
           <div><dt>Monthly collected</dt><dd>{aed(result.collected)}</dd></div>
           <div><dt>InnMetric income after contribution <small>before costs and tax</small></dt><dd>{aed(result.retained)}</dd></div>
         </dl>
-        <div className="pilot-zero"><span>Pilot pool balance & transfers</span><strong>AED 0</strong><small>Always. This calculator applies only to a separately approved phase 2.</small></div>
+        <div className="pilot-zero"><span>Pilot pool balance & transfers</span><strong>AED 0</strong><small>Always. This illustration applies only to a separately approved phase 2.</small></div>
       </div>
     </div>
     <div className="method-note"><strong>Calculation</strong><p>Paying hotels = floor(hotels × take-up). Collected = paying hotels × monthly fee × collection rate. Pool = collected × pool share only when both thresholds are met; otherwise AED 0.</p><p>Subscription-income basis only. No performance fees, supplier payments, taxes or delivery costs are modelled. Department approval, cleared receipts and agreed instalments are still required.</p></div>
@@ -139,7 +140,7 @@ export function ProposalApp() {
           {section.id === 'implementation' && <EvidencePack />}
           {section.id === 'benefits' && <VisitorCase />}
           {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details key={question.title} open={i === 0}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true">+</span></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
-          {section.id === 'calculator' && <Calculator />}
+          {section.id === 'calculator' && <><PilotScenario /><Calculator /></>}
         </section>)}
         <div className="section-pagination"><button className="text-button" disabled={index === 0} onClick={() => navigate(sections[index - 1].id, true)}><ArrowLeft size={15} />Previous</button><span>{String(index + 1).padStart(2, '0')} / {sections.length}</span><button className="next-button" disabled={index === sections.length - 1} onClick={() => navigate(sections[index + 1].id, true)}>{index < sections.length - 1 ? sections[index + 1].label : 'End of proposal'}<ArrowRight size={15} /></button></div>
         <footer className="proposal-footer"><span>Prepared for Fujairah Tourism and Antiquities Department</span><span>InnMetric · Proposal, not a signed agreement</span></footer>
