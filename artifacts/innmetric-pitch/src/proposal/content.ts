@@ -12,10 +12,10 @@ export const sections: Section[] = [
     title: 'Which booking failures should Fujairah fix across hotels?',
     summary: 'InnMetric proposes a founder-led pilot with the Fujairah Tourism and Antiquities Department. Each hotel receives approved repairs and a finance worksheet. Management receives a cross-hotel view of recurring faults, reproducible fixes and any independently confirmed change in selling costs.',
     cards: [
-      { title: 'Decision at this meeting', bullets: ['Nominate a liaison and convene tourism operations and finance. Confirm the eligible register, authority for free participation, staff time and the evidence management would accept.', 'Return the signed mobilisation sheet and specimen scorecard for a decision on the first five hotels.'] },
-      { title: 'When management would decide', bullets: ['Allow one to two weeks for mobilisation. Four proposed waves start on programme Days 1, 29, 57 and 85. The last service ends on Day 129.', 'With a Day 20 repair and timely records, reserve a decision meeting around week 21 after first signature.'] },
+      { title: 'Decision at this meeting', bullets: ['Nominate a liaison and convene tourism operations and finance. Confirm the eligible register, authority for free participation, staff time and the evidence management would accept.', 'Return the signed mobilisation sheet and sample evidence pack for a decision on the first wave.'] },
+      { title: 'When management would decide', bullets: ['Allow one to two weeks for mobilisation. Use the Timeline to plan wave starts, service close and evidence deadlines.', 'Convene the Department after the independent review.'] },
       { title: 'Resources to confirm', bullets: ['Two founders would lead. Budget 50 founder-hours for five hotels with one repair each. Confirm specialist cover and a funded independent reviewer before the first signature.', 'Allow 12.5 Department liaison hours for scheduled meetings, plus introductions, exceptions and finance or legal review.'] },
-      { title: 'What Fujairah could do next', bullets: ['Replicate proven booking fixes across eligible properties. Consider supplier work only after a separate funding decision and cleared receipts.', 'Commission visitor-feedback analysis to see what guests praise or struggle with across local tourism services and track the response.'] },
+      { title: 'What Fujairah could do next', bullets: ['Replicate proven booking fixes across eligible properties. Consider supplier work only after a separate funding decision and cleared receipts.'] },
     ],
     note: 'The Department would decide on each intake and on any later service. Dates, capacity and thresholds below are planning assumptions for discussion.',
   },
@@ -28,7 +28,7 @@ export const sections: Section[] = [
       ['Baseline', 'Distribution lead and hotel finance', 'Record dates, room, terms, channels and source references. Match historical stays and list missing evidence.'],
       ['Repair', 'Hotel operational approver and vendor', 'Approve a versioned change and reversal plan. Repeat the original journey. Failed or rolled-back fixes stay open and lose claim eligibility.'],
       ['Monitor', 'Distribution lead and hotel finance', 'Reconcile completed stays, costs and relevant market changes weekly. Record scope, coverage, exclusions and approvals.'],
-      ['Report', 'Programme lead and independent reviewer', 'Deliver a redacted hotel pack and aggregate scorecard. Reviewer reproduces eligible claims. Department records its decision and unresolved cases.'],
+      ['Report', 'Programme lead and independent reviewer', 'Deliver a redacted hotel pack and programme totals. Reviewer reproduces eligible claims. Department records its decision and unresolved cases.'],
     ] },
     cards: [
       { title: 'Who enters the service', bullets: ['Seek written Department authority for required free participation within the agreed eligible cohort. Major international chains are exempt from required outreach. Each hotel signs its scope and controls data permission.', 'Aim for about 20 service hotels. Selected hotels may receive the AED 530 flat offer. Acceptance is explicit. Declining the price keeps the applicable free route available.'] },
@@ -117,10 +117,10 @@ export const sections: Section[] = [
     ],
   },
   {
-    id: 'kpis', label: 'KPIs', group: 'Terms & evidence', eyebrow: '09 / Scorecard',
+    id: 'kpis', label: 'KPIs', group: 'Terms & evidence', eyebrow: '09 / Pilot measures',
     title: 'Eight measures.\nOne programme view.',
     summary: 'Targets follow each hotel’s baseline in Days 1–10. Every result carries an evidence label; no pilot results are claimed here.',
-    table: { title: 'Pilot scorecard', headers: ['KPI', 'Formula', 'Source', 'Cadence / owner', 'Target'], rows: [
+    table: { title: 'Pilot measures', headers: ['KPI', 'Formula', 'Source', 'Cadence / owner', 'Target'], rows: [
       ['01 · Booking issues', 'Confirmed link, mobile, availability and parity failures', 'Audit', 'Days 1–10, then weekly / Delivery Lead', 'TBD'],
       ['02 · Fix rate', 'Passing retests ÷ hotel-approved findings', 'Change log + retest', 'Weekly / Delivery Lead', 'TBD'],
       ['03 · Direct share', 'Direct completed room nights ÷ all completed room nights', 'PMS / channel manager', 'Weekly / Distribution lead', 'TBD after baseline'],
