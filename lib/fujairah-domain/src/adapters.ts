@@ -15,12 +15,9 @@ export interface DataAdapter {
 }
 
 export interface BillingAdapter {
-  preview(input: {
+  preview(input: { readonly amountMinor: number; readonly currency: "AED" }): {
     readonly amountMinor: number;
-    readonly currency: "AED" | "USD";
-  }): {
-    readonly amountMinor: number;
-    readonly currency: "AED" | "USD";
+    readonly currency: "AED";
     readonly status: "simulated";
   };
 }

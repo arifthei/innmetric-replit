@@ -92,12 +92,12 @@ function preferences() {
     return { role: "operator" as const, propertyId: "" };
   }
 }
-const amount = (value: number | null, currency = "AED") =>
+const amount = (value: number | null) =>
   value === null
     ? "Not comparable"
     : new Intl.NumberFormat("en", {
         style: "currency",
-        currency,
+        currency: "AED",
         currencyDisplay: "code",
       }).format(value / 100);
 const label = (value: string) =>
@@ -160,6 +160,10 @@ function Button({
       {children}
     </button>
   );
+}
+
+function ProposalOwner({ owner }: { owner: string }) {
+  return <p>Owner: {owner} · Proposed by InnMetric, to confirm</p>;
 }
 
 function Enrollment({
@@ -357,40 +361,40 @@ function PilotCard({
       title="45-day pilot"
       help={
         isHotel
-          ? "The clock starts when the hotel signs. At day 45 the subscription automatically starts unless the hotel cancels. No real payment is taken."
-          : "The pilot arm sets the participation fee. Day 45 is measured from hotel signature. Unless cancelled, the subscription starts then; first-month options affect only that month. No real payment is taken."
+          ? "The clock starts when the hotel signs. This demo simulates a subscription after the pilot only under accepted terms with advance notice and the option to cancel. No payment is taken."
+          : "The pilot arm sets the participation fee. In the proposal, InnMetric quotes ongoing service by hotel day 30. A day 46 start requires accepted recurring terms, advance notice and the option to cancel by day 45. A later or revised quote requires express acceptance."
       }
     >
       {offer && (
         <>
           {isHotel ? (
-            <p>
-              Pilot: {amount(offer.priceMinor)}
-              {subscription.status !== "cancelled" &&
-                ` · Then ${amount(offer.monthlyPriceMinor, "USD")}/month`}
-            </p>
+            <p>Pilot: {amount(offer.priceMinor)}</p>
           ) : (
+            <p>
+              Pilot arm: {label(offer.arm)} · Pilot fee:{" "}
+              {amount(offer.priceMinor)}
+            </p>
+          )}
+          {subscription.status !== "cancelled" && (
             <>
+              <ProposalOwner owner="InnMetric, with the hotel" />
               <p>
-                Pilot arm: {label(offer.arm)} · Pilot fee:{" "}
-                {amount(offer.priceMinor)}
+                Example post-pilot rate: {amount(offer.monthlyPriceMinor)}/month.
+                Actual package and fee depend on the hotel’s size and needs and
+                are to be agreed.
               </p>
-              {subscription.status !== "cancelled" && (
-                <p>
-                  Post-pilot rate: {amount(offer.monthlyPriceMinor, "USD")}/month
-                </p>
-              )}
             </>
           )}
           {!ended &&
             subscription.status === "pending" &&
             (isHotel ? (
               <p>
-                First month: {offer.discountBasisPoints / 100}% discount or free.
+                Example first month: {offer.discountBasisPoints / 100}% discount
+                or free.
               </p>
             ) : (
               <p>
-                First-month options: Standard rate,{" "}
+                Example first-month options: Standard rate,{" "}
                 {offer.discountBasisPoints / 100}% reduction, or fee waived.
               </p>
             ))}
@@ -409,10 +413,7 @@ function PilotCard({
           <p>Pilot complete. No subscription started.</p>
         )}
       {subscription.firstMonth && (
-        <p>
-          Simulated first month:{" "}
-          {amount(subscription.firstMonth.amountMinor, "USD")}
-        </p>
+        <p>Simulated first month: {amount(subscription.firstMonth.amountMinor)}</p>
       )}
       {!participation &&
         role === "operator" &&
@@ -421,7 +422,7 @@ function PilotCard({
         ) ? (
           <div className="fujairah-controls">
             <label>
-              Plan
+              Example package
               <select
                 className="role-select"
                 value={plan}
@@ -446,7 +447,9 @@ function PilotCard({
         (isHotel ? (
           <>
             <p>
-              Subscription starts automatically after 45 days unless you cancel.
+              Signing accepts the example recurring terms and advance notice for
+              this simulation. The subscription starts after the pilot unless
+              you cancel before it ends.
             </p>
             <Button
               onClick={() =>
@@ -942,9 +945,14 @@ function PoolCard({
   return (
     <Card
       title="Department pool"
-      help="Future installments use InnMetric collections only. All settings and receipts here are synthetic and restricted to InnMetric and the Department."
+      help="A later phase requires separate approval. InnMetric contributes from its own cleared receipts; hotels pay nothing extra. All settings and receipts here are synthetic and restricted to InnMetric and the Department."
     >
       <p>Pilot balance: {amount(pool.pilot.balanceMinor)}</p>
+      <ProposalOwner owner="the Department, with InnMetric" />
+      <p>
+        Future cycle dates, rates and thresholds are examples. The Department
+        must agree the actual terms before any transfer.
+      </p>
       {[...completedCycles.filter((item) => !item.receipt), ...retained].map(
         (item) => {
           const completed = completedCycles.includes(item);
@@ -968,6 +976,7 @@ function PoolCard({
               </p>
               {item.assessment && (
                 <p>
+                  Sample assessment ·{" "}
                   {item.assessment.eligible ? "Eligible" : "Not eligible"}:{" "}
                   {amount(item.assessment.proposedMinor)}
                 </p>

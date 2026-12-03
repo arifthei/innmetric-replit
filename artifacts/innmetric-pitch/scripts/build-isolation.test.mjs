@@ -22,6 +22,9 @@ test("Fujairah output contains no obsolete or partner experience", async () => {
   assert.match(bundles, /InnMetric x Fujairah/);
   assert.doesNotMatch(html + bundles, partnerContent);
   assert.doesNotMatch(bundles, /collab-tabs|Hotel bookings and tourism funding/);
+  assert.doesNotMatch(html + bundles, /\b(?:Badreya|Tunahan|Mert)\b/i);
+  assert.doesNotMatch(html + bundles, /\b(?:USD|EUR|GBP|TRY|SAR)\b|[€£₺\u0600-\u06ff]/u);
+  assert.doesNotMatch(html + bundles, /\b(?:scores?|scorecard|scoring|self[- ]assessment|\d+\s+out of\s+100)\b/i);
 });
 
 test("Obsolete output retains the programme and both partner pages without Fujairah", async () => {

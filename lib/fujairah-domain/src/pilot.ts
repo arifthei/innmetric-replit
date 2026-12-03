@@ -15,10 +15,10 @@ import { subscriptionActions, type Subscription } from "#src/subscription";
 
 const day = 24 * 60 * 60 * 1000;
 export const pilotDays = 45;
-export const planPrices = { standard: 749, premium: 979 } as const;
+const exampleAedRatesMinor = { standard: 2_751, premium: 3_595 } as const;
 
 type Context = DomainContext<Readonly<Property>>;
-type Plan = keyof typeof planPrices;
+type Plan = keyof typeof exampleAedRatesMinor;
 
 type Offer = {
   readonly revision: number;
@@ -28,7 +28,7 @@ type Offer = {
   readonly plan: Plan;
   readonly roomCount: number;
   readonly monthlyPriceMinor: number;
-  readonly monthlyCurrency: "USD";
+  readonly monthlyCurrency: "AED";
   readonly discountBasisPoints: number;
   readonly autoStart: true;
   readonly options: readonly ["cancel", "discounted_month", "free_month"];
@@ -194,8 +194,8 @@ export function createPilotModule({
             currency: "AED",
             plan,
             roomCount: property.roomCount,
-            monthlyPriceMinor: planPrices[plan] * property.roomCount,
-            monthlyCurrency: "USD",
+            monthlyPriceMinor: exampleAedRatesMinor[plan] * property.roomCount,
+            monthlyCurrency: "AED",
             discountBasisPoints,
             autoStart: true,
             options: ["cancel", "discounted_month", "free_month"],
