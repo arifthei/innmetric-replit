@@ -714,7 +714,7 @@ function Worksheet({
   return (
     <Card
       title="Measurement and reconciliation"
-      help="Cost savings and room revenue are not combined. Every edit resets all three sign-offs. Post-only evidence verifies observations but does not show change."
+      help="Savings claims use completed room nights. The room-revenue comparison is shown after reconciliation and is not used for claims or fees. Every edit resets all three sign-offs. Post-only evidence does not show change."
     >
       {pilot.participation && fullWindow && (
         <p>
@@ -734,22 +734,28 @@ function Worksheet({
             {label(measurement.evidenceStatus)} · {label(worksheet.status)}
           </p>
           <p>
-            Calculated cost savings: {amount(measurement.netSellingCostSavingsMinor)}
+            Calculated savings (room nights):{" "}
+            {amount(measurement.netSellingCostSavingsMinor)}
           </p>
           <p>
             Observed room revenue change: {amount(measurement.roomRevenueChangeMinor)}
           </p>
           <p>
-            Reconciled comparison savings: {resultAmount(worksheet.results.reconciledSavingsMinor)}
+            Reconciled savings (room nights):{" "}
+            {resultAmount(worksheet.results.reconciledSavingsMinor)}
+          </p>
+          <p>
+            Room-revenue-normalized savings (comparison only):{" "}
+            {resultAmount(worksheet.results.roomRevenueNormalizedSavingsComparisonMinor)}
           </p>
           <p>
             Reconciled room revenue change: {resultAmount(worksheet.results.reconciledRoomRevenueChangeMinor)}
           </p>
           <p>
-            Claim-eligible savings: {resultAmount(worksheet.results.claimEligibleSavingsMinor)}
+            Claim-eligible savings (room nights): {resultAmount(worksheet.results.claimEligibleSavingsMinor)}
           </p>
           <p>
-            Independently verified savings (synthetic): {resultAmount(worksheet.results.independentlyVerifiedSavingsMinor)}
+            Independently verified savings (synthetic, room nights): {resultAmount(worksheet.results.independentlyVerifiedSavingsMinor)}
           </p>
           <details>
             <summary>

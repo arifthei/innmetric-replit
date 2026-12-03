@@ -76,8 +76,9 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await visible("Results are read-only.");
   await clickButton("Prepare worksheet");
   await visible("Review inputs");
-  await visible("Claim-eligible savings: Not available");
-  await visible("Independently verified savings (synthetic): Not available");
+  await visible("Claim-eligible savings (room nights): Not available");
+  await visible("Room-revenue-normalized savings (comparison only): Not available");
+  await visible("Independently verified savings (synthetic, room nights): Not available");
   await clickButton("Sign worksheet");
   await role("hotel-cove");
   await clickButton("Sign worksheet");
@@ -86,9 +87,10 @@ await runJourney(async ({ send, evaluate, waitFor, clickButton: click, selectVal
   await waitFor(`!${text(" · Then USD")}`, "cancelled subscriptions have no monthly price");
   await role("department");
   await clickButton("Sign worksheet");
-  await visible("Reconciled comparison savings: AED 1,000.00");
-  await visible("Claim-eligible savings: AED 1,000.00");
-  await visible("Independently verified savings (synthetic): Not available");
+  await visible("Reconciled savings (room nights): AED 1,000.00");
+  await visible("Room-revenue-normalized savings (comparison only): AED 500.00");
+  await visible("Claim-eligible savings (room nights): AED 1,000.00");
+  await visible("Independently verified savings (synthetic, room nights): Not available");
   await waitFor(`!${text("Post-pilot rate:")}`, "cancelled subscriptions have no Department rate");
   await clickButton("Save cycle terms");
   await role("operator");

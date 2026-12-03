@@ -1,6 +1,7 @@
 import { FujairahError } from "#src/contracts";
 import type { createRuntime } from "#src/index";
 import type { PilotState } from "#src/pilot";
+import { savingsBasis } from "#src/selling-cost";
 import type { WorksheetView } from "#src/worksheet";
 
 type Projection = ReturnType<ReturnType<typeof createRuntime>["project"]>;
@@ -107,6 +108,7 @@ export function exportFujairah(
       return findings?.length ? [{ propertyId: property.id, findings }] : [];
     }),
     summary: {
+      savingsBasis,
       measuredProperties: worksheets.length,
       reconciledProperties: reconciled.length,
       comparableProperties: comparable.length,
@@ -126,6 +128,12 @@ export function exportFujairah(
       netSellingCostSavingsMinor: total(
         results.flatMap(
           ({ reconciledSavingsMinor }) => reconciledSavingsMinor ?? [],
+        ),
+      ),
+      roomRevenueNormalizedSavingsComparisonMinor: total(
+        results.flatMap(
+          ({ roomRevenueNormalizedSavingsComparisonMinor }) =>
+            roomRevenueNormalizedSavingsComparisonMinor ?? [],
         ),
       ),
       claimEligibleSavingsMinor: total(
