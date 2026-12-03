@@ -36,9 +36,12 @@ test("Obsolete output retains the programme and both partner pages without Fujai
 test("Proposal is separate from the synthetic demo and its API", async () => {
   const { html, bundles } = await readBuild("proposal");
   assert.match(html, /Fujairah Hotel Distribution Pilot \| InnMetric Proposal/);
+  assert.match(html, /<html lang="en">/);
   assert.match(bundles, /Scenario Calculator/);
   assert.match(bundles, /Questions & Answers/);
   assert.doesNotMatch(html + bundles, /\b(?:Badreya|Tunahan|Mert)\b/i);
+  assert.doesNotMatch(html + bundles, /\b(?:USD|EUR|GBP|TRY|SAR)\b|[€£₺\u0600-\u06ff]/u);
+  assert.doesNotMatch(html + bundles, /\b(?:scorecard|self[- ]assessment|\d+\s+out of\s+100)\b/i);
   assert.doesNotMatch(html + bundles, partnerContent);
   assert.doesNotMatch(bundles, /\/fujairah\/sessions|\/api\/fujairah|Hotel bookings and tourism funding/);
 });

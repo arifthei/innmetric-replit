@@ -32,7 +32,7 @@ export const sections: Section[] = [
     ] },
     cards: [
       { title: 'Who enters the service', bullets: ['Seek written Department authority for required free participation within the agreed eligible cohort. Major international chains are exempt from required outreach. Each hotel signs its scope and controls data permission.', 'Aim for about 20 service hotels. Selected hotels may receive the AED 530 flat offer. Acceptance is explicit. Declining the price keeps the applicable free route available.'] },
-      { title: 'When the next wave opens', bullets: ['Proposed gate for a five-hotel wave: four usable baselines, all changes retested or rolled back, and confirmed staff time for the next four weeks, including outstanding closeouts. See Responsibilities for proposed hours.', 'Release the next intake against that evidence. Defer starts if specialist capacity or permission is missing. Meeting-only introductions create no service or billing obligation.'] },
+      { title: 'When the next wave opens', bullets: ['Agree how many usable baselines are required for the chosen wave size. For example, require four usable baselines in a five-hotel wave. Retest or roll back every change and confirm staff time for the next four weeks, including outstanding closeouts.', 'Release the next intake against that evidence. Defer starts if specialist capacity or permission is missing. Meeting-only introductions create no service or billing obligation.'] },
     ],
   },
   {
@@ -62,8 +62,8 @@ export const sections: Section[] = [
       ['Expand, repeat or close', 'Department sponsor', 'Programme founder presents cohort results and capacity. Sponsor records the decision, exception owners and follow-up dates.'],
     ] },
     cards: [
-      { label: 'Proposed by InnMetric, to confirm · Owner: InnMetric founder', title: 'Founder time', bullets: ['50 founder-hours per five-hotel wave. Per hotel: 3 hours for intake and baseline, 3 for one repair and retest, 2 for four weekly checks and 2 for closeout.', 'Two founders at 10 hours each per week for four weeks provide 80 hours. Reserve 12 hours for governance, leaving 68. A second repair at each hotel adds 15 hours. Arrange separate technical, vendor and independent review cover.'] },
-      { label: 'Proposed by InnMetric, to confirm · Owner: the Department', title: 'Department liaison time', bullets: ['12.5 scheduled liaison hours: 1 hour for kickoff, 30 minutes weekly for 20 weeks and 90 minutes for closeout. Estimate introductions, escalations and legal or finance reviews separately.', 'Log actual hours and weekly peaks in wave one. Before the next intake, confirm cover for critical roles or defer that work. The reviewer remains independent.'] },
+      { label: 'Proposed by InnMetric, to confirm · Owner: InnMetric founder', title: 'Founder time', bullets: ['Example: 50 founder-hours for a five-hotel wave. Per hotel: 3 hours for intake and baseline, 3 for one repair and retest, 2 for four weekly checks and 2 for closeout.', 'Two founders at 10 hours each per week for four weeks provide 80 hours. Reserving 12 hours for governance leaves 68. A second repair at each of the five hotels adds 15 hours. Arrange separate technical, vendor and independent review cover.'] },
+      { label: 'Proposed by InnMetric, to confirm · Owner: the Department', title: 'Department liaison time', bullets: ['Example: 12.5 scheduled liaison hours, including 1 hour for kickoff, 30 minutes weekly for 20 weeks and 90 minutes for closeout. Estimate introductions, escalations and legal or finance reviews separately.', 'Log actual hours and weekly peaks in wave one. Before the next intake, confirm cover for critical roles or defer that work. The reviewer remains independent.'] },
     ],
   },
   {
@@ -107,8 +107,8 @@ export const sections: Section[] = [
     summary: 'Three party sign-off is not independent verification. The external reviewer must reproduce each claim from its source pack.',
     table: { title: 'Evidence ladder', headers: ['Label', 'Required evidence', 'Use'], rows: [
       ['Unavailable', 'No usable baseline, or data not shared.', 'Only retests and post-change observations; no savings claim.'],
-      ['Indicative', 'Shorter than four comparable weeks or below the proposed 90% coverage.', 'Directional result, not a verified claim.'],
-      ['Evidenced', 'Four comparable weeks before / after, ≥90% reconciled, hotel finance and Department reviewer sign-off.', 'Reconciled claim under the agreed protocol.'],
+      ['Indicative', 'Shorter than four comparable weeks or below the agreed revenue reconciliation threshold.', 'Directional result, not a verified claim.'],
+      ['Evidenced', 'Four comparable weeks before and after, agreed reconciliation threshold met, and hotel finance and Department reviewer sign-off.', 'Reconciled claim under the agreed protocol.'],
       ['Independently verified', 'Evidenced + external reviewer reproduces and confirms the claim.', 'Only this result may be called independently verified.'],
     ] },
     cards: [
@@ -127,11 +127,11 @@ export const sections: Section[] = [
       ['04 · Selling-cost ratio', '(Commissions + channel fees + discounts) ÷ eligible net room revenue', 'OTA invoices + finance', 'Monthly / Hotel finance', 'TBD after baseline'],
       ['05 · Net savings · AED', 'Baseline selling cost per eligible completed room night × eligible post-fix room nights − actual costs − incremental costs', 'PMS + OTA invoices + finance', 'Closeout / Distribution lead; finance signs', 'TBD'],
       ['06 · Revenue guardrail', 'Net room revenue, nights and ADR vs baseline, market-adjusted', 'PMS + market statistics', 'Monthly / Distribution lead', 'No decline beyond TBD%'],
-      ['07 · Reconciliation', 'Reconciled eligible revenue ÷ eligible revenue', 'Hotel finance', 'Closeout / Hotel finance', '≥90% proposed for claims'],
+      ['07 · Reconciliation', 'Reconciled eligible revenue ÷ eligible revenue', 'Hotel finance', 'Closeout / Hotel finance', 'Agree minimum before launch'],
       ['08 · Continuation', 'Continuing hotels ÷ pilot hotels; paid uptake ÷ hotels offered', 'Billing records', 'Closeout / Programme Lead', 'TBD'],
     ] },
     cards: [
-      { title: 'Expand when the evidence supports it', bullets: ['Candidate thresholds for 20 hotels: at least 15 usable baselines and five distinct hotels with independently reproduced positive savings. Proposed reconciliation minimum per claim: 90% of eligible revenue.', 'Require a positive net across all comparable hotels including losses, agreed revenue guardrails and affordable delivery capacity. Hotel finance sets minimum stays and tolerance before repairs.'] },
+      { title: 'Expand when the evidence supports it', bullets: ['Candidate thresholds for 20 hotels: at least 15 usable baselines and five distinct hotels with independently reproduced positive savings. See the Scenario Calculator for the proposed reconciliation threshold per claim.', 'Require a positive net across all comparable hotels including losses, agreed revenue guardrails and affordable delivery capacity. Hotel finance sets minimum stays and tolerance before repairs.'] },
       { title: 'Repeat or stop', bullets: ['Repeat a bounded check if evidence is insufficient and a named owner can close the gap within the agreed window.', 'Stop or redesign if sufficient evidence misses thresholds, material harm persists or the gap cannot be recovered. Report unknown and negative results. The sponsor records reasons and next steps.'] },
     ],
   },
