@@ -11,6 +11,9 @@ import {
   runtime,
 } from "#src/index";
 import { exportFujairah } from "#src/export";
+import { retestedRepairs } from "#src/findings";
+import { measurementWindow } from "#src/measurement-period";
+import type { PilotState } from "#src/pilot";
 import { settleDueSubscriptions } from "#src/subscription";
 
 export interface FujairahStore {
@@ -116,6 +119,23 @@ function actionTime(
       { participation?: { endsAt?: string } } | undefined;
     if (endsAt?.participation?.endsAt && endsAt.participation.endsAt > at)
       at = endsAt.participation.endsAt;
+  }
+  if (
+    requested === "due" &&
+    action.type === "measurement.record" &&
+    actor.role === "operator" &&
+    action.propertyId &&
+    (action.payload as { scenario?: string } | null)?.scenario === "comparable"
+  ) {
+    const view = runtime.project(state, actor, action.propertyId);
+    const pilot = view.properties[0].extensions.pilot as PilotState | undefined;
+    if (pilot?.participation && at >= pilot.participation.endsAt) {
+      const window = measurementWindow(
+        "comparable",
+        retestedRepairs(pilot.findings),
+      );
+      if (window && window.endsAt > at) at = window.endsAt;
+    }
   }
   if (
     requested === "due" &&

@@ -1,5 +1,5 @@
 import type { PilotState } from "#src/pilot";
-import { appliedRepairRetestScopes } from "#src/findings";
+import { retestedRepairs } from "#src/findings";
 import {
   choice,
   fields,
@@ -12,17 +12,41 @@ import {
   requireObservedPeriod,
 } from "#src/worksheet";
 import {
-  postPeriodThrough,
+  afterDays,
+  fullDaysBetween,
+  measurementWindow,
   scenarios,
   type MeasurementScenario,
 } from "#src/measurement-period";
+import { compareSellingCosts } from "#src/selling-cost";
 
-export function measure(scenario: MeasurementScenario) {
+function sourceRefs(
+  { from, through }: { from: string; through: string },
+  ...systems: ("pms" | "commission" | "cms")[]
+) {
+  return systems.map((system) => `demo-source-${system}-${from}-to-${through}`);
+}
+
+export function measure(
+  scenario: MeasurementScenario,
+  window = measurementWindow(scenario, [
+    { appliedAt: "2026-11-17T09:00:00.000Z" },
+  ])!,
+) {
+  const previousYear = new Date(window.startsAt);
+  previousYear.setUTCFullYear(previousYear.getUTCFullYear() - 1);
+  const baselineFrom = previousYear.toISOString();
+  const baselinePeriod = {
+    from: baselineFrom.slice(0, 10),
+    through: afterDays(
+      baselineFrom,
+      fullDaysBetween(window.startsAt, window.endsAt),
+    ).slice(0, 10),
+  };
   const baseline = {
-    month: "2025-12",
-    from: "2025-12-02",
-    through: "2025-12-15",
-    sourceRefs: ["demo-source-pms-dec-2025", "demo-source-commission-dec-2025"],
+    month: baselineFrom.slice(0, 7),
+    ...baselinePeriod,
+    sourceRefs: sourceRefs(baselinePeriod, "pms", "commission"),
     occupancyBasisPoints: 6_400,
     directShareBasisPoints: 3_000,
     eligibleRoomNights: 80,
@@ -30,10 +54,13 @@ export function measure(scenario: MeasurementScenario) {
     roomRevenueMinor: 2_000_000,
   };
 
+  const postPeriod = {
+    from: window.startsAt.slice(0, 10),
+    through: window.endsAt.slice(0, 10),
+  };
   const post = {
-    from: "2026-12-02",
-    through: postPeriodThrough(scenario),
-    sourceRefs: ["demo-source-pms-dec-2026", "demo-source-cms-dec-2026"],
+    ...postPeriod,
+    sourceRefs: sourceRefs(postPeriod, "pms", "cms"),
     occupancyBasisPoints: 6_800,
     directShareBasisPoints: 3_800,
     eligibleRoomNights: 100,
@@ -59,18 +86,22 @@ export function measure(scenario: MeasurementScenario) {
     historical && indicative
       ? {
           ...historical,
-          through: "2025-12-05",
           eligibleRoomNights: 20,
           sellingCostMinor: 100_000,
           roomRevenueMinor: 400_000,
         }
       : historical;
-  const normalizedBaselineSellingCostMinor = matched
-    ? Math.round(
-        (matched.sellingCostMinor * observed.eligibleRoomNights) /
-          matched.eligibleRoomNights,
+  const roomNightSavings = matched
+    ? compareSellingCosts(
+        matched.sellingCostMinor,
+        matched.eligibleRoomNights,
+        observed.eligibleRoomNights,
+        observed,
       )
-    : null;
+    : {
+        normalizedBaselineSellingCostMinor: null,
+        netSellingCostSavingsMinor: null,
+      };
   const revenueCoverageBasisPoints =
     observed.roomRevenueMinor === 0
       ? null
@@ -85,18 +116,13 @@ export function measure(scenario: MeasurementScenario) {
       ? ("indicative" as const)
       : ("complete" as const),
     currency: "AED" as const,
+    observationEndsAt: window.endsAt,
     baseline: matched,
     post: observed,
     exclusions: ["cancelled_stays", "non_room_revenue"],
     confounders: ["seasonality", "rate_changes", "promotions"],
     sellingCostIncludesCommission: true,
-    normalizedBaselineSellingCostMinor,
-    netSellingCostSavingsMinor:
-      normalizedBaselineSellingCostMinor === null
-        ? null
-        : normalizedBaselineSellingCostMinor -
-          observed.sellingCostMinor -
-          observed.incrementalCostMinor,
+    ...roomNightSavings,
     roomRevenueChangeMinor: matched
       ? observed.roomRevenueMinor - matched.roomRevenueMinor
       : null,
@@ -151,24 +177,27 @@ export function createMeasurementModule({
                 "Sign pilot terms before preparing a worksheet.",
               );
             }
-            const currentScopes = appliedRepairRetestScopes(pilot.findings);
+            const repairs = retestedRepairs(pilot.findings);
             const postOnlyCloseout =
               payload.scenario === "verify_only" &&
               at >= pilot.participation.endsAt;
-            if (!currentScopes.length && !postOnlyCloseout) {
+            const window = measurementWindow(payload.scenario, repairs);
+            if (!window || (!repairs.length && !postOnlyCloseout)) {
               throw new FujairahError(
                 409,
                 "retest_required",
                 "Record a retest of a currently applied repair, or use post-only verification after the pilot ends.",
               );
             }
-            const measurement = measure(payload.scenario);
+            const measurement = measure(payload.scenario, window);
             requireObservedPeriod(measurement, at);
             return {
               data: {
                 measurement,
                 worksheetRevision: version,
-                repairScopeVersions: postOnlyCloseout ? [] : currentScopes,
+                repairScopeVersions: postOnlyCloseout
+                  ? []
+                  : repairs.map(({ scopeVersion }) => scopeVersion),
                 decisions: {},
                 independentReview: null,
               },
