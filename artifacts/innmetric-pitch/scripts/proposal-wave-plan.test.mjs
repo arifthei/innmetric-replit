@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { wavePlan } from '../src/proposal/wave-plan.ts';
+
+test('four waves keep the service, full evidence and record deadlines separate', () => {
+  const waves = wavePlan(4, 20);
+  assert.deepEqual(waves.map(wave => wave.start), [1, 29, 57, 85]);
+  assert.deepEqual(waves[0], { number: 1, start: 1, serviceClose: 45, observationEnd: 48, recordsDue: 55 });
+  assert.deepEqual(waves[3], { number: 4, start: 85, serviceClose: 129, observationEnd: 132, recordsDue: 139 });
+});
+
+test('earlier evidence never brings the service or record cutoff forward', () => {
+  for (const spacing of [4, 5, 6]) {
+    for (const repair of [11, 17, 20]) {
+      for (const wave of wavePlan(spacing, repair)) {
+        assert.equal(wave.start, 1 + (wave.number - 1) * spacing * 7);
+        assert.equal(wave.serviceClose - wave.start, 44);
+        assert.equal(wave.observationEnd - (wave.start + repair - 1), 28);
+        assert.equal(wave.recordsDue, 7 + Math.max(wave.serviceClose, wave.observationEnd));
+      }
+    }
+  }
+});
