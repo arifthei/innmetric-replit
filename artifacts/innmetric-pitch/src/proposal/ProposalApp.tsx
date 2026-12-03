@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Printer, RotateCcw } from 'lucide-react';
 import { calculateScenario, exampleScenario, type Scenario } from './calculator';
 import { questions, sections, type SectionId } from './content';
+import { EvidencePack, VisitorCase, WaveCalendar } from './DeliveryExhibits';
 
 const aed = (value: number) => `AED ${new Intl.NumberFormat('en-AE', { maximumFractionDigits: 2 }).format(value)}`;
 const getSection = (): SectionId => sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
@@ -128,12 +129,15 @@ export function ProposalApp() {
         {sections.map((section) => <section key={section.id} id={`panel-${section.id}`} className="proposal-section" role="tabpanel" aria-labelledby={`tab-${section.id}`} hidden={active !== section.id} tabIndex={0}>
           <div className="section-heading"><span className="eyebrow">{section.eyebrow}</span><h1 ref={active === section.id ? heading : undefined} tabIndex={-1}>{section.title}</h1><p className="section-summary">{section.summary}</p></div>
           {section.id === 'roadmap' && <>
-            <div className="pilot-metrics"><div><span>Service period</span><strong>45 <small>days</small></strong><p>From each hotel’s signature</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>Planning cohort</span><strong>~20 <small>hotels</small></strong><p>Final capacity cap: TBD</p></div></div>
+            <div className="pilot-metrics"><div><span>Service period</span><strong>45 <small>days</small></strong><p>From each hotel’s signature</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>Planning cohort</span><strong>~20 <small>hotels</small></strong><p>Five per proposed wave</p></div></div>
             <div className="section-divider"><span>The roadmap</span><ArrowDown size={15} /></div>
           </>}
           {section.table && <div className="proposal-table-wrap" role="region" aria-label={section.table.title} tabIndex={0}><table><caption>{section.table.title}</caption><thead><tr>{section.table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>}
           {section.cards && <div className={`proposal-cards ${section.id === 'roadmap' ? 'roadmap-cards' : ''}`}>{section.cards.map((card) => <article className="proposal-card" key={card.title}>{card.label && <span className="card-label">{card.label}</span>}<h2>{card.title}</h2><ul>{card.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></article>)}</div>}
           {section.note && <div className="method-note"><strong>{section.id === 'roadmap' ? 'The decision to start' : 'Boundary / to confirm'}</strong><p>{section.note}</p></div>}
+          {section.id === 'timeline' && <WaveCalendar />}
+          {section.id === 'implementation' && <EvidencePack />}
+          {section.id === 'benefits' && <VisitorCase />}
           {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details key={question.title} open={i === 0}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true">+</span></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
           {section.id === 'calculator' && <Calculator />}
         </section>)}
