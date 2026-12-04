@@ -6,9 +6,9 @@
   "notice": "All entities, reviews, approvals, costs and transfers are invented. No government affiliation or live funds.",
   "programme": {
     "id": "tourism-demo",
-    "name": "Tourism Department — Demo",
+    "name": "Tourism Department: Demo",
     "jurisdiction": null,
-    "operator": "InnMetric — proposed subsidiary agency",
+    "operator": "InnMetric: proposed subsidiary agency",
     "fundAdministrator": "demo-tourism-department",
     "innmetricPoolCustody": false,
     "innmetricPoolExecution": false,
@@ -25,24 +25,24 @@
     {
       "id": "operator-demo",
       "role": "innmetric",
-      "label": "InnMetric reviewer — simulated"
+      "label": "InnMetric reviewer, simulated"
     },
     {
       "id": "department-demo",
       "role": "department",
-      "label": "Department reviewer — simulated"
+      "label": "Department reviewer, simulated"
     },
     {
       "id": "hotel-b-demo",
       "role": "hotel",
       "hotelId": "hotel-b",
-      "label": "Hotel B representative — simulated"
+      "label": "Hotel B representative, simulated"
     },
     {
       "id": "provider-demo",
       "role": "provider",
       "providerId": "provider-repair",
-      "label": "Repair provider — simulated"
+      "label": "Repair provider, simulated"
     }
   ],
   "hotels": [
