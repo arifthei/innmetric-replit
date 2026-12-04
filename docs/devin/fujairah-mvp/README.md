@@ -1,7 +1,5 @@
 # InnMetric x Fujairah: MVP handoff
 
-See the [Fujairah compliance review and Tunahan agent handoff](../../fujairah-review/README.md) for the cross-source review and acceptance checklist.
-
 This pack records the agreed planning decisions, not a signed Department commitment or authorization to start coding. Read the [specification](MVP.md), then use the [five session prompts](SESSIONS.md) when implementation is authorized. The earlier proposal PDF and correspondence remain unchanged; the updated decisions here take precedence for the MVP.
 
 ## What /collab/ will do
