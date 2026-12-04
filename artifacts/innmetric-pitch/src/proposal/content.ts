@@ -151,7 +151,12 @@ export const sections: Section[] = [
       ['Fujairah suppliers', 'Later phase only: AED paid to eligible suppliers and accepted jobs over jobs commissioned', 'Department finance checks custody, approved receipts, conflicts, delivery and audit.'],
     ] },
     cards: [
-      { title: 'Outside the pilot', bullets: ['Any later tourism service needs separate sponsorship, permissions, staffing and funding.'] },
+      { title: 'Later phases', bullets: [
+        'Visitor feedback: use authorised sources to identify recurring issues and assign cases for follow-up.',
+        'Department-branded tools: manage approved tourism services.',
+        'Destination promotion: commission campaigns based on verified local strengths.',
+        'Regional projects: consider separate tourism work with partners in other emirates or nearby markets.',
+      ] },
     ],
     note: 'These services are outside the hotel pilot. Each needs separate approval, funding, staffing and permissions.',
   },
