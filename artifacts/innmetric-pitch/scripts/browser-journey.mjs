@@ -3,7 +3,7 @@ import { runJourney } from "./cdp-harness.mjs";
 
 await runJourney(async ({ evaluate, waitFor, clickButton, selectValue }) => {
   await waitFor(
-    "document.body.innerText.includes('Demonstration data. Not a live service or government programme.') && Boolean(document.querySelector('#role-picker'))",
+    "document.body.innerText.includes('Historical archive. Demonstration data. Not a live service or government programme. Read the current proposal.') && Boolean(document.querySelector('#role-picker'))",
     "the demo shell with its persistent banner",
   );
   // The guided walkthrough opens on its first step. The role-view journey below starts from the overview as InnMetric.

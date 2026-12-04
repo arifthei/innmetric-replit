@@ -277,7 +277,7 @@ export function projectWorksheet(
     : null;
   const savingsClaimEligible =
     measurement.meetsCoverageTarget && (reconciledSavingsMinor ?? 0) > 0;
-  const independentlyVerified =
+  const simulatedReviewConfirmed =
     independentReviewEnabled &&
     savingsClaimEligible &&
     worksheet.independentReview?.result === "reviewed" &&
@@ -295,7 +295,8 @@ export function projectWorksheet(
     status,
     independentReviewEnabled,
     savingsClaimEligible,
-    independentlyVerified,
+    simulatedReviewConfirmed,
+    independentlyVerified: false as const,
     results: {
       savingsBasis,
       completeReconciledComparison,
@@ -315,9 +316,10 @@ export function projectWorksheet(
       claimEligibleSavingsMinor: savingsClaimEligible
         ? reconciledSavingsMinor
         : null,
-      independentlyVerifiedSavingsMinor: independentlyVerified
+      simulatedReviewConfirmedSavingsMinor: simulatedReviewConfirmed
         ? reconciledSavingsMinor
         : null,
+      independentlyVerifiedSavingsMinor: null,
     },
   };
 }

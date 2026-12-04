@@ -33,7 +33,7 @@ import { HotelService } from "./HotelService";
 import { PARTNER_ROUTES, readStoredPage, storePage } from "./partners/routes";
 import { STEPS, Walkthrough, type Page, type PlayAction } from "./walkthrough";
 
-const BANNER = "Demonstration data. Not a live service or government programme.";
+const BANNER = "Historical archive. Demonstration data. Not a live service or government programme.";
 const HOTEL_INTRO = "We help independent hotels win back direct bookings. AI helps us spot reseller links, lower rates for the same room and terms, and broken checkout. The hotel approves repairs and can hire us for ongoing checks.";
 const PROGRAMME_INTRO = "In our proposed programme, InnMetric and the tourism department would verify savings together. Only the department would collect contributions and pay local suppliers for work other hotels need.";
 const SESSION_KEY = "innmetric-programme-demo-session-v1";
@@ -341,7 +341,7 @@ function App() {
   if (!state || !snapshot) {
     return (
       <div className="demo-root">
-        <div className="demo-banner" role="note">{BANNER}</div>
+        <div className="demo-banner" role="note">{BANNER} <a href="/fujairah/">Read the current proposal</a>.</div>
         <main className="loading-shell" aria-live="polite">
           <div className="brand"><span className="brand-mark" aria-hidden="true" /><span className="brand-name">innmetric</span></div>
           <h1>Hotel bookings and tourism funding</h1>
@@ -364,7 +364,7 @@ function App() {
 
   return (
     <div className="demo-root">
-    <div className="demo-banner" role="note">{BANNER}</div>
+    <div className="demo-banner" role="note">{BANNER} <a href="/fujairah/">Read the current proposal</a>.</div>
     <div className={`app-shell${walk.hidden ? " walk-hidden" : ""}`}>
       <aside className="sidebar">
         <div className="brand">

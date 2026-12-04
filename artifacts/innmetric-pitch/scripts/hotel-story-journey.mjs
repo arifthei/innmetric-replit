@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { runJourney } from "./cdp-harness.mjs";
 
-const BANNER = "Demonstration data. Not a live service or government programme.";
+const BANNER = "Historical archive. Demonstration data. Not a live service or government programme. Read the current proposal.";
 const KAKI = "rgb(138, 75, 46)";
 // 6 hotel service steps and 14 proposed programme steps.
 const TOTAL_STEPS = 20;
@@ -64,7 +64,7 @@ await runJourney(async ({ evaluate, waitFor, clickButton, selectValue }) => {
     await clickButton(`Sign off ${id}`);
     await waitFor(exists(`[data-change="${id}"][data-change-status="approved"]`), `${id} signed off`);
   }
-  assert.ok((await text()).includes("Signed off by Layla Haddad"));
+  assert.ok((await text()).includes("Signed off by Hotel approver"));
 
   // 4. InnMetric applies only signed-off changes. A reversal needs a new sign-off.
   await next(4);
@@ -98,7 +98,7 @@ await runJourney(async ({ evaluate, waitFor, clickButton, selectValue }) => {
   await waitFor(exists('[aria-label="Hotel representative perspective"]'), "hotel selector");
   await selectValue('[aria-label="Hotel representative perspective"]', "hotel-a");
   await clickButton("Acknowledge handover");
-  await waitFor(has("Handover acknowledged by Layla Haddad"), "handover acknowledgement");
+  await waitFor(has("Handover acknowledged by Hotel approver"), "handover acknowledgement");
 
   // 6. Ongoing Distribution Control: scheduled rechecks, kaki for not bookable, price unset.
   await next(6);

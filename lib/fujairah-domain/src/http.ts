@@ -14,7 +14,6 @@ import { exportFujairah } from "#src/export";
 import { retestedRepairs } from "#src/findings";
 import { measurementWindow } from "#src/measurement-period";
 import type { PilotState } from "#src/pilot";
-import { settleDueSubscriptions } from "#src/subscription";
 
 export interface FujairahStore {
   getWithMetadata(
@@ -109,11 +108,7 @@ function actionTime(
 ) {
   let at = sessionTime(state, now);
   if (actor.role === "hotel") return at;
-  if (
-    (action.type === "clock.day_45" ||
-      (requested === "due" && action.type === "subscription.advance")) &&
-    action.propertyId
-  ) {
+  if (action.type === "clock.day_45" && action.propertyId) {
     const view = runtime.project(state, actor, action.propertyId);
     const endsAt = view.properties[0].extensions.pilot as
       { participation?: { endsAt?: string } } | undefined;
@@ -166,13 +161,6 @@ function actionTime(
 }
 
 type Cycle = { revision: number; endsOn: string };
-
-function hasLegacySubscriptionPricing(session: Session) {
-  return Object.values(session.extensions.pilot ?? {}).some((data) => {
-    const offer = (data as PilotState | null)?.offer;
-    return offer != null && offer.monthlyCurrency !== "AED";
-  });
-}
 
 export function createFujairahHandler({
   base,
@@ -256,8 +244,7 @@ export function createFujairahHandler({
           );
         if (
           saved.data.contractVersion !== contractVersion ||
-          saved.data.dataMode !== "synthetic" ||
-          hasLegacySubscriptionPricing(saved.data)
+          saved.data.dataMode !== "synthetic"
         ) {
           return failure(
             409,
@@ -267,12 +254,7 @@ export function createFujairahHandler({
         }
         if (!action) {
           const currentTime = sessionTime(saved.data, at);
-          const current = settleDueSubscriptions(
-            saved.data,
-            currentTime,
-            runtime.adapters.billing,
-          );
-          const view = runtime.project(current, actor, propertyId);
+          const view = runtime.project(saved.data, actor, propertyId);
           const audience = url.searchParams.get("export");
           if (!audience) return response({ ...view, now: currentTime });
           if (audience !== "viewer" && audience !== "public") {
@@ -302,11 +284,7 @@ export function createFujairahHandler({
           updated === saved.data
             ? updated
             : {
-                ...settleDueSubscriptions(
-                  updated,
-                  simulatedAt,
-                  runtime.adapters.billing,
-                ),
+                ...updated,
                 clockOffsetMs: Date.parse(simulatedAt) - Date.parse(at),
               };
         if (
@@ -315,16 +293,8 @@ export function createFujairahHandler({
             .modified
         ) {
           const currentTime = sessionTime(next, at);
-          const current =
-            next === saved.data
-              ? settleDueSubscriptions(
-                  next,
-                  currentTime,
-                  runtime.adapters.billing,
-                )
-              : next;
           return response({
-            ...runtime.project(current, actor),
+            ...runtime.project(next, actor),
             now: currentTime,
           });
         }

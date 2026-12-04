@@ -22,5 +22,7 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
       assert.deepEqual(row, { open: true, pixels: 0 }, `Q&A row ${index + 1} at ${width} px`);
     }
     console.log(`Q&A at ${width} px: all ${overflow.length} expanded rows fit without horizontal overflow.`);
+    await evaluate("document.querySelector('#tab-calculator').click()");
+    await waitFor("document.querySelector('#panel-calculator:not([hidden]) .proposal-notice')?.innerText.includes('Owner: InnMetric commercial lead')", "visible calculator owner roles");
   }
 });

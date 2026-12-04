@@ -29,11 +29,12 @@ test("Fujairah output contains no obsolete or partner experience", async () => {
 
 test("Obsolete output retains the programme and both partner pages without Fujairah", async () => {
   const { html, bundles } = await readBuild("obsolete");
-  assert.match(html, /<title>InnMetric guided demo<\/title>/);
+  assert.match(html, /<title>Historical InnMetric demo<\/title>/);
   assert.match(bundles, /Hotel bookings and tourism funding/);
   assert.match(bundles, /partners\/ireckonu/);
   assert.match(bundles, /partners\/torus-legacy/);
   assert.doesNotMatch(html + bundles, /InnMetric x Fujairah|\/fujairah\/sessions/);
+  assert.match(bundles, /Read the current proposal/);
 });
 
 test("Proposal is separate from the synthetic demo and its API", async () => {
@@ -51,7 +52,7 @@ test("Proposal is separate from the synthetic demo and its API", async () => {
 
 test("Proposal lists expansion services under Later phases without the visitor exhibit", async () => {
   const { bundles } = await readBuild("proposal");
-  assert.match(bundles, /Later phases.*Visitor feedback:.*White-label workspace:.*Destination promotion:.*Regional projects:/s);
+  assert.match(bundles, /Later phases.*Visitor feedback:.*Department-branded tools:.*Destination promotion:.*Regional projects:/s);
   assert.match(bundles, /These services are outside the hotel pilot/);
   assert.doesNotMatch(bundles, /Proposed visitor-intelligence development|Illustrative visitor case/);
 });

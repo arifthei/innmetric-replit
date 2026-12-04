@@ -1,118 +1,101 @@
-import type { BillingAdapter } from "#src/adapters";
-import { choice, fields, FujairahError, type Session } from "#src/contracts";
+import {
+  fields,
+  FujairahError,
+  type DomainContext,
+  type Property,
+} from "#src/contracts";
 import {
   definePilotAction,
   requireParticipation,
-  type Participation,
   type PilotState,
 } from "#src/pilot";
+import { projectWorksheet } from "#src/worksheet";
 
-type Option = "regular" | "discounted_month" | "free_month";
+type Quote = {
+  readonly revision: number;
+  readonly worksheetRevision: number;
+  readonly offeredAt: string;
+};
+
 type Active = {
   readonly status: "active";
-  readonly option: Option;
+  readonly quote: Quote;
+  readonly acceptedAt: string;
   readonly startedAt: string;
-  readonly firstMonth: ReturnType<BillingAdapter["preview"]>;
 };
 
 export type Subscription =
-  | { readonly status: "pending"; readonly option: Option }
+  | { readonly status: "not_offered" }
+  | { readonly status: "offered" | "declined"; readonly quote: Quote }
   | Active
   | {
       readonly status: "cancelled";
-      readonly option: Option;
       readonly cancelledAt: string;
       readonly conversion: Active | null;
     };
-
-function convert(
-  subscription: Subscription,
-  participating: Participation,
-  billing: BillingAdapter,
-): Active {
-  const { option } = subscription;
-  const { monthlyPriceMinor, monthlyCurrency, discountBasisPoints } =
-    participating.offer;
-  const amountMinor =
-    option === "free_month"
-      ? 0
-      : option === "discounted_month"
-        ? Math.round(
-            (monthlyPriceMinor * (10_000 - discountBasisPoints)) / 10_000,
-          )
-        : monthlyPriceMinor;
-  return {
-    status: "active",
-    option,
-    startedAt: participating.endsAt,
-    firstMonth: billing.preview({ amountMinor, currency: monthlyCurrency }),
-  };
-}
-
-export function settleDueSubscriptions(
-  session: Session,
-  at: string,
-  billing: BillingAdapter,
-): Session {
-  const pilots = session.extensions.pilot;
-  if (!pilots) return session;
-  let next = pilots;
-  for (const [id, data] of Object.entries(pilots)) {
-    const pilot = data as PilotState;
-    if (
-      pilot.participation &&
-      pilot.subscription.status === "pending" &&
-      at >= pilot.participation.endsAt
-    ) {
-      next = {
-        ...next,
-        [id]: {
-          ...pilot,
-          subscription: convert(
-            pilot.subscription,
-            pilot.participation,
-            billing,
-          ),
-        },
-      };
-    }
-  }
-  return next === pilots
-    ? session
-    : { ...session, extensions: { ...session.extensions, pilot: next } };
-}
 
 function noOptions(raw: unknown) {
   fields(raw, []);
   return {};
 }
 
-export function subscriptionActions(billing: BillingAdapter) {
+function readRevision(raw: unknown) {
+  const { quoteRevision } = fields(raw, ["quoteRevision"]);
+  if (
+    typeof quoteRevision !== "number" ||
+    !Number.isSafeInteger(quoteRevision) ||
+    quoteRevision < 1
+  ) {
+    throw new FujairahError(
+      400,
+      "invalid_payload",
+      "Provide the current quote revision.",
+    );
+  }
+  return { quoteRevision };
+}
+
+function reviewedWorksheet(
+  state: PilotState,
+  context: DomainContext<Readonly<Property>>,
+) {
+  const { endsAt } = requireParticipation(state.participation);
+  const worksheet = projectWorksheet(
+    context.extensionData("measurement"),
+    state.findings,
+    context.auditEvent,
+    false,
+  );
+  if (
+    context.at < endsAt ||
+    worksheet?.status !== "reconciled" ||
+    worksheet.measurement.evidenceStatus === "indicative"
+  ) {
+    throw new FujairahError(
+      409,
+      "evidence_review_required",
+      "Close the free pilot and reconcile the final worksheet before offering ongoing service.",
+    );
+  }
+  return worksheet.worksheetRevision;
+}
+
+function currentQuote(state: PilotState, revision: number) {
+  if (
+    state.subscription.status !== "offered" ||
+    state.subscription.quote.revision !== revision
+  ) {
+    throw new FujairahError(
+      409,
+      "quote_changed",
+      "Review the current ongoing service quote.",
+    );
+  }
+  return state.subscription.quote;
+}
+
+export function subscriptionActions() {
   return {
-    "subscription.select_option": definePilotAction(
-      "hotel",
-      (raw) => ({
-        option: choice(fields(raw, ["option"]).option, [
-          "regular",
-          "discounted_month",
-          "free_month",
-        ] as const),
-      }),
-      (state, { at }, { option }) => {
-        const { endsAt } = requireParticipation(state.participation);
-        if (at >= endsAt || state.subscription.status !== "pending") {
-          throw new FujairahError(
-            409,
-            "option_closed",
-            "First-month options close when the pilot ends.",
-          );
-        }
-        return {
-          state: { ...state, subscription: { status: "pending", option } },
-          reason: "First-month subscription option recorded.",
-        };
-      },
-    ),
     "clock.day_45": definePilotAction(
       "clock",
       noOptions,
@@ -124,8 +107,7 @@ export function subscriptionActions(billing: BillingAdapter) {
             "Only programme roles can advance the demo clock.",
           );
         }
-        const participating = requireParticipation(state.participation);
-        if (at < participating.endsAt) {
+        if (at < requireParticipation(state.participation).endsAt) {
           throw new FujairahError(
             409,
             "closeout_not_due",
@@ -133,79 +115,97 @@ export function subscriptionActions(billing: BillingAdapter) {
           );
         }
         return {
-          state:
-            state.subscription.status === "pending"
-              ? {
-                  ...state,
-                  subscription: convert(
-                    state.subscription,
-                    participating,
-                    billing,
-                  ),
-                }
-              : state,
+          state,
           reason:
-            "Demo clock moved to pilot close. Any due subscription conversion is simulated.",
+            "Demo clock moved to pilot close. No subscription starts automatically.",
         };
       },
     ),
-    "subscription.advance": definePilotAction(
-      "clock",
+    "subscription.offer": definePilotAction(
+      "operator",
       noOptions,
-      (state, { at }) => {
-        const participating = requireParticipation(state.participation);
-        if (
-          at < participating.endsAt ||
-          state.subscription.status !== "pending"
-        ) {
+      (state, context) => {
+        if (state.subscription.status === "active") {
           throw new FujairahError(
             409,
-            "conversion_not_due",
-            "No subscription conversion is due.",
+            "subscription_active",
+            "The hotel already accepted ongoing service.",
+          );
+        }
+        const quote = {
+          revision: context.version,
+          worksheetRevision: reviewedWorksheet(state, context),
+          offeredAt: context.at,
+        };
+        return {
+          state: { ...state, subscription: { status: "offered", quote } },
+          reason:
+            "An illustrative ongoing service quote is ready for separate hotel acceptance.",
+        };
+      },
+    ),
+    "subscription.accept": definePilotAction(
+      "hotel",
+      readRevision,
+      (state, context, { quoteRevision }) => {
+        const quote = currentQuote(state, quoteRevision);
+        if (quote.worksheetRevision !== reviewedWorksheet(state, context)) {
+          throw new FujairahError(
+            409,
+            "quote_changed",
+            "Request a quote for the current evidence revision.",
           );
         }
         return {
           state: {
             ...state,
-            subscription: convert(state.subscription, participating, billing),
+            subscription: {
+              status: "active",
+              quote,
+              acceptedAt: context.at,
+              startedAt: context.at,
+            },
           },
           reason:
-            "Subscription started automatically at pilot close. Billing is simulated.",
+            "Hotel separately signed the current synthetic quote after evidence review. No invoice or payment was issued.",
         };
       },
+    ),
+    "subscription.decline": definePilotAction(
+      "hotel",
+      readRevision,
+      (state, _context, { quoteRevision }) => ({
+        state: {
+          ...state,
+          subscription: {
+            status: "declined",
+            quote: currentQuote(state, quoteRevision),
+          },
+        },
+        reason: "Hotel declined ongoing service. Nothing was billed.",
+      }),
     ),
     "subscription.cancel": definePilotAction(
       "hotel",
       noOptions,
       (state, { at }) => {
-        const participating = requireParticipation(state.participation);
-        const current = state.subscription;
-        if (current.status === "cancelled") {
+        if (state.subscription.status !== "active") {
           throw new FujairahError(
             409,
-            "subscription_cancelled",
-            "The subscription is already cancelled.",
+            "subscription_inactive",
+            "There is no active subscription to cancel.",
           );
         }
-        const conversion =
-          current.status === "active"
-            ? current
-            : at >= participating.endsAt
-              ? convert(current, participating, billing)
-              : null;
         return {
           state: {
             ...state,
             subscription: {
               status: "cancelled",
-              option: current.option,
               cancelledAt: at,
-              conversion,
+              conversion: state.subscription,
             },
           },
-          reason: conversion
-            ? "Hotel ended the subscription."
-            : "Hotel cancelled before automatic conversion.",
+          reason: "Hotel ended the simulated subscription.",
         };
       },
     ),

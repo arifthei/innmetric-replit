@@ -28,25 +28,10 @@ import {
   type MeasurementScenario,
 } from "../../../lib/fujairah-domain/src/measurement-period";
 import type { WorksheetView } from "../../../lib/fujairah-domain/src/worksheet";
+import type { PilotState as Pilot } from "../../../lib/fujairah-domain/src/pilot";
+import { paidService, paidServiceTerms, supplierFund, supplierFundTerms } from "./proposal/content";
 
 type Property = FujairahView["properties"][number];
-type Pilot = {
-  offer: {
-    revision: number;
-    arm: "free" | "paid";
-    priceMinor: number;
-    monthlyPriceMinor: number;
-    discountBasisPoints: number;
-  } | null;
-  participation: { signedAt: string; endsAt: string } | null;
-  subscription: {
-    status: "pending" | "active" | "cancelled";
-    option: "regular" | "discounted_month" | "free_month";
-    firstMonth?: { amountMinor: number };
-    conversion?: object | null;
-  };
-  findings: readonly Finding[];
-};
 type Pool = {
   pilot: { balanceMinor: number };
   cycle: Cycle | null;
@@ -340,105 +325,41 @@ function PilotCard({
   now,
   role,
   run,
+  worksheet,
 }: {
   pilot: Pilot;
   property: Property;
   now: string;
   role: DemoRole;
   run: Run;
+  worksheet?: WorksheetView;
 }) {
   const { offer, participation, subscription } = pilot;
   const isHotel = role.startsWith("hotel-");
   const ended = !!participation && now >= participation.endsAt;
-  const firstMonthOption = {
-    regular: "Standard rate",
-    discounted_month: "Reduced rate",
-    free_month: "Fee waived",
-  }[subscription.option];
-  const [plan, setPlan] = useState("standard");
+  const reviewed = ended && worksheet?.status === "reconciled" &&
+    worksheet.measurement.evidenceStatus !== "indicative";
+  const quote = subscription.status === "offered" ? subscription.quote : null;
   return (
     <Card
-      title="45-day pilot"
-      help={
-        isHotel
-          ? "The clock starts when the hotel signs. This demo simulates a subscription after the pilot only under accepted terms with advance notice and the option to cancel. No payment is taken."
-          : "The pilot arm sets the participation fee. In the proposal, InnMetric quotes ongoing service by hotel day 30. A day 46 start requires accepted recurring terms, advance notice and the option to cancel by day 45. A later or revised quote requires express acceptance."
-      }
+      title="Voluntary free pilot"
+      help="This synthetic demo uses a 45-day service clock from the hotel signature. Actual dates and free period: TBD (InnMetric commercial lead)."
     >
-      {offer && (
-        <>
-          {isHotel ? (
-            <p>Pilot: {amount(offer.priceMinor)}</p>
-          ) : (
-            <p>
-              Pilot arm: {label(offer.arm)} · Pilot fee:{" "}
-              {amount(offer.priceMinor)}
-            </p>
-          )}
-          {subscription.status !== "cancelled" && (
-            <>
-              <ProposalOwner owner="InnMetric, with the hotel" />
-              <p>
-                Example post-pilot rate: {amount(offer.monthlyPriceMinor)}/month.
-                Actual package and fee depend on the hotel’s size and needs and
-                are to be agreed.
-              </p>
-            </>
-          )}
-          {!ended &&
-            subscription.status === "pending" &&
-            (isHotel ? (
-              <p>
-                Example first month: {offer.discountBasisPoints / 100}% discount
-                or free.
-              </p>
-            ) : (
-              <p>
-                Example first-month options: Standard rate,{" "}
-                {offer.discountBasisPoints / 100}% reduction, or fee waived.
-              </p>
-            ))}
-        </>
-      )}
+      {offer && <p>Pilot fee: {amount(offer.priceMinor)}. No performance fee.</p>}
       {participation && (
         <p>
-          Ends {new Date(participation.endsAt).toLocaleDateString()} ·
+          Service closes {participation.endsAt.slice(0, 10)} (UTC) ·{" "}
           Subscription: {label(subscription.status)}
         </p>
       )}
       {!offer && role !== "operator" && <p>Waiting for InnMetric’s offer.</p>}
-      {ended &&
-        subscription.status === "cancelled" &&
-        !subscription.conversion && (
-          <p>Pilot complete. No subscription started.</p>
-        )}
-      {subscription.firstMonth && (
-        <p>Simulated first month: {amount(subscription.firstMonth.amountMinor)}</p>
-      )}
+      {ended && subscription.status === "not_offered" && <p>No subscription started.</p>}
       {!participation &&
         role === "operator" &&
         (["introduced", "scheduled", "held"].includes(
           property.introduction.status,
         ) ? (
-          <div className="fujairah-controls">
-            <label>
-              Example package
-              <select
-                className="role-select"
-                value={plan}
-                onChange={(event) => setPlan(event.target.value)}
-              >
-                <option value="standard">Standard</option>
-                <option value="premium">Premium</option>
-              </select>
-            </label>
-            <Button onClick={() => run("pilot.offer", { arm: "free", plan })}>
-              Offer free pilot
-            </Button>
-            <Button onClick={() => run("pilot.offer", { arm: "paid", plan })}>
-              Offer paid pilot
-            </Button>
-          </div>
+          <Button onClick={() => run("pilot.offer")}>Offer free pilot</Button>
         ) : (
           <p>Confirm the introduction before offering a pilot.</p>
         ))}
@@ -447,9 +368,8 @@ function PilotCard({
         (isHotel ? (
           <>
             <p>
-              Signing accepts the example recurring terms and advance notice for
-              this simulation. The subscription starts after the pilot unless
-              you cancel before it ends.
+              I opt into the fee-free pilot and accept only this scope. This
+              does not accept ongoing service or authorise billing.
             </p>
             <Button
               onClick={() =>
@@ -462,36 +382,27 @@ function PilotCard({
         ) : (
           <p>Waiting for the hotel to sign.</p>
         ))}
-      {participation && subscription.status === "pending" && !ended && (
+      {participation && !isHotel && !ended && (
+        <Button onClick={() => run("clock.day_45")}>Simulate day 45</Button>
+      )}
+      {reviewed && role === "operator" && subscription.status !== "active" && (
+        <Button onClick={() => run("subscription.offer")}>Offer sample ongoing terms</Button>
+      )}
+      {quote && (
         <>
-          <p>
-            {isHotel ? "Selected" : "Selected first-month option"}:{" "}
-            {isHotel ? label(subscription.option) : firstMonthOption}
-          </p>
-          {isHotel ? (
+          <p>Sample ongoing terms · revision {quote.revision}. Scope, monthly AED price, start and cancellation terms: TBD (InnMetric commercial lead).</p>
+          {isHotel && (
             <div className="btn-row">
-              {["regular", "discounted_month", "free_month"].map((option) => (
-                <Button
-                  key={option}
-                  onClick={() => run("subscription.select_option", { option })}
-                >
-                  {label(option)}
-                </Button>
-              ))}
+              <Button onClick={() => run("subscription.accept", { quoteRevision: quote.revision })}>Sign sample ongoing terms</Button>
+              <Button onClick={() => run("subscription.decline", { quoteRevision: quote.revision })}>Decline ongoing service</Button>
             </div>
-          ) : null}
+          )}
         </>
       )}
-      {participation &&
-        !isHotel &&
-        (!ended || subscription.status === "pending") && (
-          <Button onClick={() => run("clock.day_45")}>Simulate day 45</Button>
-        )}
-      {participation && isHotel && subscription.status !== "cancelled" && (
+      {subscription.status === "active" && <p>Separate acceptance recorded. No invoice issued or payment taken.</p>}
+      {isHotel && subscription.status === "active" && (
         <Button onClick={() => run("subscription.cancel")}>
-          {subscription.status === "pending"
-            ? "Cancel automatic start"
-            : "Cancel subscription"}
+          Cancel subscription
         </Button>
       )}
     </Card>
@@ -516,7 +427,7 @@ function Findings({
     pilot.participation &&
     now < pilot.participation.endsAt &&
     pilot.subscription.status !== "active" &&
-    !pilot.subscription.conversion;
+    !(pilot.subscription.status === "cancelled" && pilot.subscription.conversion);
   const scope = finding &&
     proposal && { findingId: finding.id, scopeVersion: proposal.scopeVersion };
   return (
@@ -694,7 +605,7 @@ function Worksheet({
   const ended = pilot.participation && now >= pilot.participation.endsAt;
   const canChooseExample = pilot.participation && (retested || ended);
   const selectedScenario = retested ? scenario : "verify_only";
-  const window = measurementWindow(selectedScenario, repairs);
+  const window = measurementWindow(selectedScenario, repairs, pilot.participation?.signedAt);
   const periodReady = !!window && postPeriodIsAvailable(window.endsAt, now);
   const fullWindow = measurementWindow("comparable", repairs);
   const interimClose = !!(
@@ -717,7 +628,7 @@ function Worksheet({
   return (
     <Card
       title="Measurement and reconciliation"
-      help="Savings claims use completed room nights. The room-revenue comparison is shown after reconciliation and is not used for claims or fees. Every edit resets all three sign-offs. Post-only evidence does not show change."
+      help="Synthetic evidence only. Room-night cost comparisons and observed room revenue are not independently verified fee bases. Every edit resets all three sign-offs."
     >
       {pilot.participation && fullWindow && (
         <p>
@@ -726,8 +637,8 @@ function Worksheet({
           {fullDaysBetween(pilot.participation.signedAt, fullWindow.endsAt)}
           {" · "}
           {fullWindow.endsAt.slice(0, 10)} (UTC). Source record delivery is
-          separate from observation and does not change the service or billing
-          schedule.
+          separate from observation. Later service cannot start without the
+          evidence review and separate signed acceptance.
         </p>
       )}
       {measurement && worksheet ? (
@@ -758,8 +669,11 @@ function Worksheet({
             Claim-eligible savings (room nights): {resultAmount(worksheet.results.claimEligibleSavingsMinor)}
           </p>
           <p>
-            Independently verified savings (synthetic, room nights): {resultAmount(worksheet.results.independentlyVerifiedSavingsMinor)}
+            Savings confirmed by simulated review (room nights): {resultAmount(worksheet.results.simulatedReviewConfirmedSavingsMinor)}
           </p>
+          <p>Cost savings performance fee: not billable in this demo.</p>
+          <p>Attributable revenue gain performance fee: not billable in this demo.</p>
+          <p>In a later paid phase, separate verified bases must exclude any overlapping gain or cost. {paidServiceTerms}</p>
           <details>
             <summary>
               Review inputs · Revision {worksheet.worksheetRevision}
@@ -945,9 +859,9 @@ function PoolCard({
   return (
     <Card
       title="Department pool"
-      help="A later phase requires separate approval. InnMetric contributes from its own cleared receipts; hotels pay nothing extra. All settings and receipts here are synthetic and restricted to InnMetric and the Department."
+      help={`${supplierFund} ${supplierFundTerms}`}
     >
-      <p>Pilot balance: {amount(pool.pilot.balanceMinor)}</p>
+      <p>Balance in this older example: {amount(pool.pilot.balanceMinor)}</p>
       <ProposalOwner owner="the Department, with InnMetric" />
       <p>
         Future cycle dates, rates and thresholds are examples. The Department
@@ -1266,14 +1180,17 @@ export function FujairahApp() {
     <TooltipProvider>
       <div className="demo-root">
         <div className="demo-banner">
-          Synthetic demo · No real hotel data or payments
+          Synthetic demonstration of a proposed pilot. No real hotel data or payments.
         </div>
         <main className="main-area">
           <div className="page">
             <header className="page-head">
               <div>
-                <div className="eyebrow">Fujairah tourism programme</div>
+                <div className="eyebrow">Proposed Fujairah pilot</div>
                 <h1>InnMetric x Fujairah</h1>
+                <p>Controls switch between simulated roles. Example terms and calculations are not the proposal. <a href="/fujairah/">Read the current proposal</a>.</p>
+                <p>{paidService} {paidServiceTerms}</p>
+                <p>{supplierFund} {supplierFundTerms}</p>
               </div>
             </header>
             {error && (
@@ -1288,7 +1205,7 @@ export function FujairahApp() {
             >
               <div className="fujairah-controls">
                 <label>
-                  Demo role
+                  View as (simulated role)
                   <select
                     id="fujairah-role"
                     className="role-select"
@@ -1368,6 +1285,7 @@ export function FujairahApp() {
                       now={view.now}
                       role={role}
                       run={propertyAction}
+                      worksheet={property.extensions.measurement as WorksheetView | undefined}
                     />
                     <Findings
                       pilot={pilot}

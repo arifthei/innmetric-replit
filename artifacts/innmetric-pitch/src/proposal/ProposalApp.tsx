@@ -4,7 +4,7 @@ import { calculateScenario, exampleScenario, type Scenario } from './calculator'
 import { questions, sections, type SectionId } from './content';
 import { EvidencePack, WaveCalendar } from './DeliveryExhibits';
 import { PilotControls, PilotScenario } from './PilotScenario';
-import { pilotDefaults, pilotHotels, pilotSchedule, serviceDays } from './wave-plan';
+import { pilotDefaults, pilotSchedule } from './wave-plan';
 
 const aed = (value: number) => `AED ${new Intl.NumberFormat('en-AE', { maximumFractionDigits: 2 }).format(value)}`;
 const getSection = (): SectionId => sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
@@ -24,7 +24,7 @@ function Calculator() {
   ];
 
   return <>
-    <div className="proposal-notice"><span className="status-dot" /> Illustrative inputs only. All commercial rates and thresholds remain TBD.</div>
+    <div className="proposal-notice"><span className="status-dot" /> Illustrative inputs only. Owner: InnMetric commercial lead for subscription inputs; Department finance and InnMetric finance for fund inputs; Department sponsor and programme lead for pilot size. Actual values: TBD.</div>
     <div className="calculator-layout">
       <div className="calculator-inputs">
         <div className="card-heading"><h3>Set the scenario</h3><button className="text-button" onClick={() => setInput({ ...exampleScenario })}><RotateCcw size={14} /> Reset example</button></div>
@@ -132,11 +132,11 @@ export function ProposalApp() {
         <a className="demo-link" href="/collab/" target="_blank" rel="noreferrer">Open synthetic walkthrough <ArrowUpRight size={14} /></a>
       </aside>
       <main id="proposal-content" className="proposal-main" tabIndex={-1}>
-        <div className="document-line"><span>INNMETRIC × FUJAIRAH</span><span>Proposal · for discussion</span></div>
+        <div className="document-line"><span>INNMETRIC PROPOSAL TO THE DEPARTMENT</span><span>Proposal · for discussion</span></div>
         {sections.map((section) => <section key={section.id} id={`panel-${section.id}`} className="proposal-section" role="tabpanel" aria-labelledby={`tab-${section.id}`} hidden={active !== section.id} tabIndex={0}>
           <div className="section-heading"><span className="eyebrow">{section.eyebrow}</span><h1 ref={active === section.id ? heading : undefined} tabIndex={-1}>{section.title}</h1><p className="section-summary">{section.summary}</p></div>
           {section.id === 'roadmap' && <>
-            <div className="pilot-metrics"><div><span>Service period</span><strong>{serviceDays} <small>days</small></strong><p>From each hotel’s signature</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>Planning cohort</span><strong>~{pilotHotels} <small>hotels</small></strong><p>Wave size is a planning assumption</p></div></div>
+            <div className="pilot-metrics"><div><span>Hotel participation</span><strong>Voluntary</strong><p>Fee-free period; dates TBD — confirmed by the commercial lead</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>First wave</span><strong>To agree</strong><p>Cohort size: TBD — confirmed by the programme lead and Department sponsor</p></div></div>
             <div className="section-divider"><span>The roadmap</span><ArrowDown size={15} /></div>
           </>}
           {section.table && <div className="proposal-table-wrap" role="region" aria-label={section.table.title} tabIndex={0}><table><caption>{section.table.title}</caption><thead><tr>{section.table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>}
