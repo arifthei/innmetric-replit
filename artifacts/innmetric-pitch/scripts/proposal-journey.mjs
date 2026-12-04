@@ -11,6 +11,8 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     });
     await send("Page.navigate", { url: base.href });
     await waitFor("Boolean(document.querySelector('#tab-questions'))", "proposal tabs");
+    const metricOverflow = await evaluate("[...document.querySelectorAll('.pilot-metrics > div')].map(card => card.scrollWidth - card.clientWidth)");
+    assert.deepEqual(metricOverflow, [0, 0, 0], `Roadmap metrics at ${width} px`);
     await evaluate("document.querySelector('#tab-questions').click()");
     await waitFor(`Boolean(document.querySelector(${JSON.stringify(rows)}))`, "Q&A rows");
 

@@ -35,7 +35,7 @@ import { STEPS, Walkthrough, type Page, type PlayAction } from "./walkthrough";
 
 const BANNER = "Historical archive. Demonstration data. Not a live service or government programme.";
 const HOTEL_INTRO = "We help independent hotels win back direct bookings. AI helps us spot reseller links, lower rates for the same room and terms, and broken checkout. The hotel approves repairs and can hire us for ongoing checks.";
-const PROGRAMME_INTRO = "In our proposed programme, InnMetric and the tourism department would verify savings together. Only the department would collect contributions and pay local suppliers for work other hotels need.";
+const PROGRAMME_INTRO = "This archive illustrates an older funding model with synthetic data. It does not describe the current voluntary free pilot or its proposed later fund.";
 const SESSION_KEY = "innmetric-programme-demo-session-v1";
 const WALK_KEY = "innmetric-walkthrough-v1";
 
