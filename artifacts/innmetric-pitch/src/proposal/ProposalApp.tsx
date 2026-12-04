@@ -42,7 +42,7 @@ function Calculator() {
         <span className="eyebrow">Phase 2 · monthly illustration</span>
         <p className="result-label">Potential supplier pool</p><p className="result-total" data-testid="pool-result">{aed(result.pool)}</p>
         <p className="result-description">From InnMetric’s collected subscription income. Not an extra hotel payment.</p>
-        <div className={`threshold-status ${result.thresholdMet ? 'met' : ''}`}><span className="status-dot" />{result.thresholdMet ? 'Both example thresholds met' : 'Example thresholds not met — no contribution'}</div>
+        <div className={`threshold-status ${result.thresholdMet ? 'met' : ''}`}><span className="status-dot" />{result.thresholdMet ? 'Both example thresholds met' : 'Example thresholds not met: no contribution'}</div>
         <dl className="result-breakdown">
           <div><dt>Paying hotels <small>rounded down</small></dt><dd>{result.payingHotels}</dd></div>
           <div><dt>Monthly invoiced</dt><dd>{aed(result.invoiced)}</dd></div>
@@ -136,7 +136,7 @@ export function ProposalApp() {
         {sections.map((section) => <section key={section.id} id={`panel-${section.id}`} className="proposal-section" role="tabpanel" aria-labelledby={`tab-${section.id}`} hidden={active !== section.id} tabIndex={0}>
           <div className="section-heading"><span className="eyebrow">{section.eyebrow}</span><h1 ref={active === section.id ? heading : undefined} tabIndex={-1}>{section.title}</h1><p className="section-summary">{section.summary}</p></div>
           {section.id === 'roadmap' && <>
-            <div className="pilot-metrics"><div><span>Hotel participation</span><strong>Voluntary</strong><p>Fee-free period; dates TBD — confirmed by the commercial lead</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>First wave</span><strong>To agree</strong><p>Cohort size: TBD — confirmed by the programme lead and Department sponsor</p></div></div>
+            <div className="pilot-metrics"><div><span>Hotel participation</span><strong>Voluntary</strong><p>Fee-free period; dates TBD, confirmed by the commercial lead</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>First wave</span><strong>To agree</strong><p>Cohort size: TBD, confirmed by the programme lead and Department sponsor</p></div></div>
             <div className="section-divider"><span>The roadmap</span><ArrowDown size={15} /></div>
           </>}
           {section.table && <div className="proposal-table-wrap" role="region" aria-label={section.table.title} tabIndex={0}><table><caption>{section.table.title}</caption><thead><tr>{section.table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>}

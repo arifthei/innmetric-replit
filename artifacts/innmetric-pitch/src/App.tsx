@@ -31,7 +31,7 @@ const routeNames: Record<View, string> = {
   support: 'Programme support', funds: 'Department funds', services: 'InnMetric services', guide: 'Presenter guide',
 };
 const guideSteps: { title: string; view: View; role: Role; detail: string }[] = [
-  { title: 'A · Discovery evidence', view: 'discovery', role: 'InnMetric', detail: 'Trace A-route and the two matching synthetic 404 checks. This is a candidate failure—not a funding decision.' },
+  { title: 'A · Discovery evidence', view: 'discovery', role: 'InnMetric', detail: 'Trace A-route and the two matching synthetic 404 checks. This is a candidate failure, not a funding decision.' },
   { title: 'B · Need, then confirmation', view: 'discovery', role: 'InnMetric', detail: 'Review B’s referenced evidence suggesting carpentry, then switch to Hotel B to confirm it separately.' },
   { title: 'A · Savings calculation', view: 'case', role: 'InnMetric', detail: 'Review the calculated cost comparison and approve it separately as InnMetric and the department. This creates no cash.' },
   { title: 'A · Separate collection receipt', view: 'funds', role: 'Tourism Department', detail: 'Jointly approve the explicit AED 1,000 collection amount, then post the simulated receipt as the department.' },
@@ -181,7 +181,7 @@ function App() {
 
 function Overview({ state, cash, reserved, available, onStart, onNavigate }: { state: DemoState; cash: number; reserved: number; available: number; onStart: () => void; onNavigate: (view: View) => void }) {
   return <>
-    <div className="page-head"><div><div className="eyebrow">Tourism support programme · proposed model</div><h1>From observed need<br />to accountable work.</h1><p className="lead">A traceable path from discovery to provider delivery—while InnMetric's commercial services remain separate.</p></div><button className="btn primary" onClick={onStart} data-testid="button-start-journey"><Sparkles size={15} /> Start 3-minute journey</button></div>
+    <div className="page-head"><div><div className="eyebrow">Tourism support programme · proposed model</div><h1>From observed need<br />to accountable work.</h1><p className="lead">A traceable path from discovery to provider delivery, while InnMetric's commercial services remain separate.</p></div><button className="btn primary" onClick={onStart} data-testid="button-start-journey"><Sparkles size={15} /> Start 3-minute journey</button></div>
     <div className="notice red" data-testid="status-simulation-boundary"><b>Prototype boundary.</b> Synthetic data · interactive prototype · simulated roles and payments. Client-only; role checks are not server authorization. No real funds, affiliation, discovery, AI, or payments.</div>
     <div className="step-strip" aria-label="Programme stages">{['Discover', 'Review', 'Approve', 'Fund', 'Deliver'].map((stage, index) => <span key={stage} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><i className={`step-dot ${index < (state.paymentPosted ? 5 : state.receiptPosted ? 3 : 1) ? 'done' : ''}`} /><span className="small muted">{stage}</span>{index < 4 && <ArrowRight size={12} color="#a79e90" />}</span>)}</div>
     <div className="grid three">

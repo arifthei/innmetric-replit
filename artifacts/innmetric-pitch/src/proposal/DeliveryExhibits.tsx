@@ -14,7 +14,7 @@ export function WaveCalendar({ schedule, children }: { schedule: ReturnType<type
         <tbody>{schedule.rows.map(wave => <tr key={wave.number}><th scope="row">Wave {wave.number}</th><td>{wave.start}</td><td>{wave.serviceClose}</td><td>{wave.observationEnd}</td><td>{wave.recordsDue}</td></tr>)}</tbody>
       </table>
     </div>
-    <p className="plan-result" aria-live="polite">Last service ends on <strong>Day {schedule.serviceClose}</strong>. Final records targeted for <strong>Day {schedule.recordsDue}</strong>. Schedule any independent review once the pack is complete, then convene the Department. Review timing: TBD — confirmed by the programme lead and reviewer.</p>
+    <p className="plan-result" aria-live="polite">Last service ends on <strong>Day {schedule.serviceClose}</strong>. Final records targeted for <strong>Day {schedule.recordsDue}</strong>. Schedule any independent review once the pack is complete, then convene the Department. Review timing: TBD, confirmed by the programme lead and reviewer.</p>
     <p>*Observation needs {postRepairDays} full comparable days after the latest qualifying repair. The example allows seven calendar days for records after service and observation have both closed. Hotels and reviewer must confirm their actual invoice cycles and availability.</p>
   </figure>;
 }

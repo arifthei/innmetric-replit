@@ -16,6 +16,16 @@ async function readBuild(directory) {
 
 const partnerContent = /\bIreckonu\b|Torus Legacy|partners\/(?:ireckonu|torus-legacy)|\.partner-page/i;
 
+test("Public output and the demo fixture have no em or en dashes", async () => {
+  const longDash = /[\u2013\u2014]|&[mn]dash;|&#(?:0*821[12]|x0*201[34]);?|\\u201[34]/i;
+  for (const directory of ["public", "obsolete", "proposal"]) {
+    const { html, bundles } = await readBuild(directory);
+    assert.equal(longDash.test(html + bundles), false, directory);
+  }
+  const fixture = await readFile(new URL("../../../fixtures/programme-demo.json", import.meta.url), "utf8");
+  assert.equal(longDash.test(fixture), false, "programme demo fixture");
+});
+
 test("Fujairah output contains no obsolete or partner experience", async () => {
   const { html, bundles } = await readBuild("public");
   assert.match(html, /<title>InnMetric x Fujairah<\/title>/);
