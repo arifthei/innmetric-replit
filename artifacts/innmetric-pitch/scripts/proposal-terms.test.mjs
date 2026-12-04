@@ -27,3 +27,13 @@ test('the Roadmap and Q&A do not pitch a separate visitor-feedback service', () 
   const roadmap = sections.find(({ id }) => id === 'roadmap');
   assert.doesNotMatch(JSON.stringify([roadmap, questions]), /visitor[- ]feedback|visitor programmes/i);
 });
+
+test('answers separate voluntary fee-free participation, two verified gains and live access', () => {
+  const [commitments, noFunding, commercial] = questions;
+  assert.match(commitments.answer, /introduce eligible volunteers/);
+  assert.match(noFunding.answer, /AED 0.*non-Department payer/);
+  assert.match(commercial.answer, /neither a service fee nor a performance fee.*separate written opt-in/);
+  assert.match(commercial.answer, /independently verified cost savings and attributable revenue gain measured separately/);
+  assert.match(questions.find(({ target }) => target === 'data').answer, /Before any live access.*data processing schedule/);
+  assert.doesNotMatch(JSON.stringify([sections, questions]), /required free participation|AED 530|Day 46|only to independently verified room-night/i);
+});

@@ -7,7 +7,7 @@ import {
   type Property,
   type Role,
 } from "#src/contracts";
-import type { Finding } from "#src/findings";
+import { hasPassedRepairAfter, type Finding } from "#src/findings";
 import type { Measurement } from "#src/measurement";
 import {
   comparableDays,
@@ -73,6 +73,7 @@ function hasInvalidatedEvidence(
   findings: readonly Finding[],
   auditEvent: DomainContext<Readonly<Property>>["auditEvent"],
 ) {
+  if (hasPassedRepairAfter(findings, worksheetRevision)) return true;
   const recorded = repairScopeVersions
     ? undefined
     : auditEvent(worksheetRevision);
@@ -277,7 +278,7 @@ export function projectWorksheet(
     : null;
   const savingsClaimEligible =
     measurement.meetsCoverageTarget && (reconciledSavingsMinor ?? 0) > 0;
-  const independentlyVerified =
+  const simulatedReviewConfirmed =
     independentReviewEnabled &&
     savingsClaimEligible &&
     worksheet.independentReview?.result === "reviewed" &&
@@ -295,7 +296,8 @@ export function projectWorksheet(
     status,
     independentReviewEnabled,
     savingsClaimEligible,
-    independentlyVerified,
+    simulatedReviewConfirmed,
+    independentlyVerified: false as const,
     results: {
       savingsBasis,
       completeReconciledComparison,
@@ -315,9 +317,10 @@ export function projectWorksheet(
       claimEligibleSavingsMinor: savingsClaimEligible
         ? reconciledSavingsMinor
         : null,
-      independentlyVerifiedSavingsMinor: independentlyVerified
+      simulatedReviewConfirmedSavingsMinor: simulatedReviewConfirmed
         ? reconciledSavingsMinor
         : null,
+      independentlyVerifiedSavingsMinor: null,
     },
   };
 }

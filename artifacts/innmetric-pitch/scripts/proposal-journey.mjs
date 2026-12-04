@@ -11,6 +11,8 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     });
     await send("Page.navigate", { url: base.href });
     await waitFor("Boolean(document.querySelector('#tab-questions'))", "proposal tabs");
+    const metricOverflow = await evaluate("[...document.querySelectorAll('.pilot-metrics > div')].map(card => card.scrollWidth - card.clientWidth)");
+    assert.deepEqual(metricOverflow, [0, 0, 0], `Roadmap metrics at ${width} px`);
     await evaluate("document.querySelector('#tab-questions').click()");
     await waitFor(`Boolean(document.querySelector(${JSON.stringify(rows)}))`, "Q&A rows");
 
@@ -22,5 +24,7 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
       assert.deepEqual(row, { open: true, pixels: 0 }, `Q&A row ${index + 1} at ${width} px`);
     }
     console.log(`Q&A at ${width} px: all ${overflow.length} expanded rows fit without horizontal overflow.`);
+    await evaluate("document.querySelector('#tab-calculator').click()");
+    await waitFor("document.querySelector('#panel-calculator:not([hidden]) .proposal-notice')?.innerText.includes('Owner: InnMetric commercial lead')", "visible calculator owner roles");
   }
 });

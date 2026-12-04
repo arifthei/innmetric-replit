@@ -181,7 +181,11 @@ export function createMeasurementModule({
             const postOnlyCloseout =
               payload.scenario === "verify_only" &&
               at >= pilot.participation.endsAt;
-            const window = measurementWindow(payload.scenario, repairs);
+            const window = measurementWindow(
+              payload.scenario,
+              repairs,
+              pilot.participation.signedAt,
+            );
             if (!window || (!repairs.length && !postOnlyCloseout)) {
               throw new FujairahError(
                 409,

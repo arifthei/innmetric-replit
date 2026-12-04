@@ -15,15 +15,18 @@ export function fullDaysBetween(from: string, to: string) {
 export function measurementWindow(
   scenario: MeasurementScenario,
   repairs: readonly { appliedAt: string }[],
+  pilotStartsAt?: string,
 ) {
   const latestRepair = repairs.reduce(
     (latest, { appliedAt }) => (appliedAt > latest ? appliedAt : latest),
     "",
   );
   if (scenario === "verify_only") {
+    const startsAt = latestRepair || pilotStartsAt;
+    if (!startsAt) return null;
     return {
-      startsAt: "2026-12-02T00:00:00.000Z",
-      endsAt: "2026-12-15T00:00:00.000Z",
+      startsAt,
+      endsAt: afterDays(startsAt, 13),
     };
   }
   if (!latestRepair) return null;

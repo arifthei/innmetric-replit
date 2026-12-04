@@ -1,6 +1,4 @@
-import { demoAdapters, type BillingAdapter } from "#src/adapters";
 import {
-  choice,
   fields,
   FujairahError,
   type DomainContext,
@@ -15,23 +13,12 @@ import { subscriptionActions, type Subscription } from "#src/subscription";
 
 const day = 24 * 60 * 60 * 1000;
 export const pilotDays = 45;
-const exampleAedRatesMinor = { standard: 2_751, premium: 3_595 } as const;
-
 type Context = DomainContext<Readonly<Property>>;
-type Plan = keyof typeof exampleAedRatesMinor;
 
 type Offer = {
   readonly revision: number;
-  readonly arm: "free" | "paid";
-  readonly priceMinor: number;
+  readonly priceMinor: 0;
   readonly currency: "AED";
-  readonly plan: Plan;
-  readonly roomCount: number;
-  readonly monthlyPriceMinor: number;
-  readonly monthlyCurrency: "AED";
-  readonly discountBasisPoints: number;
-  readonly autoStart: true;
-  readonly options: readonly ["cancel", "discounted_month", "free_month"];
 };
 
 export type Participation = {
@@ -59,7 +46,7 @@ const initial: PilotState = {
   offer: null,
   participation: null,
   findings: [],
-  subscription: { status: "pending", option: "regular" },
+  subscription: { status: "not_offered" },
 };
 
 export function definePilotAction<T extends JsonValue>(
@@ -125,28 +112,7 @@ export function requireActivePilot(state: PilotState, at: string) {
   }
 }
 
-export function createPilotModule({
-  paidPriceMinor = 53_000,
-  discountBasisPoints = 5_000,
-  billing = demoAdapters.billing,
-}: {
-  readonly paidPriceMinor?: number;
-  readonly discountBasisPoints?: number;
-  readonly billing?: BillingAdapter;
-} = {}): FujairahModule {
-  if (!Number.isSafeInteger(paidPriceMinor) || paidPriceMinor <= 0) {
-    throw new Error(
-      "Configure a positive paid pilot amount in AED minor units.",
-    );
-  }
-  if (
-    !Number.isInteger(discountBasisPoints) ||
-    discountBasisPoints <= 0 ||
-    discountBasisPoints >= 10_000
-  ) {
-    throw new Error("Configure a discount between zero and 100 percent.");
-  }
-
+export function createPilotModule(): FujairahModule {
   return {
     id: "pilot",
     scope: "property",
@@ -163,13 +129,10 @@ export function createPilotModule({
       "pilot.offer": definePilotAction(
         "operator",
         (raw) => {
-          const input = fields(raw, ["arm", "plan"]);
-          return {
-            arm: choice(input.arm, ["free", "paid"] as const),
-            plan: choice(input.plan, ["standard", "premium"] as const),
-          };
+          fields(raw, []);
+          return {};
         },
-        (state, { property, version }, { arm, plan }) => {
+        (state, { property, version }) => {
           if (
             property.introduction.status === "not_requested" ||
             property.introduction.status === "requested"
@@ -189,20 +152,13 @@ export function createPilotModule({
           }
           const offer: Offer = {
             revision: version,
-            arm,
-            priceMinor: arm === "free" ? 0 : paidPriceMinor,
+            priceMinor: 0,
             currency: "AED",
-            plan,
-            roomCount: property.roomCount,
-            monthlyPriceMinor: exampleAedRatesMinor[plan] * property.roomCount,
-            monthlyCurrency: "AED",
-            discountBasisPoints,
-            autoStart: true,
-            options: ["cancel", "discounted_month", "free_month"],
           };
           return {
             state: { ...state, offer },
-            reason: "Pilot offer and subscription options disclosed.",
+            reason:
+              "Voluntary, fee-free pilot offered without billing consent.",
           };
         },
       ),
@@ -246,12 +202,12 @@ export function createPilotModule({
           return {
             state: { ...state, participation },
             reason:
-              "Hotel signed the pilot terms, including advance subscription notice.",
+              "Hotel signed the free pilot scope only. No billing consent was given.",
           };
         },
       ),
       ...findingsActions(),
-      ...subscriptionActions(billing),
+      ...subscriptionActions(),
     },
     project({ property, data }) {
       if (property.track !== "service") return undefined;

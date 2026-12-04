@@ -463,7 +463,7 @@ test("hotel service: a live change needs the named hotel approver before it is a
   }
   state = act(state, "hotel", "service.approveChange", { changeId: "CH1" }, "hotel-a");
   assert.equal(state.hotelService!.changes.CH1.status, "approved");
-  assert.equal(state.hotelService!.changes.CH1.approvedBy, "Layla Haddad");
+  assert.equal(state.hotelService!.changes.CH1.approvedBy, "Hotel approver");
   assert.throws(
     () => act(state, "hotel", "service.applyChange", { changeId: "CH1" }, "hotel-a"),
     /cannot perform this action/,

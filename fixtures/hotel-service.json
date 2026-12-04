@@ -8,7 +8,7 @@
     "name": "Demo Hotel A",
     "profile": "Independent GCC hotel selling direct and through two OTAs. Fictional example.",
     "approver": {
-      "name": "Layla Haddad",
+      "name": "Hotel approver",
       "title": "Reservations and Revenue Manager, Demo Hotel A",
       "note": "Fictional person"
     }
@@ -32,7 +32,7 @@
     ]
   },
   "intake": {
-    "reportedBy": "Layla Haddad",
+    "reportedBy": "Hotel approver",
     "report": "The Deluxe King Book now button fails. Other rooms seem fine.",
     "roomType": "Deluxe King",
     "evidenceIds": ["A-route", "A-check-1", "A-check-2"],

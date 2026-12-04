@@ -193,7 +193,7 @@ assert.equal(state.state.hotelService, null);
 await rejected("service.approveChange", { changeId: "CH1" }, 403);
 state = await act("role.switch", { role: "hotel", hotelId: "hotel-a" });
 for (const changeId of ["CH1", "CH2", "CH3"]) state = await act("service.approveChange", { changeId });
-assert.equal(state.state.hotelService.changes.CH1.approvedBy, "Layla Haddad");
+assert.equal(state.state.hotelService.changes.CH1.approvedBy, "Hotel approver");
 await rejected("service.acknowledgeHandover", {}, 409);
 state = await act("role.switch", { role: "innmetric" });
 for (const changeId of ["CH1", "CH2", "CH3"]) state = await act("service.applyChange", { changeId });

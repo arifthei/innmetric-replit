@@ -122,9 +122,10 @@ export function exportFujairah(
       claimEligibleProperties: worksheets.filter(
         ({ savingsClaimEligible }) => savingsClaimEligible,
       ).length,
-      independentlyVerifiedProperties: worksheets.filter(
-        ({ independentlyVerified }) => independentlyVerified,
+      simulatedReviewConfirmedProperties: worksheets.filter(
+        ({ simulatedReviewConfirmed }) => simulatedReviewConfirmed,
       ).length,
+      independentlyVerifiedProperties: 0,
       netSellingCostSavingsMinor: total(
         results.flatMap(
           ({ reconciledSavingsMinor }) => reconciledSavingsMinor ?? [],
@@ -141,12 +142,13 @@ export function exportFujairah(
           ({ claimEligibleSavingsMinor }) => claimEligibleSavingsMinor ?? [],
         ),
       ),
-      independentlyVerifiedSavingsMinor: total(
+      simulatedReviewConfirmedSavingsMinor: total(
         results.flatMap(
-          ({ independentlyVerifiedSavingsMinor }) =>
-            independentlyVerifiedSavingsMinor ?? [],
+          ({ simulatedReviewConfirmedSavingsMinor }) =>
+            simulatedReviewConfirmedSavingsMinor ?? [],
         ),
       ),
+      independentlyVerifiedSavingsMinor: null,
       roomRevenueChangeMinor: total(
         results.flatMap(
           ({ reconciledRoomRevenueChangeMinor }) =>

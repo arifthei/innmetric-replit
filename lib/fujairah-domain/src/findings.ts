@@ -103,8 +103,28 @@ export function retestedRepairs(findings: readonly Finding[]) {
   });
 }
 
+const evidencePrefix = "demo-evidence-";
+
+export function hasPassedRepairAfter(
+  findings: readonly Finding[],
+  version: number,
+) {
+  return findings.some(({ proposals }) => {
+    const current = proposals.at(-1);
+    return (
+      current?.appliedAt &&
+      !current.rolledBackAt &&
+      current.retests.some(
+        ({ evidenceRef, result }) =>
+          result === "clear" &&
+          Number(evidenceRef.slice(evidencePrefix.length)) > version,
+      )
+    );
+  });
+}
+
 function evidence(version: number, at: string, result: Result): Check {
-  return { evidenceRef: `demo-evidence-${version}`, at, result };
+  return { evidenceRef: `${evidencePrefix}${version}`, at, result };
 }
 
 function findingId(raw: unknown): string {
