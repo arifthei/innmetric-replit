@@ -1,5 +1,7 @@
 # Fujairah pilot specification
 
+> Historical synthetic-demo specification. This document is not authority for the current `/fujairah/` proposal. See the [Fujairah proposal model](../../../plan.md#current-fujairah-proposal-model).
+
 ## Participation and commercial terms
 
 - **Department commitment.** Seek formal, lawful and courteous Department backing for introductions to all eligible Fujairah hotels (major chains are exempt from the mandatory requirement), access to final decision-makers and legal and operational support for reconciliation and follow-on operations. This is a partnership requirement to agree, not a claim that the Department has already granted authority. No Department funding is required for the pilot.

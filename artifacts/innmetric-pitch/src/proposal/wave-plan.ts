@@ -4,7 +4,6 @@ export const serviceDays = 45;
 export const postRepairDays = 28;
 export const pilotDefaults = {
   reconciliation: 90,
-  founderHours: 50,
   liaisonHours: 12.5,
   hotelsPerWave: proposedWaveSize,
   spacingWeeks: 4,

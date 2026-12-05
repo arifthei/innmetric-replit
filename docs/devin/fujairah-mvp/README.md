@@ -1,6 +1,6 @@
 # InnMetric x Fujairah: MVP handoff
 
-This pack records the agreed planning decisions, not a signed Department commitment or authorization to start coding. Read the [specification](MVP.md), then use the [five session prompts](SESSIONS.md) when implementation is authorized. The earlier proposal PDF and correspondence remain unchanged; the updated decisions here take precedence for the MVP.
+This is a historical planning pack for the synthetic demo, not a signed Department commitment. The [specification](MVP.md) and [session prompts](SESSIONS.md) do not define the [current Fujairah proposal model](../../../plan.md#current-fujairah-proposal-model).
 
 ## What /collab/ will do
 

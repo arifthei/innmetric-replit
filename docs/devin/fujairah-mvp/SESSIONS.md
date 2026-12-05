@@ -1,5 +1,7 @@
 # Devin session prompts
 
+> Historical synthetic-demo prompts. They do not define or authorise the [current Fujairah proposal model](../../../plan.md#current-fujairah-proposal-model).
+
 Use these prompts only after implementation is authorized. Give each session the exact base SHA for each repo it touches. Read [README.md](README.md) and [MVP.md](MVP.md) before starting. In the prompts, **demo** means `arifthei/innmetric-replit` on GitHub, not the Replit platform; **website** means `arifthei/innmetric`. Keep all output and user-facing copy in English, use synthetic data and do not deploy to production.
 
 ## 1 Domain, API and Department introductions

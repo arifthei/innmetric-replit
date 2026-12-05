@@ -37,3 +37,37 @@ test('answers separate voluntary fee-free participation, two verified gains and 
   assert.match(questions.find(({ target }) => target === 'data').answer, /Before any live access.*data processing schedule/);
   assert.doesNotMatch(JSON.stringify([sections, questions]), /required free participation|AED 530|Day 46|only to independently verified room-night/i);
 });
+
+test('fund terms distinguish accrual, custody and cash in the proposal and answer', () => {
+  const commercial = sections.find(({ id }) => id === 'commercial');
+  const fund = questions.find(({ title }) => title.includes('collected funds'));
+  for (const copy of [JSON.stringify(commercial), fund.answer]) {
+    assert.match(copy, /no accrual or transfer during the fee-free pilot/i);
+    assert.match(copy, /first paid month.*cleared InnMetric service and performance fee receipts/);
+    assert.match(copy, /track accrued sums separately.*Do not transfer, spend or count them as fund cash/);
+    assert.match(copy, /final treatment if custody never opens: TBD/);
+  }
+  assert.match(JSON.stringify(commercial), /Legal options annex.*Department account.*Neutral custodian/s);
+});
+
+test('only a Department request can trigger external review without blocking the pilot', () => {
+  const verification = sections.find(({ id }) => id === 'verification');
+  const review = questions.find(({ target }) => target === 'verification');
+  for (const copy of [JSON.stringify(verification), review.answer]) {
+    assert.match(copy, /only if the Department requests one and scope, cost and a non-Department payer are agreed/);
+  }
+  assert.match(JSON.stringify(verification), /the pilot and reconciliation may proceed/);
+  assert.match(review.answer, /No independent reproduction means no performance fee/);
+});
+
+test('annexes distinguish unconfirmed live evidence and data terms from synthetic examples', () => {
+  const implementation = sections.find(({ id }) => id === 'implementation');
+  const data = sections.find(({ id }) => id === 'data');
+  assert.match(JSON.stringify(implementation), /Evidence annex.*Publishable sources and references: TBD.*not proof of prior results/);
+  assert.match(JSON.stringify(data), /Data annex.*Hosting and incident response.*notification deadline: TBD/);
+});
+
+test('KPIs include outside-control sales, recovered bookings and approved fund cash movements', () => {
+  const kpis = sections.find(({ id }) => id === 'kpis');
+  assert.match(JSON.stringify(kpis), /Outside-control sales share.*Recovered bookings.*AED transferred to the fund.*AED paid to eligible local suppliers/);
+});
