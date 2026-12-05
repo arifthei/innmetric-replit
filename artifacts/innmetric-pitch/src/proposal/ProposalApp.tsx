@@ -19,12 +19,13 @@ function Calculator() {
     { key: 'hotels', label: 'Eligible hotels', max: 100, step: 1, format: String },
     { key: 'takeUp', label: 'Subscription take-up', max: 100, step: 1, format: (n) => `${n}%` },
     { key: 'monthlyFee', label: 'Average monthly subscription', max: 10000, step: 50, format: aed },
-    { key: 'collection', label: 'Invoiced income collected', max: 100, step: 1, format: (n) => `${n}%` },
-    { key: 'poolShare', label: 'Share of collected income to pool', max: 100, step: 1, format: (n) => `${n}%` },
+    { key: 'collection', label: 'Service invoices collected', max: 100, step: 1, format: (n) => `${n}%` },
+    { key: 'performanceReceipts', label: 'Cleared performance fee receipts', max: 100000, step: 50, format: aed },
+    { key: 'poolShare', label: 'Fund share of cleared receipts', max: 100, step: 1, format: (n) => `${n}%` },
   ];
 
   return <>
-    <div className="proposal-notice"><span className="status-dot" /> Illustrative inputs only. Owner: InnMetric commercial lead for subscription inputs; Department finance and InnMetric finance for fund inputs; Department sponsor and programme lead for pilot size. Actual values: TBD.</div>
+    <div className="proposal-notice"><span className="status-dot" /> Fictional inputs only. Owner: InnMetric commercial lead to confirm fee and receipt assumptions; InnMetric finance and Department finance to confirm the fund share. Actual values: TBD.</div>
     <div className="calculator-layout">
       <div className="calculator-inputs">
         <div className="card-heading"><h3>Set the scenario</h3><button className="text-button" onClick={() => setInput({ ...exampleScenario })}><RotateCcw size={14} /> Reset example</button></div>
@@ -33,26 +34,23 @@ function Calculator() {
           <input id={`scenario-${control.key}`} type="range" min="0" max={control.max} step={control.step} value={input[control.key]} onChange={(event) => update(control.key, event.target.value, control.max)} />
           <div className="range-ends" aria-hidden="true"><span>{control.format(0)}</span><span>{control.format(control.max)}</span></div>
         </div>)}
-        <fieldset className="threshold-fields"><legend>Both example start thresholds must be met</legend>
-          <label htmlFor="min-hotels">Minimum paying hotels<input id="min-hotels" type="number" min="0" max="100" step="1" value={input.minHotels} onChange={(event) => update('minHotels', event.target.value, 100)} /></label>
-          <label htmlFor="min-collected">Minimum monthly collected · AED<input id="min-collected" type="number" min="0" max="1000000" step="1" value={input.minCollected} onChange={(event) => update('minCollected', event.target.value, 1000000)} /></label>
-        </fieldset>
       </div>
       <div className="scenario-result" aria-live="polite" aria-atomic="true">
-        <span className="eyebrow">Phase 2 · monthly illustration</span>
-        <p className="result-label">Potential supplier pool</p><p className="result-total" data-testid="pool-result">{aed(result.pool)}</p>
-        <p className="result-description">From InnMetric’s collected subscription income. Not an extra hotel payment.</p>
-        <div className={`threshold-status ${result.thresholdMet ? 'met' : ''}`}><span className="status-dot" />{result.thresholdMet ? 'Both example thresholds met' : 'Example thresholds not met: no contribution'}</div>
+        <span className="eyebrow">Paid service · monthly illustration</span>
+        <p className="result-label">Illustrative fund accrual</p><p className="result-total" data-testid="pool-result">{aed(result.accrual)}</p>
+        <p className="result-description">An allocation from InnMetric’s own cleared receipts. It is not cash in the fund or an extra hotel payment.</p>
         <dl className="result-breakdown">
           <div><dt>Paying hotels <small>rounded down</small></dt><dd>{result.payingHotels}</dd></div>
-          <div><dt>Monthly invoiced</dt><dd>{aed(result.invoiced)}</dd></div>
-          <div><dt>Monthly collected</dt><dd>{aed(result.collected)}</dd></div>
-          <div><dt>InnMetric income after contribution <small>before costs and tax</small></dt><dd>{aed(result.retained)}</dd></div>
+          <div><dt>Service fees invoiced</dt><dd>{aed(result.invoiced)}</dd></div>
+          <div><dt>Cleared service fees</dt><dd>{aed(result.serviceReceipts)}</dd></div>
+          <div><dt>Cleared performance fees</dt><dd>{aed(input.performanceReceipts)}</dd></div>
+          <div><dt>Total cleared receipts</dt><dd>{aed(result.collected)}</dd></div>
+          <div><dt>InnMetric receipts after accrual <small>before costs and tax</small></dt><dd>{aed(result.retained)}</dd></div>
         </dl>
-        <div className="pilot-zero"><span>Pilot pool balance & transfers</span><strong>AED 0</strong><small>Always. This illustration applies only to a separately approved phase 2.</small></div>
+        <div className="pilot-zero"><span>Free pilot accrual and transfers</span><strong>AED 0</strong><small>Proposed first accrual: the first paid month. Transfer only after custody approval.</small></div>
       </div>
     </div>
-    <div className="method-note"><strong>Calculation</strong><p>Paying hotels = floor(hotels × take-up). Collected = paying hotels × monthly fee × collection rate. Pool = collected × pool share only when both thresholds are met; otherwise AED 0.</p><p>Subscription-income basis only. No performance fees, supplier payments, taxes or delivery costs are modelled. Department approval, cleared receipts and agreed instalments are still required.</p></div>
+    <div className="method-note"><strong>Calculation</strong><p>Round down the paying hotel count. Multiply it by the monthly fee and collection rate for cleared service receipts. Add cleared performance receipts and apply the fund share.</p><p>Enter only performance fees actually received in the scenario, not invoiced fees or the underlying hotel gains. This illustration does not set funding thresholds or model transfers, supplier payments, taxes or delivery costs.</p></div>
   </>;
 }
 
@@ -122,14 +120,14 @@ export function ProposalApp() {
     </header>
     <div className="proposal-body">
       <aside className="proposal-sidebar">
-        <div className="sidebar-title"><span className="eyebrow">Project proposal</span><p>Fujairah<br />Tourism & Antiquities</p></div>
+        <div className="sidebar-title"><span className="eyebrow">InnMetric proposal to</span><p>Fujairah<br />Tourism & Antiquities</p></div>
         <nav aria-label="Proposal sections"><div ref={tabList} className="proposal-tabs" role="tablist" aria-label="Proposal sections" aria-orientation="vertical">
           {sections.map((section, i) => <div className="nav-item" key={section.id}>
             {(i === 0 || section.group !== sections[i - 1].group) && <p className="nav-group">{section.group}</p>}
             <button id={`tab-${section.id}`} ref={(element) => { tabRefs.current[i] = element; }} role="tab" aria-selected={active === section.id} aria-controls={`panel-${section.id}`} tabIndex={active === section.id ? 0 : -1} onKeyDown={(event) => onTabKey(event, i)} onClick={() => navigate(section.id)}><span className="nav-number">{String(i + 1).padStart(2, '0')}</span><span>{section.label}</span>{active === section.id && <ArrowUpRight size={14} />}</button>
           </div>)}
         </div></nav>
-        <a className="demo-link" href="/collab/" target="_blank" rel="noreferrer">Open synthetic walkthrough <ArrowUpRight size={14} /></a>
+        <a className="demo-link" href="/collab/" target="_blank" rel="noreferrer">Synthetic walkthrough (not proposal terms) <ArrowUpRight size={14} /></a>
       </aside>
       <main id="proposal-content" className="proposal-main" tabIndex={-1}>
         <div className="document-line"><span>INNMETRIC PROPOSAL TO THE DEPARTMENT</span><span>Proposal · for discussion</span></div>

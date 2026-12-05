@@ -26,5 +26,12 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     console.log(`Q&A at ${width} px: all ${overflow.length} expanded rows fit without horizontal overflow.`);
     await evaluate("document.querySelector('#tab-calculator').click()");
     await waitFor("document.querySelector('#panel-calculator:not([hidden]) .proposal-notice')?.innerText.includes('Owner: InnMetric commercial lead')", "visible calculator owner roles");
+    assert.equal(await evaluate("Boolean(document.querySelector('#calculator-pilot-founderHours, #min-hotels, #min-collected'))"), false);
+    await evaluate(`(() => {
+      const input = document.querySelector('#scenario-performanceReceipts');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '500');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await waitFor("document.querySelector('[data-testid=pool-result]')?.textContent === 'AED 1,050'", "performance receipts added to fund accrual");
   }
 });

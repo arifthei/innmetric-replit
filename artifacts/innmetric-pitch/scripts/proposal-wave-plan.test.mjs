@@ -37,7 +37,7 @@ test('hotels per wave changes the schedule and keeps a partial final wave', () =
 
 test('pilot planning uses the proposed defaults and calculates the final dates', () => {
   assert.deepEqual(pilotDefaults, {
-    reconciliation: 90, founderHours: 50, liaisonHours: 12.5, hotelsPerWave: 5, spacingWeeks: 4, repairDay: 20,
+    reconciliation: 90, liaisonHours: 12.5, hotelsPerWave: 5, spacingWeeks: 4, repairDay: 20,
   });
   const { waves, serviceClose, recordsDue } = pilotSchedule(pilotDefaults);
   assert.deepEqual({ waves, serviceClose, recordsDue }, { waves: 4, serviceClose: 129, recordsDue: 139 });

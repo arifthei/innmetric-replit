@@ -14,6 +14,15 @@ The sections below preserve the source documents verbatim. Statements about prop
 - Final outcomes require the department, beneficiary hotel and InnMetric together.
 - All demonstration data and financial actions are synthetic. Commercial services remain separate from programme funds.
 
+### Current Fujairah proposal model
+
+The policies and historical demo records above and below do not define `/fujairah/`. The [proposal terms](artifacts/innmetric-pitch/src/proposal/content.ts) are the current proposal specification. They do not change the synthetic demo or authorise any real billing, live data access or transfers.
+
+- Eligible hotels opt in to a single fee-free pilot. The Department introduces willing hotels and contributes AED 0. Paid service requires evidence review, completion of the free period and the hotel's separate written acceptance.
+- Separate selling-cost savings from attributable revenue gain. Use the same months in the prior year, match cost exposure and adjust revenue for market movement. Do not double count. Only the Department can request an external reviewer. Agree scope, cost and a non-Department payer first. No independent reproduction means no performance fee on that claim.
+- The proposed fund accrues from both cleared InnMetric fee streams starting in the first paid month. Keep accruals separate from cash remitted to approved custody after the pilot. Confirm the contribution agreement and disposition if custody never opens before accrual begins.
+- Use signed hotel permissions and the data annex before live access. Report outside-control sales, recovered bookings and fund cash outcomes alongside existing measures. Unconfirmed terms and publishable evidence are TBD with their responsible roles.
+
 ## Source index
 
 1. [.local/tasks/innmetric-demo.md](#source-1)

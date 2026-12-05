@@ -8,7 +8,6 @@ const controls: {
   key: keyof PilotInput; label: string; owner: string; min: number; max: number; step: number; unit: string; dateInput?: boolean;
 }[] = [
   { key: 'reconciliation', label: 'Revenue reconciliation threshold', owner: 'InnMetric (operations)', min: 0, max: 100, step: 1, unit: '%' },
-  { key: 'founderHours', label: 'Founder hours per wave', owner: 'InnMetric (founder)', min: 0, max: 100, step: 1, unit: ' h' },
   { key: 'liaisonHours', label: 'Scheduled Department liaison hours', owner: 'the Department', min: 0, max: 25, step: 0.5, unit: ' h' },
   { key: 'hotelsPerWave', label: 'Hotels per wave', owner: 'InnMetric, with the Department', min: 1, max: pilotHotels, step: 1, unit: '', dateInput: true },
   { key: 'spacingWeeks', label: 'Weeks between wave starts', owner: 'InnMetric (operations)', min: 4, max: 6, step: 1, unit: '', dateInput: true },
