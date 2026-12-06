@@ -27,7 +27,7 @@ export const sections: Section[] = [
   {
     id: 'roadmap', label: 'Roadmap', group: 'The programme', eyebrow: 'Preliminary proposal',
     title: 'Which booking failures should Fujairah fix across hotels?',
-    summary: "InnMetric proposes a voluntary pilot of nine to ten months with four to five Fujairah hotels. Each hotel's first 45 days are free. The Department pays AED 0 and is asked for a liaison, a finance contact and introductions to willing hotels. This is a preliminary proposal for discussion; nothing in it is signed or binding.",
+    summary: "InnMetric proposes a voluntary programme with four to five Fujairah hotels. Each hotel starts with a 45-day pilot, free of charge, covering the diagnosis and the repairs. Hotels that continue move to a paid service measured monthly for six months; the programme runs nine to ten months to the Department's closeout decision. The Department pays AED 0 and is asked for a liaison, a finance contact and introductions to willing hotels. This is a preliminary proposal for discussion; nothing in it is signed or binding.",
     cards: [
       { title: 'What we ask of the Department', bullets: ['Name a liaison and a finance contact. Agree who may introduce volunteer hotels.', 'Share monthly hotel occupancy and revenue statistics for Fujairah, if collected, as the market series.', 'Carry out the independent review through its own team or a government body it names.', 'Hold the local supplier fund in a separate Department account. Advise InnMetric on registering its contracting entity and licence in Fujairah.'] },
       { title: 'When management would decide', bullets: ['At the midpoint review after the third measurement month of the last hotel. At closeout, four weeks after the last hotel finishes.'] },
@@ -56,7 +56,7 @@ export const sections: Section[] = [
   {
     id: 'timeline', label: 'Timeline', group: 'The programme', eyebrow: '03 / Schedule',
     title: "Free 45 days. Then six months of measurement.",
-    summary: "The pilot runs nine to ten months from the Department's written approval to its closeout decision. Hotels start at different dates within these windows.",
+    summary: "The programme runs nine to ten months from the Department's written approval to its closeout decision. Each hotel's pilot is its first 45 days. Hotels start at different dates within these windows.",
     table: { title: 'From signature to decision', headers: ['When', 'Work', 'Exit condition'], rows: [
       ['Weeks 1 to 4', 'Mobilise', 'Protocol approved; signed scope and access permission for each hotel.'],
       ['Days 1 to 45 per hotel', 'Baseline, diagnosis and approved repairs, free of charge', 'Retest passed or change rolled back. No charge for this period.'],

@@ -1,9 +1,9 @@
-export const pilotHotels = 20;
-export const proposedWaveSize = 5;
+export const pilotHotels = 5;
+export const proposedWaveSize = 3;
 export const serviceDays = 45;
 export const postRepairDays = 28;
 export const pilotDefaults = {
-  reconciliation: 90,
+  reconciliation: 95,
   liaisonHours: 12.5,
   hotelsPerWave: proposedWaveSize,
   spacingWeeks: 4,
