@@ -22,7 +22,7 @@ export function PilotControls({ input, onChange, scope }: { input: PilotInput; o
     const value = `${input[key]}${unit}`;
     return <div className="range-field" key={key}>
       <label htmlFor={id}>{label}<output htmlFor={id} aria-hidden="true">{value}</output></label>
-      <small id={`${id}-owner`} className="range-owner">Fictional input. Actual value: TBD, confirmed by {owner}.</small>
+      <small id={`${id}-owner`} className="range-owner">Fictional input. Actual value agreed by {owner} at mobilisation.</small>
       <input id={id} type="range" min={min} max={max} step={step} value={input[key]} aria-valuetext={value} aria-describedby={`${id}-owner`} onChange={(event) => onChange(key, event.currentTarget.valueAsNumber)} />
       <div className="range-ends" aria-hidden="true"><span>{min}{unit}</span><span>{max}{unit}</span></div>
     </div>;
@@ -38,7 +38,7 @@ export function PilotScenario({ schedule, onReset, children }: { schedule: Retur
       </div>
       <div className="scenario-result">
         <span className="eyebrow">Pilot · programme schedule</span>
-        <p className="result-description">In this fictional schedule, Day 1 is the first signature. Wave size, spacing and repair day set the example dates for {pilotHotels} hotels. Actual scope and dates: TBD, confirmed by the programme lead and the Department sponsor.</p>
+        <p className="result-description">In this fictional schedule, Day 1 is the first signature. Wave size, spacing and repair day set the example dates for {pilotHotels} hotels. Actual scope and dates are agreed with the Department at mobilisation.</p>
         <dl className="result-breakdown" aria-live="polite" aria-atomic="true">
           <div><dt>Waves</dt><dd>{schedule.waves}</dd></div>
           <div><dt>Last service day</dt><dd>Day {schedule.serviceClose}</dd></div>
