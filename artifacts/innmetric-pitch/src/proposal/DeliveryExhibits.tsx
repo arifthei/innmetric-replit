@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { approvedExampleText, evidenceOptions, formatAed, calculateScenario, exampleScenario } from './calculator';
-import { lateJoinerWindow, postPilotMilestones, programmeDays, programmePhases } from './wave-plan';
+import { approvedExampleText } from './calculator';
+import { deepWorkCapacity, lateJoinerWindow, postPilotMilestones, programmeDays, programmePhases } from './wave-plan';
 import './exhibits.css';
 
 export function WaveCalendar() {
@@ -10,7 +10,14 @@ export function WaveCalendar() {
   return <>
     <figure className="delivery-exhibit">
       <figcaption><span className="eyebrow">Proposed common 45-day calendar</span><h2>One shared programme window from Day 1 to Day 45</h2></figcaption>
-      <p>Day 1 is the Department’s agreed operational start. Day {programmeDays} closes InnMetric’s common free labour commitment across Fujairah hotels. Wide outreach has no pre-announced hotel quota, while each hotel’s own written permission controls data access and repairs. The Department may adjust priorities and timing by agreement.</p>
+      <p>The Department gives the go-ahead on Day 0. Introductions, short reviews and deeper work overlap in the same free programme.</p>
+      <div className="programme-chart" aria-hidden="true">
+        {programmePhases.map(({ id, startDay, endDay, title }) => <div className="programme-chart-row" key={id}>
+          <span>{title}</span>
+          <div className="programme-chart-track"><i style={{ gridColumn: `${startDay + 1} / ${endDay + 2}` }} /></div>
+        </div>)}
+        <div className="programme-chart-row"><span /><div className="programme-chart-axis"><span>Day 0</span><span>Day 45</span></div></div>
+      </div>
       <div className="proposal-table-wrap" tabIndex={0} role="region" aria-label="Common 45-day programme phases">
         <table><caption>Proposed 45-day timing (adjustable by agreement)</caption>
           <thead><tr><th scope="col">Proposed days</th><th scope="col">Focus</th><th scope="col">What happens</th><th scope="col">Decision point</th></tr></thead>
@@ -31,13 +38,13 @@ export function WaveCalendar() {
         <div><dt>Remaining free days</dt><dd>{windowInfo.remainingFreeDays} {windowInfo.remainingFreeDays === 1 ? 'day' : 'days'}</dd></div>
         <div><dt>Automatic paid start</dt><dd>None</dd></div>
       </dl>
-      <p className="plan-result" aria-live="polite"><strong>Phase:</strong> {windowInfo.phase}. <strong>Scope within remaining free days:</strong> {windowInfo.expectedScope} Any paid service after Day {programmeDays} requires the hotel’s separate written choice.</p>
-      <p>Optional planning illustration (not a quota or cap): four to five intensive repair cases may run in parallel alongside introductory reviews for other participating hotels. A hotel showing no need for repairs may still receive a short review.</p>
+      <p className="plan-result" aria-live="polite"><strong>Active work:</strong> {windowInfo.phase}. <strong>Scope within remaining free days:</strong> {windowInfo.expectedScope} Any paid service after Day {programmeDays} requires the hotel’s separate written choice.</p>
+      <p>Up to {deepWorkCapacity} hotels can receive deeper work at the same time. Further requests join a queue as capacity frees up or continue after Day 45 by agreement. There is no participation or short-review quota.</p>
     </figure>
 
     <figure className="delivery-exhibit">
       <figcaption><span className="eyebrow">Separate post-pilot timeline</span><h2>Conditional paid continuation after Day 45</h2></figcaption>
-      <p>Paid continuation sits on a separate timeline from the common 45-day free programme. An early observation or Day 45 outreach report cannot become a final financial result. First eligible paid month, partial-month policy, independent approval timing and paid closeout remain conditional until agreed.</p>
+      <p>Only hotels that accept a paid service in writing continue. An early observation or a Day 45 outreach report is not a final financial result.</p>
       <div className="proposal-table-wrap" tabIndex={0} role="region" aria-label="Post-pilot continuation milestones">
         <table><caption>Separate post-pilot continuation (conditional)</caption>
           <thead><tr><th scope="col">Milestone</th><th scope="col">Timing</th><th scope="col">Status</th><th scope="col">Condition</th></tr></thead>
@@ -49,19 +56,17 @@ export function WaveCalendar() {
 }
 
 export function EvidencePack() {
-  const example = calculateScenario({ ...exampleScenario, evidence: 'pending', subscriptionClearedMinor: 0 });
   return <figure className="delivery-exhibit">
-    <figcaption><span className="eyebrow">Synthetic capacity illustration · not a quota</span><h2>What management receives at the Day 45 readout</h2></figcaption>
-    <p>Optional planning illustration with five consenting hotels (not a participation cap): four supplied usable baselines, three had a mobile booking link that dropped guest dates, two approved repairs that passed repeat checks and one is awaiting its vendor.</p>
+    <figcaption><span className="eyebrow">Synthetic illustration</span><h2>What management receives at the Day 45 readout</h2></figcaption>
+    <p>Example: five hotels received short reviews. Four supplied usable baselines for deeper work, three had a mobile booking link that dropped guest dates, two approved repairs that passed retests and one is awaiting its vendor.</p>
     <dl className="evidence-values">
       <div><dt>Retests passed</dt><dd>2 of 3 faults</dd></div>
-      <div><dt>Illustrative attributable revenue gain</dt><dd>{formatAed(example.gainMinor ?? 0)}</dd></div>
-      <div><dt>Evidence status</dt><dd>Reconciled · review pending</dd></div>
     </dl>
-    <p>Fictional worksheet for one paid month: net room revenue of AED 900,000 against AED 850,000 in the same month last year, with the Fujairah market up 2%, gives a baseline of AED 867,000. {evidenceOptions.pending}. The outstanding step is for the independent reviewer to reproduce the gain.</p>
-    <p>{approvedExampleText}</p>
     <p><strong>Commission savings illustration (0% InnMetric fee):</strong> with purpose-specific consent, 15% prior comparable commission on AED 200,000 of comparable sales equals AED 30,000 expected vs AED 26,000 actual commission, leaving AED 4,000 to substantiate with hotel finance and OTA invoices at 0% fee. Missing permission or records display “not available”.</p>
     <p><strong>Decision invitation at readout:</strong> decide which recurring fixes to share across Fujairah hotels, set follow-up priorities for open vendor items and confirm next steps after Day 45.</p>
-    <p>The readout pack separates reach, services delivered and any later financial results, includes negative and missing-data cases and keeps cross-hotel figures aggregate unless specifically authorised.</p>
+    <p>The readout separately counts reach and work delivered. Include declined and unavailable cases with reasons, missing data and negative findings. Cross-hotel figures stay aggregate unless the hotel authorises disclosure in writing.</p>
+    <h2>What a later paid outcome report can show</h2>
+    <p>Fictional paid-quarter example: in one month, AED 900,000 in net room revenue against AED 850,000 in the previous complete month (same season and event status), with the market up 2%, gives an adjusted baseline of AED 867,000. Suppose the other two eligible months net to zero: the cumulative gain is AED 33,000. If required review is pending, this remains an Evidenced result and the fee waits.</p>
+    <p>{approvedExampleText}</p>
   </figure>;
 }

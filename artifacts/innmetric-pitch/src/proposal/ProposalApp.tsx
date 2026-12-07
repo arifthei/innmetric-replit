@@ -1,10 +1,21 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Printer } from 'lucide-react';
-import { questions, sections, type SectionId } from './content';
+import { questions, sections, type ProposalTable, type SectionId } from './content';
 import { EvidencePack, WaveCalendar } from './DeliveryExhibits';
 import { PilotScenario } from './PilotScenario';
 
 const questionId = (index: number) => `question-${index + 1}`;
+function ProposalDataTable({ table }: { table: ProposalTable }) {
+  return <div className="proposal-table-wrap" role="region" aria-label={table.title} tabIndex={0}>
+    <table><caption>{table.title}</caption><thead><tr>{table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <tbody>{table.rows.map(([label, ...cells], rowIndex) => {
+        const link = table.rowLinks?.[rowIndex];
+        return <tr key={label}><th scope="row">{link ? <a href={link}>{label}</a> : label}</th>{cells.map((cell, i) => <td key={i}>{cell}</td>)}</tr>;
+      })}</tbody>
+    </table>
+  </div>;
+}
+
 const getDestination = (): { section: SectionId; question: number } => {
   const hash = window.location.hash.slice(1);
   const question = questions.findIndex((_, index) => hash === questionId(index));
@@ -105,11 +116,12 @@ export function ProposalApp() {
             </div>
             <div className="section-divider"><span>Department decisions and offer</span><ArrowDown size={15} /></div>
           </>}
-          {section.table && <div className="proposal-table-wrap" role="region" aria-label={section.table.title} tabIndex={0}><table><caption>{section.table.title}</caption><thead><tr>{section.table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>}
+          {section.table && <ProposalDataTable table={section.table} />}
           {section.cards && <div className={`proposal-cards ${section.id === 'roadmap' ? 'roadmap-cards' : ''}`}>{section.cards.map((card) => <article className="proposal-card" key={card.title}>{card.label && <span className="card-label">{card.label}</span>}<h2>{card.title}</h2><ul>{card.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></article>)}</div>}
           {section.note && <div className="method-note"><strong>{section.id === 'roadmap' ? 'Shape the launch timetable' : 'Boundary / to confirm'}</strong><p>{section.note}</p></div>}
           {section.id === 'timeline' && <WaveCalendar />}
           {section.id === 'implementation' && <EvidencePack />}
+          {section.tables?.map((table) => <ProposalDataTable key={table.title} table={table} />)}
           {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details id={questionId(i)} key={question.title} open={i === 0}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true" /></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
           {section.id === 'calculator' && <PilotScenario />}
         </section>)}

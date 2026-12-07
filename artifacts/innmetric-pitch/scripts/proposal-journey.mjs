@@ -7,7 +7,8 @@ const base = new URL(process.env.DEMO_WEB_URL ?? "http://localhost:4174/fujairah
 const rows = "[aria-labelledby=tab-questions]:not([hidden]) details";
 const evidenceDir = process.env.PROPOSAL_EVIDENCE_DIR;
 const tabs = ["roadmap", "implementation", "timeline", "team", "commercial", "data", "measurement", "verification", "kpis", "benefits", "questions", "calculator"];
-const answerTargets = ["team", "team", "commercial", "verification", "commercial", "implementation", "data", "kpis"];
+const answerTargets = ["team", "commercial", "measurement", "commercial", "implementation", "team", "data", "kpis"];
+const answerTopics = [/commitments/, /revenue model.*verified savings/, /financial savings.*independently verified/, /framework.*collected funds/, /another tourism destination/, /without a financial commitment/, /hotel and customer data/, /outcomes and KPIs/];
 const setControl = (id, value) => `(() => {
   const control = document.getElementById(${JSON.stringify(id)});
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(control), 'value').set.call(control, ${JSON.stringify(value)});
@@ -55,13 +56,21 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "End" });
       await waitFor("document.activeElement.id === 'tab-calculator' && location.hash === '#calculator'", "End-key navigation");
       await openHash("timeline", "timeline");
+      const windows = await evaluate("[...document.querySelectorAll('#panel-timeline .delivery-exhibit:first-of-type table tbody th')].map(cell => cell.textContent)");
+      assert.deepEqual(windows, ["Day 0", "Days 1 to 10", "Days 5 to 35", "Days 10 to 40", "Day 45"]);
       await evaluate(setControl("timeline-join-day", "40"));
       await waitFor("document.querySelector('[data-testid=late-joiner-summary]').innerText.includes('6 days')", "Day 40 has six free days");
       const timing = await evaluate("[...document.querySelectorAll('[data-testid=late-joiner-summary] dd')].map(element => element.innerText)");
       assert.deepEqual(timing, ["Day 40", "Day 45", "6 days", "None"]);
+      if (width !== 375) {
+        await evaluate("document.querySelector('.programme-chart').scrollIntoView({ block: 'center' })");
+        await screenshot(`timeline-${width}`);
+      }
+      await openHash("kpis", "kpis");
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('#panel-kpis table tbody')].map(table => table.rows.length)"), [6, 7]);
       if (width === 1280) {
-        await evaluate("document.querySelector('[data-testid=late-joiner-summary]').scrollIntoView({ block: 'center' })");
-        await screenshot("timeline-1280");
+        await evaluate("document.querySelector('#panel-kpis table').scrollIntoView({ block: 'start' })");
+        await screenshot("kpis-1280");
       }
       await openHash("roadmap", "roadmap");
       const metricOverflow = await evaluate("[...document.querySelectorAll('.pilot-metrics > div')].map(card => card.scrollWidth - card.clientWidth)");
@@ -71,11 +80,12 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
 
       const overflow = await evaluate(`[...document.querySelectorAll(${JSON.stringify(rows)})].map(row => {
         if (!row.open) row.querySelector("summary").click();
-        return { open: row.open, pixels: row.scrollWidth - row.clientWidth };
+        return { open: row.open, pixels: row.scrollWidth - row.clientWidth, topic: row.querySelector("summary").textContent };
       })`);
       assert.equal(overflow.length, 8);
-      for (const [index, row] of overflow.entries()) {
+      for (const [index, { topic, ...row }] of overflow.entries()) {
         assert.deepEqual(row, { open: true, pixels: 0 }, `Q&A row ${index + 1} at ${width} px`);
+        assert.match(topic, answerTopics[index]);
       }
       for (const [i, target] of answerTargets.entries()) {
         const hash = `question-${i + 1}`;
@@ -148,9 +158,10 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
         const answers = [...document.querySelectorAll('.question-answer')];
         return [panels.filter(el => el.getBoundingClientRect().height > 0).length,
           answers.filter(el => el.querySelector('p').getBoundingClientRect().height > 0).length,
-          document.querySelector('.proposal-sidebar').getBoundingClientRect().height];
+          document.querySelector('.proposal-sidebar').getBoundingClientRect().height,
+          ...[...document.querySelectorAll('#panel-kpis table tbody, #panel-implementation table a')].map(el => el.getBoundingClientRect().height > 0)];
       })()`);
-      assert.deepEqual(print, [12, 8, 0], `print includes all panels and answers, without navigation, at ${width} px`);
+      assert.deepEqual(print, [12, 8, 0, ...Array(13).fill(true)], `print includes all panels, answers, KPI tables and linked evidence, without navigation, at ${width} px`);
       const { data } = await send("Page.printToPDF", { preferCSSPageSize: true });
       assert.ok(data.startsWith("JVBER"), "Chromium returned a PDF");
       if (evidenceDir) await writeFile(join(evidenceDir, `proposal-print-${width}.pdf`), Buffer.from(data, "base64"));

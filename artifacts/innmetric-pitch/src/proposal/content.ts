@@ -1,24 +1,30 @@
 import { approvedExampleText, subscriptionPriceText } from './calculator.ts';
+import { buildingBlockEvidence } from './evidence.ts';
+import { deepWorkCapacity, programmeDays } from './wave-plan.ts';
 
 export type SectionId = 'roadmap' | 'implementation' | 'timeline' | 'team' | 'commercial' | 'data' | 'measurement' | 'verification' | 'kpis' | 'benefits' | 'questions' | 'calculator';
 export interface Card { label?: string; title: string; bullets: string[] }
-export interface ProposalTable { title: string; headers: string[]; rows: string[][] }
+export interface ProposalTable { title: string; headers: string[]; rows: string[][]; rowLinks?: readonly string[] }
 export interface Section {
   id: SectionId; label: string; group: string; eyebrow: string; title: string; summary: string;
-  cards?: Card[]; table?: ProposalTable; note?: string;
+  cards?: Card[]; table?: ProposalTable; tables?: ProposalTable[]; note?: string;
 }
 
-export const freeDays = 45;
-export const paidService = "InnMetric takes 0% of verified commission savings. After the free programme, hotels may choose a subscription, an optional revenue optimisation service or both. InnMetric sets aside 10% of collected subscription fees for the proposed Department fund. For a hotel that chooses revenue optimisation, the performance fee is 10% of verified additional room revenue attributable to the agreed work. Half of the collected performance fee goes to the fund.";
-export const paidServiceTerms = `${subscriptionPriceText} RevOps is not included; no separate fixed RevOps-only charge has been provided.`;
-export const supplierFund = "The proposed fund comes from InnMetric's own cleared ex-VAT receipts: 10% of collected subscription fees and 50% of collected RevOps performance fees. Neither percentage is applied to the same receipt. Hotel tax, supplier invoice value and commission savings are excluded. Hotels pay nothing extra and the Department contributes AED 0.";
-export const supplierFundTerms = "Holder: the Department, in a separate account. A neutral custodian is a fallback only if the Department cannot hold the account. Permanent non-opening disposition and fixed-fee-only transfer review are flagged for agreement.";
-const proposedFundAccrual = "Nothing accrues during the common 45-day free programme. From a hotel's first paid month InnMetric records 10% of cleared ex-VAT subscription receipts and 50% of cleared ex-VAT RevOps performance fees in a separate ledger. A refund or credit adjusts the ledger at the original stream's share (10% for subscription; 50% for RevOps).";
-const pendingFundCustody = "Until the Department's fund account opens, ledger allocations stay separate from cash. They are not spent or counted as fund cash and are released only on the Department's written instruction.";
+export const freeDays = programmeDays;
+export const paidService = "InnMetric takes 0% of verified commission savings. After the free programme, hotels may choose a subscription, revenue optimisation (RevOps), both or neither. The RevOps performance fee is an uncapped 10% of eligible additional room revenue attributable to the agreed work.";
+export const paidServiceTerms = `${subscriptionPriceText} Subscription is invoiced monthly in advance and excludes RevOps.`;
+export const supplierFund = "InnMetric allocates 10% of each collected subscription, RevOps-only onboarding and RevOps performance fee to the proposed fund. Only cleared ex-VAT receipts count, net of credits and refunds. Savings, government taxes and supplier invoices are excluded. Hotels pay nothing extra and the Department contributes AED 0.";
+export const supplierFundTerms = "The proposed holder is the Department, in a separate account. A neutral custodian such as a bank or trust is a fallback only if the Department cannot hold the account.";
+const proposedFundAccrual = "Ledger allocation is recorded when payment clears, not when invoiced. Credits and refunds reduce the allocation at the same 10% rate. Nothing accrues during the free pilot.";
+const pendingFundCustody = "Ledger allocations are not spendable cash. If no authorised account opens within 12 months of the first allocation, the proposed fallback is for InnMetric to pay eligible local supplier invoices for work chosen by the hotels and report every payment quarterly. This requires written agreement on the rules; neither InnMetric nor its partners can receive payment through this route. The Department’s legal and finance teams may direct otherwise in writing.";
 const fundDecisionOwner = "Once the account is open InnMetric transfers the cleared balance, then pays each quarter within 30 days of quarter end with a fund statement by hotel size band and fee stream.";
 const reviewerPolicy = "InnMetric asks the Department to carry out the independent review through its own team or a government body it names. If the Department prefers an external reviewer, InnMetric pays the fee and the scope is agreed in writing first.";
-const revenueFormula = "Extra room revenue = net room revenue for the month less the baseline × (1 + Fujairah market change). The baseline is the same month of the prior year; the previous month is used only if the hotel has no prior-year record and both months fall in the same season (October to April or May to September). Net room revenue excludes VAT and taxes or fees collected for government.";
-const savingsDefinition = "Commission savings are verified reductions in OTA selling costs compared with prior comparable months or years, reconciled between hotel finance statements, OTA invoices, eligible sales and actual commission. InnMetric takes 0% of verified commission savings.";
+const revenueFormula = "Monthly revenue gain = net room revenue − baseline revenue × (1 + Fujairah market change). Net room revenue excludes VAT and government taxes and fees. Use the previous complete month if season and event status match. Otherwise use the same month or event period last year. An alternative is to exclude event days from both sides if that produces a fair comparison. Adjust either baseline for the Fujairah market change over the matching periods.";
+const savingsDefinition = "Saving = c × S − C for each OTA channel. c is its baseline commission rate, S is current eligible sales after cancellations and C is actual commission paid, reconciled to OTA invoices and net of rebates. This excludes channel-mix changes; log agreed rate changes. InnMetric takes 0% of verified commission savings.";
+const onboardingTerms = "RevOps-only has no monthly subscription. It has a one-off onboarding fee of half the monthly subscription for the hotel’s room band and a minimum term of three months. Onboarding is credited against later performance fees and is not refunded if no performance fee ever becomes due.";
+const performanceBilling = "Every three months, calculate the performance fee on cumulative engagement gain after hotel finance signs the monthly reports and, where independent review applies, the reviewer reproduces the claim. Negative months offset positive ones; no performance fee is due while cumulative gain is zero or negative.";
+const savingsReview = "Hotel finance signs savings reports without waiting for independent review. The authorised reviewer may reproduce them on request with the hotel’s cost-review permission.";
+const kpiHeaders = ['Measure', 'Count or numerator', 'Denominator', 'Proposed target', 'When and owner'];
 
 export const sections: Section[] = [
   {
@@ -26,7 +32,7 @@ export const sections: Section[] = [
     title: 'A common 45-day hotel pilot at AED 0 public cost',
     summary: "InnMetric proposes one common 45-day free programme for Fujairah hotels starting on Day 1 (the Department's agreed operational start) and closing on Day 45. The Department pays AED 0. Participation is voluntary with wide outreach and no pre-announced hotel quota; each hotel controls its own access and repair permissions and chooses separately after Day 45 whether to buy any paid service. By Day 45 management receives an aggregate readout, completed reports and outstanding actions. This is a preliminary proposal for discussion; nothing in it is signed or binding.",
     cards: [
-      { title: 'Proposed Department decision', bullets: ['Agree Day 1 operational start and shape the launch timetable and outreach priorities with InnMetric.', 'Name a liaison and a finance contact, facilitate hotel introductions and share available monthly Fujairah hotel statistics under agreed terms.', 'Review priorities at the Days 6 to 35 working review and decide next steps at the Day 45 management readout.'] },
+      { title: 'Proposed Department decision', bullets: ['Give the go-ahead on Day 0 and agree the Day 1 start, outreach priorities and report format.', 'Name a liaison and finance contact, introduce interested hotels and share available monthly statistics under agreed terms.', 'Review priorities during the pilot and decide next steps at the Day 45 management readout.'] },
       { title: 'Common 45-day offer and hotel choice', bullets: ['One shared 45-day free window from Day 1 to Day 45 across Fujairah hotels; a late introduction does not reset the clock or start paid service automatically.', 'Individual hotel permission controls every data check and repair. A hotel needing no repairs may still receive a short review.', 'After Day 45, no automatic conversion: each hotel may choose a base subscription, optional RevOps, both or neither.'] },
       { title: 'Day-45 deliverable', bullets: ['Aggregate management readout covering distinct hotels reached, demos or introductory reports delivered, permissioned deeper work, approved repairs and passed retests.', 'Completed individual hotel reports and a clear list of outstanding actions and vendor follow-ups.', 'Early Day 45 observations cannot become final financial results; paid revenue claims follow a separate conditional timeline.'] },
       { title: 'Pilot commitments vs later partnership', bullets: ['Pilot: AED 0 Department funding plus practical liaison support (finance contact, introductions, working-review feedback and available statistics under agreed terms).', 'Later institutional partnership (separate future discussions): legal entity or agency structure, accounting, tax or e-invoicing support, awareness, branding or commissioned projects.', 'Pricing for any future institutional work is a separate commercial discussion subject to scope, budget, authority and a separate agreement.'] },
@@ -36,43 +42,52 @@ export const sections: Section[] = [
   {
     id: 'implementation', label: 'Implementation Plan', group: 'The programme', eyebrow: 'Pilot delivery',
     title: 'From outreach and approved fixes to a Day 45 readout',
-    summary: "One common 45-day free sequence for outreach, demos, introductory reports and permissioned repairs, followed by a separate conditional path only for hotels that choose paid continuation.",
-    table: { title: 'Implementation sequence and owners', headers: ['Stage', 'Proposed timing and owner', 'Deliverable and gate'], rows: [
-      ['1. Launch and outreach start', 'Days 1 to 5 (proposed); Department liaison and InnMetric', 'Day 1 agreed; launch timetable, introductions and permissions set; wide outreach begins with no pre-announced quota.'],
-      ['2. Outreach, demos and permissioned work', 'Days 6 to 35 (proposed); InnMetric with consenting hotels', 'Demos and introductory reports delivered; permissioned diagnosis and approved repairs where capacity allows. Working review invites the Department to suggest priorities.'],
-      ['3. Reports and management readout', 'Days 36 to 45 (proposed); InnMetric and the Department', 'Available reports completed; aggregate management readout and outstanding actions delivered by Day 45. Department decides next steps.'],
-      ['4. Conditional paid continuation', 'After Day 45 (separate timeline); consenting hotels and InnMetric', 'Starts only on a hotel’s separate written choice of subscription, RevOps or both. Proposed RevOps claims need at least three complete post-repair months and 95% finance reconciliation.'],
+    summary: "Outreach, short reviews and deeper work overlap within one shared 45-day free pilot. Paid work follows on a separate timeline only for hotels that accept it in writing.",
+    table: { title: 'Pilot work and decision owners', headers: ['Work', 'Owner', 'Deliverable and gate'], rows: [
+      ['Mobilisation and outreach', 'Department liaison and InnMetric', 'Agree priority hotels, permission templates and Day 45 report format. Department introductions do not commit any hotel.'],
+      ['Short reviews', 'Hotel chooses whether to meet; InnMetric reviews', 'Any interested hotel can get a free demo, short audit or introductory report even if it buys nothing later. Check public booking paths, rates, availability and listings only. Give each hotel met a written review.'],
+      ['Deeper work', 'Hotel approves every change; InnMetric delivers', `A hotel requests it, makes staff time available and signs the scope and separate data permission. Hotel finance signs the baseline before fixes. Each change needs written approval and is reversible and retested. Up to ${deepWorkCapacity} hotels at once; queue other requests as capacity frees up or after Day 45. The Department can guide priorities at mobilisation.`],
+      ['Day 45 management review', 'InnMetric reports; the Department decides next steps', 'Present recurring issues, completed checks, declined or unavailable cases with reasons and recommended next steps. Keep the readout separate from later paid outcomes.'],
     ] },
     cards: [
-      { title: 'Who can join', bullets: ['Any licensed hotel or hotel apartment in Fujairah that sells online through at least one OTA and participates voluntarily.', 'Wide outreach has no pre-announced hotel quota. Individual hotel written permission still controls data access and every repair.', 'Optional capacity illustration: four to five intensive repair cases may run in parallel alongside shorter reviews for other hotels.'] },
-      { title: 'Decision points for the Department', bullets: ['Launch (Days 1 to 5): shape the launch timetable and outreach priorities.', 'Working review (Days 6 to 35): review early findings and suggest priorities for remaining capacity.', 'Readout (Day 45): review the aggregate pack, weigh repeatable fixes and decide next steps.'] },
-      { title: 'Evidence annex and boundaries', bullets: ['The combined programme has not been implemented in any destination. Fujairah would be the first.', 'Checked background sources include Expedia Group and Censuswide, HotelRunner, D-EDGE, HOTREC, Fáilte Ireland, Cornell, Fort Worth, the Dubai Tourism Dirham and IPMVP.', 'All worked numbers below are synthetic illustrations, not forecasts or proof of prior results. No claim is made of government approval, tax record access or an operational AI integration.'] },
+      { title: 'Who can join', bullets: ['Any interested Fujairah hotel can request a short review. There is no quota for introductions or short reviews.', 'A hotel introduced late receives an introduction and a short review within the remaining days. There is no new 45-day window and no automatic Day 46 invoice.'] },
+      { title: 'Evidence annex and boundaries', bullets: ['The combined programme has not been implemented in any destination. Fujairah would be the first and the pilot would establish its own measured baseline.', 'The annex supports individual building blocks only and does not predict Fujairah results. The proposal’s source review is dated 27 November 2026; Expedia, HotelRunner, D-EDGE and HOTREC were rechecked on 6 December 2026.', 'All worked numbers are synthetic. No claim is made of government approval, tax record access or an operational AI integration.'] },
     ],
+    tables: [{ title: 'Evidence annex: building blocks only', headers: ['Source', 'Source type', 'Finding', 'Limitation'], rows: buildingBlockEvidence.map(([name, type, finding, limit]) => [name, type, finding, limit]), rowLinks: buildingBlockEvidence.map((entry) => entry[4]) }],
   },
   {
     id: 'timeline', label: 'Timeline', group: 'The programme', eyebrow: '03 / Schedule',
     title: "One common 45-day calendar.\nSeparate paid continuation.",
-    summary: "Day 1 is the Department's agreed operational start. Day 45 closes InnMetric's common free labour commitment. Wide outreach has no pre-announced quota. A late introduction does not reset the 45-day clock or start paid service automatically. Post-pilot continuation runs on a separate conditional timeline.",
-    table: { title: 'Proposed 45-day common programme timing (adjustable by agreement)', headers: ['Proposed window', 'Work', 'Decision point and boundary'], rows: [
-      ['Days 1 to 5', 'Agree introductions and permissions; begin wide outreach across Fujairah hotels.', 'Department shapes launch timetable and initial priorities.'],
-      ['Days 6 to 35', 'Continue outreach, offer demos and introductory reports plus permissioned deeper work where capacity allows.', 'Working review: Department may suggest priorities. Hotels needing no repairs may still receive a short review.'],
-      ['Days 36 to 45', 'Complete available reports and deliver the aggregate management readout and outstanding actions.', 'Day 45 closes the common free commitment. Department decides next steps at the readout.'],
-    ] },
-    note: 'All dates are proposed and may be adjusted by agreement with the Department. An early observation or Day 45 outreach report cannot become a final financial result. Post-pilot continuation, first eligible paid month, partial-month policy, independent approval timing and paid closeout remain conditional.',
+    summary: 'Day 0 is the Department’s go-ahead. The free programme runs from Day 1 to Day 45 with overlapping workstreams and no fixed waves. Timing is proposed and can be adjusted with the Department.',
   },
   {
     id: 'team', label: 'Responsibilities', group: 'The programme', eyebrow: 'People and decisions',
     title: 'Who approves the work and who carries it',
-    summary: "The Department agrees Day 1, introduces willing hotels, guides priorities at the working review and readout plus holds any future fund account. Each hotel controls its own access and repair permissions. InnMetric funds and delivers the common 45-day work.",
+    summary: "The Department sets priorities and decides next steps, review and custody. Hotels control access and approve every change. InnMetric funds and delivers the pilot and makes no decisions on behalf of either party.",
     table: { title: 'Decision owners and pilot commitments', headers: ['Party', 'Responsibilities', 'Time expected (estimate)'], rows: [
-      ['The Department', 'Agrees Day 1 start and launch timetable. Names a liaison and a finance contact. Facilitates hotel introductions and shares available monthly statistics under agreed terms. Suggests priorities at the working review and decides next steps at the Day 45 readout. Carries out or appoints independent review and holds the proposed fund account.', 'Estimated liaison hours (about 30 hours across the programme, adjustable by agreement) plus agreed review scope'],
-      ['Participating hotels', 'Participate voluntarily. Give individual written permission for data access and each repair. Reconcile finance records for savings or RevOps claims. Choose separately after Day 45 whether to buy subscription, RevOps, both or neither.', 'Varies by depth of review (short review or permissioned deeper work)'],
-      ['InnMetric', 'Funds and delivers the common 45-day free programme with its own team; no operational AI integration is required or claimed. Delivers introductory reports, approved repairs and the Day 45 readout. Allocates 10% of cleared ex-VAT subscriptions and 50% of cleared ex-VAT RevOps fees to the proposed fund ledger.', 'InnMetric-funded delivery team throughout the common 45-day window'],
+      ['Department liaison', 'Agrees the timeline, introduces interested hotels and guides priorities and Day 45 decisions.', 'About 1 to 2 hours per week plus the Day 45 meeting; about 10 to 15 hours total.'],
+      ['Department finance contact', 'Shares available statistics and discusses custody and review.', 'A few hours.'],
+      ['Hotels: short reviews', 'Meet InnMetric and read the review. No private data access.', 'About 1 to 2 hours per hotel.'],
+      ['Hotels: deeper work', 'Sign scope and data permission, share records, approve each change and have finance sign the baseline.', 'About 8 to 12 hours per hotel across finance and operations.'],
+      ['InnMetric', 'Funds and delivers outreach, reviews, baselines, approved repairs, retests and the Day 45 report with its own team. No operational AI integration is required.', 'About 1 working day per review and 6 to 8 working days per deeper case.'],
     ] },
     cards: [
-      { title: 'Pilot requests vs later institutional partnership', bullets: ['Pilot (AED 0 payment): finance contact, hotel introductions, feedback at working review and readout plus access to available statistics under agreed terms.', 'Later institutional partnership (future discussions only): legal entity or agency structure, accounting, tax or e-invoicing support, awareness, branding or commissioned projects.', 'Possible future mechanisms include introductions, in-kind support, agreed cost sharing or procurement of a defined service against an invoice, each subject to scope, budget, authority and a separate agreement.'] },
-      { title: 'Contacts', bullets: ['InnMetric’s Co-founder and Hotel Distribution Lead and Co-founder and Product Operations Lead can be reached at hello@innmetric.com.'] },
-      { title: 'Working review and cover', bullets: ['Each party names a deputy and expected response times at kickoff so introductions and permissions stay on track.', 'Department feedback during the Days 6 to 35 working review guides where remaining free capacity focuses before Day 45.'] },
+      { title: 'Contacts and kickoff', bullets: ['InnMetric’s Co-founder and Hotel Distribution Lead and Co-founder and Product Operations Lead can be reached at hello@innmetric.com.', 'After the Department’s review, we can meet online or in person.', 'Each party names a deputy at kickoff.'] },
+      { title: 'Separate future partnership', bullets: ['Agree scope, budget, purchasing route, responsibilities and authority separately. An agency or subsidiary would need its own terms. No sponsorship, appointment, open fund account or right to invoice without a contract is implied.'] },
+    ],
+    tables: [
+      { title: 'What we need from the Department', headers: ['Request', 'Why', 'When'], rows: [
+        ['Go-ahead, liaison and finance contact', 'Mobilise the shared pilot.', 'Confirm contacts before Day 0; give go-ahead on Day 0.'],
+        ['Introductions to interested hotels', 'A hotel decides for itself whether to participate.', 'Days 1 to 30, with initial outreach on Days 1 to 10.'],
+        ['Feedback on priorities, timing and report format', 'Make the Day 45 report useful to management.', 'Day 0 and during the pilot.'],
+        ['Monthly Fujairah hotel occupancy and revenue for the last 24 months, where held', 'Confirm seasons and estimate market change over comparable periods.', 'Before paid services start.'],
+        ['Discussion of independent review and custody', 'Decide which claims require review, who reviews and whether the Department can hold the fund.', 'Before the first paid service.'],
+        ['Guidance on contracting entity and licence', 'Name the local entity and licence before contracting.', 'Before the first hotel agreement.'],
+        ['Preferred proposal format, template or language', 'Adapt the proposal to the Department’s preference.', 'Any time.'],
+      ] },
+      { title: 'Possible later partnership, not part of the pilot', headers: ['Support we might request', 'Services we could provide', 'Possible routes'], rows: [
+        ['Local entity and licensing guidance; finance, accounting, tax and e-invoicing contacts.', 'Hotel training, awareness, online branding and positioning or defined communications and technology work.', 'Introductions, in-kind support, approved cost sharing or procurement of a defined service against an invoice.'],
+      ] },
     ],
   },
   {
@@ -81,10 +96,12 @@ export const sections: Section[] = [
     summary: `The Department pays AED 0. The common 45-day free programme carries no service fee, performance fee or fund allocation. ${paidService}`,
     cards: [
       { label: 'Days 1 to 45', title: 'AED 0 common free programme', bullets: ['No service charge, performance fee or fund allocation for participation during the common 45-day window.', 'A late introduction shares the same Day 45 close and never triggers automatic paid service.', 'A hotel may withdraw in writing and revoke data access at any time.'] },
-      { label: 'Option A · Base subscription', title: 'Monthly fee by hotel size (excludes RevOps)', bullets: [paidServiceTerms, 'A subscription-only hotel pays only its monthly fee even when room revenue rises; 10% of cleared ex-VAT subscription receipts goes to the proposed fund ledger.'] },
-      { label: 'Option B · Optional RevOps', title: '10% of verified extra room revenue', bullets: ['Requires a separate written service choice and permission. Extra room revenue is verified additional net room revenue attributable to agreed work above a market-adjusted same-season baseline.', 'Commission savings carry 0% fee from InnMetric. Half (50%) of cleared ex-VAT RevOps performance fees goes to the proposed fund ledger (equal to 5% of eligible gain only when the full 10% fee has cleared).', 'No cap on the performance percentage; unverified, unsupported, free-period or unconsented gains earn AED 0. Negative results are recorded; negative-quarter or disputed-invoice policy is not invented here.'] },
-      { label: 'Local supplier fund', title: '10% of subscriptions · 50% of RevOps fees', bullets: [supplierFund, proposedFundAccrual, pendingFundCustody, fundDecisionOwner] },
-      { label: 'Custody, governance and future work', title: 'Department account and separate agreements', bullets: [supplierFundTerms, 'Before any transfer, eligibility rules, conflict checks, delivery acceptance, settlement and audit rights are agreed. The authorised body selects providers, accepts delivery and approves payment.', 'No automatic award, supplier commission or obligation to buy InnMetric services. Pricing for future institutional work is a separate commercial discussion.'] },
+      { label: 'Option A', title: 'Subscription only', bullets: [paidServiceTerms, 'Includes a booking-path audit, approved repairs, monitoring, a monthly report and a scan for sales outside the hotel’s control. No performance fee.'] },
+      { label: 'Option B', title: 'RevOps only', bullets: [onboardingTerms, 'RevOps requires a separate written service choice and permission. The hotel approves pricing and restrictions, channel mix and OTA programmes, direct and metasearch campaigns, offers and packages. Each approved action goes in the signed intervention log.', 'The hotel pays advertising and OTA programme fees directly. They are not part of InnMetric’s fees.', performanceBilling] },
+      { label: 'Option C', title: 'Subscription and RevOps', bullets: ['The monthly subscription plus the performance fee under the same evidence and billing rules. No separate onboarding fee.'] },
+      { title: 'Contracting', bullets: ['Each hotel signs separately with InnMetric. Confirm the Fujairah contracting entity and licence with Department guidance before the first hotel agreement. Initial outreach and public reviews do not depend on that agreement.'] },
+      { label: 'Local supplier fund', title: '10% of cleared fees', bullets: [supplierFund, proposedFundAccrual, fundDecisionOwner] },
+      { title: 'Proposed custody and governance', bullets: [supplierFundTerms, pendingFundCustody, 'Agree eligibility, conflicts, written transfer instructions, delivery acceptance, settled-payment reporting and audit rights before any transfer. The authorised body selects providers, accepts delivery and approves payment.'] },
     ],
     note: approvedExampleText,
   },
@@ -100,126 +117,147 @@ export const sections: Section[] = [
     ] },
     cards: [
       { title: 'Access and consent', bullets: ['Written, purpose-specific hotel permission for a redacted summary export or a restricted read-only connection with a named account. No shared or stored website credentials.', 'A successful access-separation test before any live access. Missing permission or records display "not available".'] },
-      { title: 'Separation and aggregate reporting', bullets: ['Each hotel sees its own data. Cross-hotel reporting to the Department is aggregate unless a hotel specifically authorises named disclosure.', 'Named accounts, least privilege, MFA, encryption in transit and at rest and access logs.'] },
-      { title: 'Hosting and incident response', bullets: ['Source records stay with each hotel. Programme data InnMetric does not need to keep is held by the Department on its own infrastructure or in a UAE cloud region it chooses. Any processor is listed in the signed data schedule.', 'InnMetric restricts access at once and notifies the hotel’s authorised contact within 24 hours of confirming a breach, informing the Department if programme data is affected.'] },
-      { title: 'Revocation, deletion and boundaries', bullets: ['On revocation InnMetric disables credentials, stops collection and deletes working extracts within 30 days, confirming in writing. Working extracts are deleted within 90 days of closeout; redacted evidence packs are kept for 24 months for audit. UAE Federal Decree-Law No. 45 of 2021 applies.', 'Synthetic examples only. InnMetric does not claim government approval, access to tax records or an operational AI integration.'] },
+      { title: 'Separation and aggregate reporting', bullets: ['Each hotel sees its own data. The Department receives aggregates unless the hotel authorises hotel-level disclosure in writing.', 'Named accounts, least privilege, MFA, encryption in transit and at rest and access logs. Approved vendors and reviewers get only authorised access or redacted evidence.'] },
+      { title: 'Hosting and incident response', bullets: ['Source records stay with each hotel. Programme data InnMetric does not need to keep is held by the Department on its own infrastructure or in a UAE cloud region it chooses. List processors in the signed data schedule before access. No move to a new provider or region without written hotel consent.', 'InnMetric restricts access at once and notifies the hotel’s authorised contact within 24 hours of confirming a breach, informing the Department if programme data is affected.'] },
+      { title: 'Revocation, deletion and boundaries', bullets: ['A hotel can revoke access at any time. InnMetric disables credentials, stops collection and deletes working extracts within 30 days, confirming in writing.', 'Delete working extracts within 90 days of closeout. Keep redacted evidence packs and signed worksheets for audit for 24 months, then delete them unless the hotel requests earlier deletion.', 'UAE Federal Decree-Law No. 45 of 2021 and any further Department or hotel requirements apply. All examples are synthetic.'] },
     ],
   },
   {
     id: 'measurement', label: 'Measurement', group: 'Terms & evidence', eyebrow: '07 / Measurement',
     title: 'Savings and extra room revenue\nare measured separately.',
-    summary: 'Extra room revenue and commission savings are defined and verified separately. InnMetric charges 0% on verified commission savings; the 10% performance fee applies only to verified extra room revenue for hotels that separately choose RevOps.',
+    summary: 'Hotel finance measures savings and room revenue gain monthly. The hotel and the Department approve the written formulas before comparison. Use only consenting hotels’ statements, OTA invoices, settled sales, eligible channel volumes and comparable periods. Report negative and missing results.',
+    table: { title: 'Proposed comparison periods', headers: ['Period', 'When', 'Basis'], rows: [
+      ['Peak', 'November to March', 'Published travel guidance; confirm with Department occupancy data.'],
+      ['Shoulder', 'April and October', 'Same provisional basis.'],
+      ['Off season', 'May to September', 'Same provisional basis.'],
+      ['Separate event periods', 'Ramadan, Eid al-Fitr, Eid al-Adha, UAE National Day, New Year week, school holidays and major Fujairah events', 'Confirm dates annually with the Department, including moving holidays.'],
+    ] },
     cards: [
-      { label: 'Commission savings · 0% fee', title: 'Prior comparable period vs actual commission', bullets: [savingsDefinition, 'Matches hotel finance statements to OTA invoices, current eligible sales and actual commission while accounting for channel mix, promotions, cancellations, credits, volume and period alignment.', 'Worked example (synthetic): 15% prior comparable commission rate on AED 200,000 of comparable sales equals AED 30,000 expected vs AED 26,000 actual commission, leaving AED 4,000 to substantiate at 0% InnMetric fee. Missing permission or records show "not available".'] },
-      { label: 'Extra room revenue · RevOps only', title: 'Market-adjusted, same season', bullets: [revenueFormula, 'Requires a separate written RevOps service choice and permission. Shows intervention, baseline, market adjustment, guardrails, monthly reconciliation, reviewer and evidence status.', 'A May result is never compared with April. Negative results are recorded and earn AED 0.'] },
-      { title: 'Guardrails and windows', bullets: ['A RevOps claim stands only if completed room nights and net room revenue after selling costs did not fall against the market-adjusted baseline.', 'Three complete post-repair months and the proposed 95% finance reconciliation threshold belong to the proposed revenue-claim protocol. Early Day 45 observations cannot become final financial results.'] },
-      { title: 'Public indicators and tax boundary', bullets: ['A retrospective tax comparison alone cannot establish causation. Government indicators can support an authorised check.', 'Increased economic activity may have public-revenue benefits even for subscription-only hotels. InnMetric does not compute a tax payment, promise a tax increase or add tax to either ledger.', 'Cross-hotel reporting is aggregate unless specifically authorised.'] },
+      { label: 'Commission savings · 0% fee', title: 'Expected vs actual commission', bullets: [savingsDefinition, 'Hotels can give narrower cost-review permission without buying RevOps.', 'Worked example: 15% × AED 200,000 is AED 30,000 expected versus AED 26,000 actual, leaving AED 4,000 to substantiate with OTA invoices. The InnMetric fee is AED 0.'] },
+      { label: 'Extra room revenue · RevOps', title: 'Market-adjusted comparison', bullets: [revenueFormula, 'Show completed nights and ADR separately. Only gain attributable to the signed intervention log counts. Without a fair comparator, no fee is billed.'] },
+      { title: 'Guardrails and evidence window', bullets: ['No claim if completed room nights or net room revenue after selling costs fell against the adjusted baseline.', 'Use at least three complete post-repair months and reconcile at least 95% of eligible net room revenue to hotel finance each billed month. Day 45 observations cannot become final financial results.'] },
+      { title: 'Settlement and corrections', bullets: ['Count completed stays in the month of the stay. Reconcile late cancellations, no-shows, refunds, chargebacks and OTA invoice corrections in the next period. Credit overbilling or add underbilling to the next invoice.', 'Correct differences below 2% of the month’s eligible revenue in the next reconciliation without a formal dispute.', performanceBilling] },
+      { title: 'Disputes', bullets: ['A hotel can dispute a report within 15 days. Both sides review it within 10 working days. Invoice the undisputed part only; the disputed part waits for resolution.', 'The agreed independent reviewer decides unresolved disputes from the evidence pack. The hotel finance ledger is the source for revenue and OTA invoices are the source for commission.'] },
+      { title: 'Public statistics and optional tax cross-check', bullets: ['Where the Department confirms availability and the hotel consents, declared monthly sales for municipal fees may corroborate the sales behind a comparison. Tax receipts alone cannot establish hotel gain, savings or causation.', 'The Fujairah Statistics Centre’s 2024 tourism aggregates describe the emirate, not individual hotels. The proposed reference for revenue by type and establishment class is table 12-9 (printed page 229), subject to reference confirmation.', 'InnMetric does not claim tax record access, compute a tax payment or forecast tax receipts.'] },
     ],
-    note: 'Hotel finance reconciles both savings and revenue records. Independent reproduction of a commission-savings claim is a proposed review with scope to be agreed.',
+    note: savingsReview,
   },
   {
     id: 'verification', label: 'Verification', group: 'Terms & evidence', eyebrow: '08 / Verification',
-    title: 'Hotel finance reconciles first.\nIndependent review follows.',
-    summary: 'Every financial claim is reconciled by hotel finance against source records. Independent review is tracked explicitly before any amount is called verified or moves to the fund.',
+    title: 'Hotel finance signs first.\nIndependent review applies where agreed.',
+    summary: 'Hotel finance signs monthly results against source records. Where independent review applies, the performance invoice waits for the agreed reviewer to reproduce the claim.',
     table: { title: 'Evidence status ladder', headers: ['Status', 'Required evidence', 'Use and boundary'], rows: [
-      ['Not available', 'No permission, no usable baseline or no evidence to support the gain or savings.', 'Displays "not available". Retests and observations only; AED 0 claimable fee.'],
-      ['Indicative', 'Window shorter than three complete months, no same-season baseline or reconciliation below 95%.', 'Directional observation only; not billed.'],
-      ['Reconciled · review pending', 'Agreed windows, same-season baseline and 95% reconciliation met; hotel finance reconciled the gain to source records and independent review is pending.', 'Shows the outstanding independent review step. Invoice trigger remains conditional until confirmed by founders.'],
-      ['Independently verified', 'Agreed windows, same-season baseline and 95% reconciliation met; reconciled by hotel finance and reproduced by the Department’s reviewer from the redacted source pack.', 'The only result called independently verified.'],
+      ['Unavailable', 'No permission, no usable comparator at all or insufficient data for a financial comparison.', 'Retests and observations only; not billed.'],
+      ['Indicative', 'Records allow a directional result but the window is too short, the comparator is not fair or reconciliation is below 95%.', 'Reported; not billed.'],
+      ['Evidenced', 'Required window, fair comparison and reconciliation met; hotel finance signed and exceptions were reviewed.', 'Can support the performance fee where independent review does not apply. Where it applies, keep the invoice on hold pending review.'],
+      ['Independently verified', 'Evidenced and reproduced by the agreed independent reviewer using the redacted source pack.', 'Supports the performance fee where review applies.'],
     ] },
     cards: [
-      { title: 'Review chain for RevOps and savings', bullets: ['InnMetric assembles the intervention log, baseline, market adjustment and redacted evidence pack.', 'Hotel finance reconciles eligible revenue, OTA invoices and commissions to source records.', 'The Department’s reviewer reproduces RevOps claims from the redacted pack. Independent reproduction of a commission-savings claim is a proposed review with scope to be agreed.'] },
-      { title: 'Reviewer and open items to confirm', bullets: [reviewerPolicy, 'A claim the reviewer cannot reproduce is withdrawn from billing, credited back to the hotel if already billed and removed from the fund ledger at the original stream’s share.', 'Items flagged for agreement: savings reviewer scope and permissions, performance invoice approval trigger and dispute handling.'] },
+      { title: 'Review chain for RevOps and savings', bullets: ['InnMetric assembles the signed intervention log, baseline, seasonal and market adjustments, finance sign-off and redacted evidence pack.', 'Hotel finance reconciles eligible revenue, OTA invoices and commissions to source records.', savingsReview] },
+      { title: 'Reviewer and permissions', bullets: [reviewerPolicy, 'Only a reproduced result may be called independently verified. If required review fails, withdraw the claim from billing or credit any amount already billed and correct the fund ledger.'] },
     ],
   },
   {
     id: 'kpis', label: 'KPIs', group: 'Terms & evidence', eyebrow: '09 / Pilot measures',
-    title: 'Nine pilot measures.\nReach, delivery and results separated.',
-    summary: 'Targets are proposed pilot targets, not promised results. The Department may adjust them before launch. Zero denominators display "not applicable". Non-continuers, negative results and missing data are reported alongside positive outcomes.',
-    table: { title: 'Pilot measures (proposed denominators)', headers: ['KPI', 'Proposed formula', 'Source', 'Cadence / owner', 'Proposed target (subject to agreement)'], rows: [
-      ['Booking issues', 'Distinct hotels with confirmed repeated fault ÷ eligible hotels tested', 'Dated audit', 'Day 45 readout / InnMetric', 'Audit consenting hotels during the common 45-day window; log every confirmed fault for approval.'],
-      ['Fix rate', 'Retests passed ÷ approved findings', 'Change log and retest', 'Day 45 readout / InnMetric', 'Proposed: at least 80% pass within the common 45 days; failures are reopened or rolled back.'],
-      ['Direct share', 'Direct completed nights ÷ all eligible completed nights', 'PMS and channel manager', 'Monthly (post-pilot) / InnMetric', 'Proposed: up at least 2 percentage points vs same-season baseline in at least half of continuing hotels.'],
-      ['Outside-control sales share', 'Eligible net room revenue from outside-control channels ÷ all eligible net room revenue', 'PMS, channel manager and hotel finance', 'Monthly (post-pilot) / InnMetric', 'Proposed: lower than baseline in at least half of continuing hotels where found.'],
-      ['Recovered bookings', 'Distinct eligible completed bookings recovered after a confirmed fault (excluding cancellations and duplicates)', 'Redacted booking records and retest log', 'Day 45 and monthly / InnMetric', 'At least one documented recovery per hotel with a confirmed fault; reported in count and AED.'],
-      ['Selling-cost ratio', 'Eligible selling costs ÷ eligible net room revenue', 'OTA invoices and hotel finance', 'Monthly (post-pilot) / Hotel finance', 'For any three-of-four target, the proposed denominator is continuing hotels with comparable reconciled selling-cost records. Confirm before finalising the target. Commission savings carry a 0% fee.'],
-      ['Revenue and guardrails', 'Verified extra room revenue, shown apart from nights, revenue and ADR', 'PMS, hotel finance and market statistics', 'Monthly (RevOps) / InnMetric', 'No billed claim with a failed guardrail; positive verified gain reported separately from tourism reach.'],
-      ['Reconciliation', 'Reconciled eligible revenue ÷ eligible revenue', 'Hotel finance', 'Monthly / Hotel finance', 'Proposed 95% threshold for Evidenced claims; below 95% stays Indicative.'],
-      ['Paid elections', 'Separate counts: subscriptions accepted ÷ eligible hotels offered; RevOps accepted ÷ eligible hotels offered', 'Signed written choices', 'Post-Day-45 / InnMetric', 'Subscription and RevOps elections reported separately; tourism outcomes stay separate from paid conversion.'],
-    ] },
+    title: 'Six pilot measures.\nSeven post-pilot measures.',
+    summary: 'Track introductions, reviews, approved interventions, outcomes and paid choices separately. Targets are proposals, open to Department feedback at mobilisation. Report reasons for missed targets, declines and unavailable cases as well as negative and missing results. A zero denominator is not applicable.',
+    tables: [
+      { title: 'Six pilot measures', headers: kpiHeaders, rows: [
+        ['Introductions', 'Hotels introduced by the Department', 'Hotels on the Department’s list', 'Reported only', 'Day 45 · Department and InnMetric'],
+        ['Short reviews', 'Written reviews delivered', 'Introduced hotels that accepted a meeting', 'At least 80%', 'Day 45 · InnMetric'],
+        ['Requests for deeper work', 'Hotels that asked for deeper work and granted permission', 'Hotels reviewed', `Reported only; at most ${deepWorkCapacity} in deeper work at once`, 'Day 45 · InnMetric'],
+        ['Fix rate', 'Approved changes passing retest', 'Approved findings', 'At least 80% by Day 45', 'Day 45 · InnMetric'],
+        ['Declined or unavailable', 'Hotels that declined or could not take part, with reasons', 'Hotels introduced', 'Reported only', 'Day 45 · InnMetric'],
+        ['Paid choices', 'Separate counts for subscription only, RevOps only and both', 'Hotels offered a paid service', 'Reported only; no paid start before the pilot closes', 'Days 45 and 90 · InnMetric'],
+      ] },
+      { title: 'Seven post-pilot measures for paid hotels', headers: kpiHeaders, rows: [
+        ['Verified outcomes', 'Revenue claims labelled Evidenced or Independently verified', 'RevOps hotels with three complete months', 'Reported only', 'Monthly · hotel finance and reviewer'],
+        ['Reconciliation', 'Reconciled eligible revenue', 'Eligible revenue', 'At least 95% in every billed month', 'Monthly · hotel finance'],
+        ['Guardrails', 'Billed claims failing a guardrail', 'All billed claims', 'Zero', 'Monthly · InnMetric and reviewer'],
+        ['Direct share', 'Direct completed nights', 'All eligible completed nights', 'Up at least 2 percentage points against the fair baseline by month 6 in at least half of RevOps hotels', 'Monthly · InnMetric'],
+        ['Selling-cost ratio', 'Eligible selling costs', 'Eligible net room revenue', 'No rise against the fair baseline in at least three-quarters of subscription hotels', 'Monthly · hotel finance'],
+        ['Recovered bookings', 'Documented recoveries after a confirmed fault, excluding cancellations and duplicates', 'Hotels with a confirmed fault', 'At least one in each', 'Monthly · InnMetric'],
+        ['Savings reported', 'Hotels with savings reported under the formula', 'Hotels granting cost-review permission', 'Reported only; no fee', 'Monthly · hotel finance'],
+      ] },
+    ],
     cards: [
-      { title: 'Day-45 operational picture', bullets: ['Reach: distinct hotels reached (unique count).', 'Services delivered: demos or introductory reports delivered per requesting hotel, deeper work consented, changes approved and retests passed.', 'Financial results (post-Day-45 only): separate subscription and RevOps acceptances, verified claims per submitted consented claim, non-continuers and negative results.'] },
-      { title: 'Fund measures · once account is open', bullets: ['AED allocated on the ledger vs AED cleared and transferred to the Department account (kept strictly separate).', 'AED paid to eligible local suppliers backed by approved invoices and accepted delivery. No fund target applies during the free 45 days.'] },
+      { title: 'Reading the reports', bullets: ['Count unique reach in the pilot. Record approved interventions separately from accepted paid services and financial outcomes.', 'Review the monthly post-pilot measures about six months after the pilot. Day 45 paid choices are a snapshot, not consent to start paid work early.'] },
+      { title: 'Fund measures · once account is open', bullets: ['Report AED transferred, AED paid to eligible local suppliers and the number of suppliers paid. The Department reconciles them to bank records and keeps cash transfers separate from ledger allocations.', 'No fund target applies during the pilot. If an authorised direct-pay route applies, report every such payment quarterly.'] },
       { title: 'Decision outcomes', bullets: ['Continue or expand only when evidence is sufficient and agreed with the Department.', 'Repeat a bounded check where evidence is incomplete. Stop if targets are missed or material harm persists.'] },
     ],
   },
   {
     id: 'benefits', label: 'Fujairah Benefits', group: 'The decision', eyebrow: 'Fujairah’s tourism sector',
     title: 'Which recurring problems can Fujairah address?',
-    summary: "Repeatable booking repairs, net retained hotel value and cleared eligible supplier payments are distinct outcomes. Each is labelled as observed, illustrative or proposed so management can weigh real evidence.",
-    table: { title: 'Benefit, evidence and Department decision', headers: ['Outcome type', 'Evidence and status label', 'Department decision'], rows: [
-      ['Repeatable booking repairs', 'Observed during Days 1 to 45: dated fault audits, approved repairs and passed retests across consenting hotels.', 'Identify recurring distribution faults and decide sector-wide guidance or follow-up priorities.'],
-      ['Net retained hotel value', 'Proposed / illustrative post-pilot: verified commission savings (0% InnMetric fee) and market-adjusted extra room revenue less any chosen fees.', 'Judge whether verified hotel gains justify broader voluntary participation at AED 0 public pilot cost.'],
-      ['Cleared eligible local supplier work', 'Proposed post-pilot once fund account opens: ledger allocations from 10% of subscriptions and 50% of RevOps fees, cleared cash transfers and accepted supplier deliveries.', 'Authorised body selects local providers, accepts delivery and approves each payment under programme rules.'],
-      ['Sector visibility and economic activity', 'Observed aggregate reports plus official statistics: increased economic activity may carry public-revenue benefits even for subscription-only hotels (no tax forecast or ledger entry).', 'Use aggregate findings for tourism planning without relying on retrospective tax comparisons for causation.'],
+    summary: "These are hypotheses to test, not benefits already observed or promised.",
+    table: { title: 'Fujairah outcomes and how to test them', headers: ['Outcome', 'Hypothesis', 'How it is measured', 'Owner and timing'], rows: [
+      ['Tourism digital transformation', 'Hotels share fixable booking and listing faults.', 'Count faults found, fixed and retested and identify recurring issues.', 'InnMetric · Day 45'],
+      ['Hotel revenue optimisation', 'Hotels choosing RevOps after fixes may beat their fair baseline.', 'Eligible attributable gain and direct booking share.', 'Hotel finance and reviewer · monthly after the pilot'],
+      ['Economic sustainability', 'Hotels may reduce commission without losing sales.', 'Savings under the channel-by-channel formula, reported at 0% fee.', 'Hotel finance · monthly after the pilot'],
+      ['Local supplier work', 'Common needs may become paid work for local suppliers.', 'AED paid to eligible suppliers and accepted jobs.', 'Department · once the account opens'],
     ] },
     cards: [
-      { title: 'Local supplier work path', bullets: ['One clear path: hotel need identified -> report to management -> Department decision.', 'AI-assisted analysis may surface candidate needs only when suitable permissions and data are in place (no operational AI integration is claimed today).', 'The Department may consider eligible supplier invoices, subsidies, grants or collective training under its authority and programme rules. Possible uses include communications, content, software and cybersecurity.', 'If InnMetric offers a value-added service, it discloses its interest. The authorised body selects the provider, accepts delivery and approves payment. No automatic award, supplier commission or obligation to buy InnMetric services.'] },
-      { title: 'Pilot vs later institutional partnership', bullets: ['During the 45-day pilot, the Department contributes AED 0 and practical liaison support only.', 'Later institutional discussions (legal entity or agency structure, accounting, tax or e-invoicing support, awareness, branding or commissioned projects) are separate and optional, using examples such as introductions, in-kind support, agreed cost sharing or procured invoice services subject to scope, budget, authority and a separate agreement.'] },
+      { title: 'From hotel need to local supplier work', bullets: ['For example, reviews may show that several hotels need new booking-page photos or content, a website update or a safer booking engine. InnMetric documents the needs and options. Any new data source or AI workflow requires separate hotel permission.', 'Subject to agreed rules and authority, the Department could pay an eligible invoice, subsidise part of a hotel-paid invoice, make a small grant against an agreed result or commission shared training. PR, content, software and cybersecurity are illustrative uses, not approved spending.', 'InnMetric and any partner disclose a bid interest. The authorised Department decision-maker selects the supplier, accepts delivery and approves payment. InnMetric takes no supplier commission. Neither InnMetric nor its partners may be paid through the proposed 12-month fallback.'] },
+      { title: 'Fund scale, not a target', bullets: ['Four mid-band subscriptions for six months would allocate AED 7,308. At the same size band, 34 hotels for 12 months would allocate AED 124,236, an illustrative upper bound. Add 10% of any collected eligible RevOps fees; there is no pilot fund target.'] },
     ],
-    note: 'Fujairah had 34 hotels and more than 5,000 rooms in 2025 (Fujairah Statistics Centre, table 12-9). Each 1% of extra room revenue across those rooms is worth about AED 4.7 to 5.9 million a year. This is arithmetic, not a forecast.',
+    tables: [{ title: 'Illustrative market arithmetic, not a forecast', headers: ['Input', 'Value', 'Source or basis'], rows: [
+      ['Hotel inventory in 2025', '34 hotels and more than 5,000 rooms', 'Fujairah Statistics Centre, as reported by Gulf News.'],
+      ['Average daily rate', 'AED 433', 'Cavendish Maxwell, as reported by TradeArabia.'],
+      ['Occupancy', '60% to 75%', 'Illustrative assumption, not measured pilot occupancy.'],
+      ['Annual room revenue', 'About AED 474 to 593 million; 1% is about AED 4.7 to 5.9 million', 'Arithmetic using 5,000 rooms × AED 433 × 365 days × assumed occupancy.'],
+    ] }],
   },
   {
     id: 'questions', label: 'Questions & Answers', group: 'The decision', eyebrow: '11 / Direct answers',
     title: 'The questions.\nThe short answers.',
-    summary: 'Plain-English answers on Department commitments, zero public pilot funding, revenue model, verification, fund governance, precedent, data protection and KPIs.',
+    summary: 'Eight Department questions in order, with links to the relevant proposal sections.',
   },
   {
     id: 'calculator', label: 'Scenario Calculator', group: 'The decision', eyebrow: '12 / Presentation tool',
     title: 'Change the assumptions.\nNot the proposed terms.',
-    summary: "Compare paid service choices for one fictional hotel. Fund allocations use fixed shares of cleared subscription and RevOps receipts.",
+    summary: "Compare paid service choices for one fictional hotel. The proposed fund allocation is 10% of cleared subscription, RevOps-only onboarding and performance receipts.",
   },
 ];
 
 export const questions: { title: string; answer: string; target: SectionId }[] = [
   {
     title: 'What financial and operational commitments are expected from the Department?',
-    answer: "The Department pays AED 0 for the 45-day pilot. Practical liaison requests are naming a liaison and a finance contact, facilitating hotel introductions, giving feedback at the working review and Day 45 readout plus sharing available monthly Fujairah hotel statistics under agreed terms (estimated around 30 liaison hours plus agreed review scope). Any later institutional partnership items such as legal entity support, awareness or commissioned projects are separate future discussions.",
+    answer: "The Department pays AED 0. We ask for a liaison, a finance contact, hotel introductions, feedback on priorities and timing, available statistics and a discussion of independent review and fund custody. Any later partnership is scoped and budgeted separately.",
     target: 'team',
   },
   {
-    title: 'Can the pilot launch without a financial commitment from the Department?',
-    answer: 'Yes. InnMetric funds its own delivery throughout the common 45-day free programme from Day 1 to Day 45. There is no Department budget, subsidy or obligation to buy paid services. If the Department later prefers an external reviewer for paid claims, InnMetric pays the fee on an agreed written scope.',
-    target: 'team',
-  },
-  {
-    title: 'What is InnMetric’s revenue model?',
-    answer: `${paidService} Extra room revenue means verified additional net room revenue attributable to agreed booking repairs above a market-adjusted same-season baseline; commission savings mean verified reductions in OTA selling costs reconciled to hotel finance and OTA invoices (0% fee from InnMetric). ${paidServiceTerms} Pricing for future institutional work is a separate commercial discussion.`,
+    title: 'What is InnMetric’s revenue model and what percentage of verified savings does it take?',
+    answer: paidService,
     target: 'commercial',
   },
   {
-    title: 'How will revenue gain and commission savings be measured, monitored and independently verified?',
-    answer: `Extra room revenue and commission savings are measured separately. ${revenueFormula} ${savingsDefinition} Hotel finance reconciles the records; for RevOps, the Department or its appointed reviewer reproduces claims from the redacted pack before they are called independently verified, while independent reproduction of commission savings is a proposed review with scope to be agreed. ${reviewerPolicy}`,
-    target: 'verification',
+    title: 'How are financial savings measured, monitored and independently verified?',
+    answer: `Compare eligible OTA sales and commission monthly under a written formula approved in advance, using a fair seasonal comparison. ${savingsReview} RevOps is measured separately and waits for independent reproduction where required.`,
+    target: 'measurement',
   },
   {
-    title: 'What legal and financial framework would govern the fund?',
-    answer: `${supplierFund} ${supplierFundTerms} ${proposedFundAccrual} ${pendingFundCustody} ${fundDecisionOwner}`,
+    title: 'What legal and financial framework would govern the management and allocation of the collected funds?',
+    answer: 'InnMetric records 10% of cleared eligible fees in a separate ledger. The proposed Department account would receive quarterly transfers under written eligibility, conflict and payment controls, subject to Department legal and finance advice.',
     target: 'commercial',
   },
   {
     title: 'Has this model succeeded in another tourism destination?',
-    answer: 'No. The combined model has not been implemented in any destination, so Fujairah would be the first pilot if approved. The evidence annex lists checked external sources for individual building blocks and clearly marks all worked proposal figures as synthetic illustrations.',
+    answer: 'Not as a combined programme. Fujairah would be the first pilot. The annex shows evidence for individual building blocks only and does not predict Fujairah results.',
     target: 'implementation',
   },
   {
+    title: 'Can the pilot launch without a financial commitment from the Department?',
+    answer: 'Yes. InnMetric funds its own delivery throughout the shared 45-day pilot. No Department payment, subsidy or paid service commitment is required.',
+    target: 'team',
+  },
+  {
     title: 'How will hotel and customer data be protected?',
-    answer: 'No live access starts until each hotel signs its data schedule and purpose-specific permission. No guest identifiers, payment details or free text are collected. Hotel data stays in the UAE under least privilege, MFA, encryption, access logs and aggregate cross-hotel reporting unless specifically authorised, with written deletion within 30 days of revocation under UAE Federal Decree-Law No. 45 of 2021.',
+    answer: 'Hotel permission comes first. We do not collect guest identifiers. Hotel data stays in the UAE. Access is restricted, retention is limited and exit is documented in writing.',
     target: 'data',
   },
   {
     title: 'What outcomes and KPIs should the Department expect?',
-    answer: 'Operational results are separated into reach (distinct hotels reached), services delivered (demos or short reports, consented deeper work, approved repairs and passed retests by Day 45) and post-pilot financial results (separate subscription and RevOps elections, verified claims, non-continuers and negative results). Nine proposed pilot measures track these outcomes, with zero denominators shown as "not applicable" and fund transfers tracked separately once the account opens.',
+    answer: 'Six pilot measures and seven post-pilot measures separate introductions, work delivered, paid choices and outcomes. Each has a denominator, date and owner. Targets are proposals, not promises.',
     target: 'kpis',
   },
 ];

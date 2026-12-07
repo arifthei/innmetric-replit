@@ -1,7 +1,7 @@
 export const programmeDays = 45;
 
 export interface ProgrammePhase {
-  id: 'launch' | 'delivery' | 'readout';
+  id: 'go-ahead' | 'outreach' | 'short-reviews' | 'deeper-work' | 'readout';
   days: string;
   startDay: number;
   endDay: number;
@@ -10,33 +10,53 @@ export interface ProgrammePhase {
   decisionPoint: string;
 }
 
+export const deepWorkCapacity = 4;
+
 export const programmePhases: ProgrammePhase[] = [
   {
-    id: 'launch',
-    days: 'Days 1 to 5',
-    startDay: 1,
-    endDay: 5,
-    title: 'Introductions and outreach start',
-    summary: 'Agree introductions and permissions with the Department and begin wide outreach across Fujairah hotels with no pre-announced quota.',
-    decisionPoint: 'Department agrees Day 1 start, launch timetable and initial outreach priorities.',
+    id: 'go-ahead',
+    days: 'Day 0',
+    startDay: 0,
+    endDay: 0,
+    title: 'Department go-ahead',
+    summary: 'Confirm the start date and name the liaison and finance contact.',
+    decisionPoint: 'Department confirms priorities and Day 45 report format with InnMetric.',
   },
   {
-    id: 'delivery',
-    days: 'Days 6 to 35',
-    startDay: 6,
+    id: 'outreach',
+    days: 'Days 1 to 10',
+    startDay: 1,
+    endDay: 10,
+    title: 'Initial introductions and first meetings',
+    summary: 'List interested hotels and agree permission templates. The Department can continue introducing hotels after the initial outreach.',
+    decisionPoint: 'Hotels decide individually whether to take part.',
+  },
+  {
+    id: 'short-reviews',
+    days: 'Days 5 to 35',
+    startDay: 5,
     endDay: 35,
-    title: 'Outreach, demos and permissioned work',
-    summary: 'Continue outreach, offer demos and introductory reports plus permissioned deeper work where capacity allows. A hotel needing no repairs may still receive a short review.',
-    decisionPoint: 'Working review: Department may suggest priorities and hotel focus areas.',
+    title: 'Short reviews and demos',
+    summary: 'Give each hotel met a written review using only public booking paths, rates, availability and listings.',
+    decisionPoint: 'Each hotel chooses whether to meet. No quota for short reviews.',
+  },
+  {
+    id: 'deeper-work',
+    days: 'Days 10 to 40',
+    startDay: 10,
+    endDay: 40,
+    title: 'Permissioned deeper work',
+    summary: 'Establish baselines, make approved reversible changes and retest. Roll back failed changes.',
+    decisionPoint: 'The hotel approves every change and controls access.',
   },
   {
     id: 'readout',
-    days: 'Days 36 to 45',
-    startDay: 36,
+    days: 'Day 45',
+    startDay: 45,
     endDay: 45,
     title: 'Reports and management readout',
-    summary: 'Complete available reports and give management the aggregate readout and outstanding actions before the common free commitment closes on Day 45.',
-    decisionPoint: 'Day 45 readout: Department decides next steps for the sector.',
+    summary: 'Report recurring faults, completed checks, declines and unavailable cases with reasons, open items and next steps.',
+    decisionPoint: 'The Department decides next steps. No paid result is claimed at the readout.',
   },
 ];
 
@@ -56,13 +76,11 @@ export interface LateJoinerWindow {
 export function lateJoinerWindow(rawJoinDay: number): LateJoinerWindow {
   const joinDay = Number.isFinite(rawJoinDay) ? Math.max(1, Math.floor(rawJoinDay)) : 1;
   const remainingFreeDays = joinDay <= programmeDays ? programmeDays - joinDay + 1 : 0;
-  const matched = programmePhases.find((p) => joinDay >= p.startDay && joinDay <= p.endDay);
-  const phase = matched ? `${matched.days} (${matched.title})` : 'After Day 45 close';
+  const active = programmePhases.filter((p) => joinDay >= p.startDay && joinDay <= p.endDay);
+  const phase = active.map((p) => p.title).join(' · ') || (remainingFreeDays ? 'Readout preparation' : 'After Day 45 close');
   let expectedScope: string;
-  if (joinDay <= 15) {
+  if (joinDay <= 35) {
     expectedScope = 'Introductory report, demo and permissioned deeper work where capacity allows before Day 45.';
-  } else if (joinDay <= 35) {
-    expectedScope = 'Introductory report, demo and targeted permissioned checks within the remaining free days.';
   } else if (joinDay <= programmeDays) {
     expectedScope = 'Short introductory review where feasible and inclusion in the Day 45 aggregate readout.';
   } else {
@@ -98,18 +116,18 @@ export const postPilotMilestones: PostPilotMilestone[] = [
     step: 'First eligible paid month and partial-month policy',
     timing: 'Confirmed before paid start',
     status: 'Subject to agreement',
-    detail: 'First eligible paid month, partial-month rules and performance invoice trigger remain conditional until confirmed.',
+    detail: 'Agree the first eligible paid month and any partial-month terms before paid work.',
   },
   {
     step: 'Proposed RevOps revenue-claim window',
     timing: 'At least 3 complete post-repair months',
     status: 'Proposed protocol',
-    detail: 'Uses same-season baselines, guardrails and a proposed 95% finance reconciliation threshold. Early Day 45 observations cannot become final financial results.',
+    detail: 'Use a fair baseline, guardrails and at least 95% finance reconciliation. Bill every three months on cumulative gain after finance sign-off and any applicable independent review.',
   },
   {
-    step: 'Independent approval timing and paid closeout',
-    timing: 'Six-month follow-up and 9 to 10 month horizon to confirm',
-    status: 'Requires founder confirmation',
-    detail: 'Independent review timing, continuing-hotel follow-up and paid closeout remain conditional for hotels that continue after Day 45.',
+    step: 'First verified result and Department follow-up',
+    timing: 'About four and six months after the pilot, respectively',
+    status: 'Planning assumptions for confirmation',
+    detail: 'Monthly outcome reports for paid hotels. The first verified result depends on comparable months, finance sign-off and any applicable independent review.',
   },
 ];
