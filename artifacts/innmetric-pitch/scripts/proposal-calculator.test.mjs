@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calculateScenario, exampleScenario } from '../src/proposal/calculator.ts';
+import { calculateScenario, exampleScenario as defaults } from '../src/proposal/calculator.ts';
+
+// Fixed fixture so these arithmetic checks do not move with the displayed defaults.
+const exampleScenario = { ...defaults, hotels: 20, monthlyFee: 1000 };
 
 test('allocates a share of both cleared fee streams, not invoiced service fees', () => {
   const result = calculateScenario({ ...exampleScenario, collection: 80, performanceReceipts: 1500 });

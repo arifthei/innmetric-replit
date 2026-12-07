@@ -8,7 +8,7 @@ export interface Scenario {
 }
 
 export const exampleScenario: Scenario = {
-  hotels: 20, monthlyFee: 1000, takeUp: 50, collection: 100,
+  hotels: 5, monthlyFee: 3045, takeUp: 50, collection: 100,
   performanceReceipts: 0, poolShare: 10,
 };
 

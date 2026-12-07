@@ -18,14 +18,14 @@ function Calculator() {
   const controls: { key: keyof Scenario; label: string; max: number; step: number; format: (n: number) => string }[] = [
     { key: 'hotels', label: 'Eligible hotels', max: 100, step: 1, format: String },
     { key: 'takeUp', label: 'Subscription take-up', max: 100, step: 1, format: (n) => `${n}%` },
-    { key: 'monthlyFee', label: 'Average monthly subscription', max: 10000, step: 50, format: aed },
+    { key: 'monthlyFee', label: 'Average monthly fee (AED 2,016 to 6,423)', max: 10000, step: 1, format: aed },
     { key: 'collection', label: 'Service invoices collected', max: 100, step: 1, format: (n) => `${n}%` },
     { key: 'performanceReceipts', label: 'Cleared performance fee receipts', max: 100000, step: 50, format: aed },
-    { key: 'poolShare', label: 'Fund share of cleared receipts', max: 100, step: 1, format: (n) => `${n}%` },
+    { key: 'poolShare', label: 'Fund share of received fees (proposed 10%)', max: 100, step: 1, format: (n) => `${n}%` },
   ];
 
   return <>
-    <div className="proposal-notice"><span className="status-dot" /> Fictional inputs only. Owner: InnMetric commercial lead to confirm fee and receipt assumptions; InnMetric finance and Department finance to confirm the fund share. Actual values: TBD.</div>
+    <div className="proposal-notice"><span className="status-dot" /> Fictional inputs only. The proposed fund share is 10% of the fees InnMetric receives; the other values are planning assumptions.</div>
     <div className="calculator-layout">
       <div className="calculator-inputs">
         <div className="card-heading"><h3>Set the scenario</h3><button className="text-button" onClick={() => setInput({ ...exampleScenario })}><RotateCcw size={14} /> Reset example</button></div>
@@ -130,11 +130,11 @@ export function ProposalApp() {
         <a className="demo-link" href="/collab/" target="_blank" rel="noreferrer">Synthetic walkthrough (not proposal terms) <ArrowUpRight size={14} /></a>
       </aside>
       <main id="proposal-content" className="proposal-main" tabIndex={-1}>
-        <div className="document-line"><span>INNMETRIC PROPOSAL TO THE DEPARTMENT</span><span>Proposal · for discussion</span></div>
+        <div className="document-line"><span>INNMETRIC PROPOSAL TO THE DEPARTMENT</span><span>Preliminary proposal · for discussion</span></div>
         {sections.map((section) => <section key={section.id} id={`panel-${section.id}`} className="proposal-section" role="tabpanel" aria-labelledby={`tab-${section.id}`} hidden={active !== section.id} tabIndex={0}>
           <div className="section-heading"><span className="eyebrow">{section.eyebrow}</span><h1 ref={active === section.id ? heading : undefined} tabIndex={-1}>{section.title}</h1><p className="section-summary">{section.summary}</p></div>
           {section.id === 'roadmap' && <>
-            <div className="pilot-metrics"><div><span>Hotel participation</span><strong>Voluntary</strong><p>Fee-free period; dates TBD, confirmed by the commercial lead</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>First wave</span><strong>To agree</strong><p>Cohort size: TBD, confirmed by the programme lead and Department sponsor</p></div></div>
+            <div className="pilot-metrics"><div><span>Hotel participation</span><strong>Voluntary</strong><p>First 45 days free for every hotel</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>First wave</span><strong>4 to 5</strong><p>Volunteer hotels of any size</p></div></div>
             <div className="section-divider"><span>The roadmap</span><ArrowDown size={15} /></div>
           </>}
           {section.table && <div className="proposal-table-wrap" role="region" aria-label={section.table.title} tabIndex={0}><table><caption>{section.table.title}</caption><thead><tr>{section.table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>}
@@ -146,7 +146,7 @@ export function ProposalApp() {
           {section.id === 'calculator' && <><PilotScenario schedule={schedule} onReset={() => setPilotInput(pilotDefaults)}><PilotControls input={pilotInput} onChange={updatePilotInput} scope="calculator" /></PilotScenario><Calculator /></>}
         </section>)}
         <div className="section-pagination"><button className="text-button" disabled={index === 0} onClick={() => navigate(sections[index - 1].id, true)}><ArrowLeft size={15} />Previous</button><span>{String(index + 1).padStart(2, '0')} / {sections.length}</span><button className="next-button" disabled={index === sections.length - 1} onClick={() => navigate(sections[index + 1].id, true)}>{index < sections.length - 1 ? sections[index + 1].label : 'End of proposal'}<ArrowRight size={15} /></button></div>
-        <footer className="proposal-footer"><span>Prepared for Fujairah Tourism and Antiquities Department</span><span>InnMetric · Proposal, not a signed agreement</span></footer>
+        <footer className="proposal-footer"><span>Prepared for Fujairah Tourism and Antiquities Department</span><span>InnMetric · Preliminary proposal, not a signed agreement</span></footer>
       </main>
     </div>
   </div>;
