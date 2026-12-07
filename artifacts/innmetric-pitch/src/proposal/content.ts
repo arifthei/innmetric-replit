@@ -4,7 +4,7 @@ import { deepWorkCapacity, programmeDays } from './wave-plan.ts';
 
 export type SectionId = 'roadmap' | 'implementation' | 'timeline' | 'team' | 'commercial' | 'data' | 'measurement' | 'verification' | 'kpis' | 'benefits' | 'questions' | 'calculator';
 export interface Card { label?: string; title: string; bullets: string[] }
-export interface ProposalTable { title: string; headers: string[]; rows: string[][]; rowLinks?: readonly string[] }
+export interface ProposalTable { title: string; headers: string[]; rows: string[][]; rowLinks?: readonly (string | undefined)[] }
 export interface Section {
   id: SectionId; label: string; group: string; eyebrow: string; title: string; summary: string;
   cards?: Card[]; table?: ProposalTable; tables?: ProposalTable[]; note?: string;

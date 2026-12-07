@@ -159,7 +159,7 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
         return [panels.filter(el => el.getBoundingClientRect().height > 0).length,
           answers.filter(el => el.querySelector('p').getBoundingClientRect().height > 0).length,
           document.querySelector('.proposal-sidebar').getBoundingClientRect().height,
-          ...[...document.querySelectorAll('#panel-kpis table tbody, #panel-implementation table a')].map(el => el.getBoundingClientRect().height > 0)];
+          ...[...document.querySelectorAll('#panel-kpis table tbody, #panel-implementation .proposal-table-wrap:last-child tbody th')].map(el => el.getBoundingClientRect().height > 0)];
       })()`);
       assert.deepEqual(print, [12, 8, 0, ...Array(13).fill(true)], `print includes all panels, answers, KPI tables and linked evidence, without navigation, at ${width} px`);
       const { data } = await send("Page.printToPDF", { preferCSSPageSize: true });

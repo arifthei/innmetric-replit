@@ -127,7 +127,9 @@ test('the evidence annex links the building blocks without implying combined pro
   const [annex] = implementation.tables;
   assert.equal(annex.rows.length, 11);
   assert.equal(annex.rowLinks.length, annex.rows.length);
-  assert.ok(annex.rowLinks.every((link) => new URL(link).protocol === 'https:'));
+  const unlinkedSources = annex.rows.filter((_, i) => !annex.rowLinks[i]).map(([name]) => name);
+  assert.deepEqual(unlinkedSources, ['Fáilte Ireland Cost Per Acquisition Report (2016)']);
+  assert.ok(annex.rowLinks.every((link) => link === undefined || new URL(link).protocol === 'https:'));
 });
 
 test('contacts use the site titles', () => {
