@@ -5,30 +5,12 @@ import {
   formatAed, revOpsFeePercent, revOpsFundPercent, serviceOptions, subscriptionPriceText, subscriptionFundPercent,
   workedCases, type Scenario,
 } from './calculator';
-import { pilotDefaults, pilotHotels } from './wave-plan';
 
-type PilotInput = Pick<typeof pilotDefaults, 'hotelsPerWave' | 'spacingWeeks' | 'repairDay'>;
-
-const controls: {
-  key: keyof PilotInput; label: string; owner: string; min: number; max: number; step: number; unit: string;
-}[] = [
-  { key: 'hotelsPerWave', label: 'Hotels per wave', owner: 'InnMetric, with the Department', min: 1, max: pilotHotels, step: 1, unit: '' },
-  { key: 'spacingWeeks', label: 'Weeks between wave starts', owner: 'InnMetric (operations)', min: 14, max: 20, step: 1, unit: '' },
-  { key: 'repairDay', label: 'Last qualifying repair (hotel day)', owner: 'InnMetric (operations)', min: 11, max: 20, step: 1, unit: '' },
-];
-
-export function PilotControls({ input, onChange }: { input: PilotInput; onChange: (key: keyof PilotInput, value: number) => void }) {
-  return controls.map(({ key, label, owner, min, max, step, unit }) => {
-    const id = `timeline-pilot-${key}`;
-    const value = `${input[key]}${unit}`;
-    return <div className="range-field" key={key}>
-      <label htmlFor={id}>{label}<output htmlFor={id} aria-hidden="true">{value}</output></label>
-      <small id={`${id}-owner`} className="range-owner">Fictional input. Actual value agreed by {owner} at mobilisation.</small>
-      <input id={id} type="range" min={min} max={max} step={step} value={input[key]} aria-valuetext={value} aria-describedby={`${id}-owner`} onChange={(event) => onChange(key, event.currentTarget.valueAsNumber)} />
-      <div className="range-ends" aria-hidden="true"><span>{min}{unit}</span><span>{max}{unit}</span></div>
-    </div>;
-  });
-}
+const evidenceLabels = {
+  none: 'No supporting evidence',
+  pending: 'Independent review pending',
+  verified: 'Independently verified',
+} satisfies Record<Scenario['evidence'], string>;
 
 const initialAmounts = {
   rooms: String(exampleScenario.rooms),
@@ -101,11 +83,13 @@ export function PilotScenario() {
         {services.revOps && <>
           <p className="scenario-hint">RevOps is optional revenue optimisation. No fixed RevOps-only price has been specified.</p>
           <AmountField id="scenario-gain" label="Attributable room revenue gain or loss (AED)" value={amounts.gain} onChange={changeAmount('gain')} />
-          <label className="scenario-field" htmlFor="scenario-evidence">Evidence for the gain
-            <select id="scenario-evidence" value={input.evidence} onChange={(event) => update('evidence', event.currentTarget.value as Scenario['evidence'])}>
-              {Object.entries(evidenceOptions).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+          <div className="scenario-field">
+            <label htmlFor="scenario-evidence">Evidence for the gain</label>
+            <select id="scenario-evidence" aria-describedby="scenario-evidence-detail" value={input.evidence} onChange={(event) => update('evidence', event.currentTarget.value as Scenario['evidence'])}>
+              {Object.entries(evidenceLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
             </select>
-          </label>
+            <span id="scenario-evidence-detail" className="scenario-hint">{evidenceOptions[input.evidence]}.</span>
+          </div>
           <label className="scenario-checkbox"><input type="checkbox" checked={input.dataPermission} onChange={(event) => update('dataPermission', event.currentTarget.checked)} /> Hotel gave permission to use the data</label>
           <label className="scenario-checkbox"><input type="checkbox" checked={input.gainDuringFreePeriod} onChange={(event) => update('gainDuringFreePeriod', event.currentTarget.checked)} /> Gain occurred during the free programme</label>
           {result.revOpsFeeMinor > 0 && <AmountField id="scenario-revOpsCleared" label="Cleared RevOps fees (AED)" value={receiptValue(amounts.revOps, result.revOpsClearedMinor)} onChange={changeAmount('revOps')} max={result.revOpsFeeMinor / 100} />}
@@ -135,7 +119,7 @@ export function PilotScenario() {
     <div className="method-note">
       <strong>How it works</strong>
       <p>{subscriptionPriceText}</p>
-      <p>RevOps is {revOpsFeePercent}% of positive, eligible room revenue gain attributable to the agreed work and verified independently. Free-period gains and gains without permission or supporting evidence produce no fee in this illustration. A proposed evidence condition is at least {pilotDefaults.reconciliation}% reconciliation. Department liaison time is estimated at {pilotDefaults.liaisonHours} hours.</p>
+      <p>RevOps is {revOpsFeePercent}% of positive, eligible room revenue gain attributable to the agreed work and verified independently. Free-period gains and gains without permission or supporting evidence produce no fee in this illustration. A proposed evidence condition is at least 95% reconciliation. Department liaison time is estimated at 30 hours.</p>
       <p>Allocation uses cleared amounts up to the illustrated fees. The examples exclude credits and refunds; any adjustment follows the original fee stream’s share. A ledger allocation is not a cash transfer, which requires approved custody.</p>
     </div>
     <div className="proposal-table-wrap" role="region" aria-label="Worked allocation examples" tabIndex={0}>

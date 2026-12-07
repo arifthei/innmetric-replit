@@ -2,26 +2,26 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Printer } from 'lucide-react';
 import { questions, sections, type SectionId } from './content';
 import { EvidencePack, WaveCalendar } from './DeliveryExhibits';
-import { PilotControls, PilotScenario } from './PilotScenario';
-import { pilotDefaults, pilotSchedule } from './wave-plan';
+import { PilotScenario } from './PilotScenario';
 
-const getSection = (): SectionId => sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
+const questionId = (index: number) => `question-${index + 1}`;
+const getQuestion = () => questions.findIndex((_, index) => window.location.hash === `#${questionId(index)}`);
+const getSection = (): SectionId => getQuestion() >= 0 ? 'questions' : sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
 
 export function ProposalApp() {
   const [active, setActive] = useState<SectionId>(getSection);
+  const [linkedQuestion, setLinkedQuestion] = useState(getQuestion);
   const [copied, setCopied] = useState(false);
-  const [pilotInput, setPilotInput] = useState(pilotDefaults);
-  const schedule = pilotSchedule(pilotInput);
-  const updatePilotInput = (key: keyof typeof pilotDefaults, value: number) => {
-    setPilotInput((previous) => ({ ...previous, [key]: value }));
-  };
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const tabList = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const index = sections.findIndex((section) => section.id === active);
 
   useEffect(() => {
-    const sync = () => setActive(getSection());
+    const sync = () => {
+      setActive(getSection());
+      setLinkedQuestion(getQuestion());
+    };
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
@@ -36,9 +36,14 @@ export function ProposalApp() {
       list.scrollLeft += offset - (list.clientWidth - tab.offsetWidth) / 2;
     }
   }, [active]);
+  useEffect(() => {
+    if (linkedQuestion < 0) return;
+    document.getElementById(questionId(linkedQuestion))?.scrollIntoView({ block: 'start' });
+  }, [linkedQuestion]);
 
   const navigate = (id: SectionId, focusContent = false) => {
     setActive(id);
+    setLinkedQuestion(-1);
     window.history.replaceState(null, '', `#${id}`);
     if (focusContent) requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -80,22 +85,25 @@ export function ProposalApp() {
             <button id={`tab-${section.id}`} ref={(element) => { tabRefs.current[i] = element; }} role="tab" aria-selected={active === section.id} aria-controls={`panel-${section.id}`} tabIndex={active === section.id ? 0 : -1} onKeyDown={(event) => onTabKey(event, i)} onClick={() => navigate(section.id)}><span className="nav-number">{String(i + 1).padStart(2, '0')}</span><span>{section.label}</span>{active === section.id && <ArrowUpRight size={14} />}</button>
           </div>)}
         </div></nav>
-        <a className="demo-link" href="/collab/" target="_blank" rel="noreferrer">Synthetic walkthrough (not proposal terms) <ArrowUpRight size={14} /></a>
       </aside>
       <main id="proposal-content" className="proposal-main" tabIndex={-1}>
         <div className="document-line"><span>INNMETRIC PROPOSAL TO THE DEPARTMENT</span><span>Preliminary proposal · for discussion</span></div>
         {sections.map((section) => <section key={section.id} id={`panel-${section.id}`} className="proposal-section" role="tabpanel" aria-labelledby={`tab-${section.id}`} hidden={active !== section.id} tabIndex={0}>
           <div className="section-heading"><span className="eyebrow">{section.eyebrow}</span><h1 ref={active === section.id ? heading : undefined} tabIndex={-1}>{section.title}</h1><p className="section-summary">{section.summary}</p></div>
           {section.id === 'roadmap' && <>
-            <div className="pilot-metrics"><div><span>Hotel participation</span><strong>Voluntary</strong><p>First 45 days free for every hotel</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy</p></div><div><span>First wave</span><strong>4 to 5</strong><p>Volunteer hotels of any size</p></div></div>
-            <div className="section-divider"><span>The roadmap</span><ArrowDown size={15} /></div>
+            <div className="pilot-metrics"><div><span>Common free offer</span><strong>45 <small>days</small></strong><p>One shared window from Day 1; voluntary hotel choice</p></div><div><span>Department funding</span><strong><small>AED</small> 0</strong><p>No budget or hotel subsidy; InnMetric funds delivery</p></div><div><span>Day-45 deliverable</span><strong>Readout</strong><p>Aggregate findings, hotel reports and next-step decision</p></div></div>
+            <div className="roadmap-routes" aria-label="Direct routes to key proposal sections">
+              <span>Jump to:</span>
+              {(['implementation', 'timeline', 'team', 'benefits', 'questions'] as SectionId[]).map((target) => <button key={target} className="text-button" onClick={() => navigate(target, true)}>{sections.find((s) => s.id === target)?.label}<ArrowRight size={13} /></button>)}
+            </div>
+            <div className="section-divider"><span>Department decisions and offer</span><ArrowDown size={15} /></div>
           </>}
           {section.table && <div className="proposal-table-wrap" role="region" aria-label={section.table.title} tabIndex={0}><table><caption>{section.table.title}</caption><thead><tr>{section.table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>}
           {section.cards && <div className={`proposal-cards ${section.id === 'roadmap' ? 'roadmap-cards' : ''}`}>{section.cards.map((card) => <article className="proposal-card" key={card.title}>{card.label && <span className="card-label">{card.label}</span>}<h2>{card.title}</h2><ul>{card.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></article>)}</div>}
-          {section.note && <div className="method-note"><strong>{section.id === 'roadmap' ? 'The decision to start' : 'Boundary / to confirm'}</strong><p>{section.note}</p></div>}
-          {section.id === 'timeline' && <WaveCalendar schedule={schedule}><PilotControls input={pilotInput} onChange={updatePilotInput} /></WaveCalendar>}
+          {section.note && <div className="method-note"><strong>{section.id === 'roadmap' ? 'Shape the launch timetable' : 'Boundary / to confirm'}</strong><p>{section.note}</p></div>}
+          {section.id === 'timeline' && <WaveCalendar />}
           {section.id === 'implementation' && <EvidencePack />}
-          {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details key={question.title} open={i === 0}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true" /></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
+          {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details id={questionId(i)} key={question.title} open={i === 0 || i === linkedQuestion}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true" /></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
           {section.id === 'calculator' && <PilotScenario />}
         </section>)}
         <div className="section-pagination"><button className="text-button" disabled={index === 0} onClick={() => navigate(sections[index - 1].id, true)}><ArrowLeft size={15} />Previous</button><span>{String(index + 1).padStart(2, '0')} / {sections.length}</span><button className="next-button" disabled={index === sections.length - 1} onClick={() => navigate(sections[index + 1].id, true)}>{index < sections.length - 1 ? sections[index + 1].label : 'End of proposal'}<ArrowRight size={15} /></button></div>
