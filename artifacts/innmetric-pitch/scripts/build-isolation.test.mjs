@@ -62,7 +62,7 @@ test("Proposal is separate from the synthetic demo and its API", async () => {
 
 test("Proposal has only a future discussion note and excludes founder hours and fund thresholds", async () => {
   const { bundles } = await readBuild("proposal");
-  assert.match(bundles, /Any other services are outside this pilot and may be discussed separately in future/);
+  assert.match(bundles, /Possible later partnership, not part of the pilot/);
   assert.doesNotMatch(bundles, /Visitor feedback:|Department-branded tools:|Destination promotion:|Regional projects:|other emirates/i);
   assert.doesNotMatch(bundles, /Founder hours per wave|Minimum paying hotels|Minimum monthly collected|Both example start thresholds/i);
   assert.doesNotMatch(bundles, /Proposed visitor-intelligence development|Illustrative visitor case/);

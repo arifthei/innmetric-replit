@@ -1,48 +1,56 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pilotDefaults, pilotHotels, pilotSchedule, wavePlan } from '../src/proposal/wave-plan.ts';
+import {
+  lateJoinerWindow,
+  deepWorkCapacity,
+  postPilotMilestones,
+  programmeDays,
+  programmePhases,
+} from '../src/proposal/wave-plan.ts';
 
-test('the planning example matches the proposal: 5 + 5 hotels with the second wave at the midpoint', () => {
-  assert.equal(pilotHotels, 10);
-  const waves = wavePlan(18, 20);
-  assert.deepEqual(waves.map(wave => wave.start), [1, 127]);
-  assert.deepEqual(waves[0], { number: 1, start: 1, serviceClose: 45, observationEnd: 48, recordsDue: 55 });
-  assert.deepEqual(waves[1], { number: 2, start: 127, serviceClose: 171, observationEnd: 174, recordsDue: 181 });
+test('common 45-day programme uses the proposed overlapping workstreams', () => {
+  assert.equal(programmeDays, 45);
+  assert.equal(deepWorkCapacity, 4);
+  assert.deepEqual(
+    programmePhases.map((p) => [p.startDay, p.endDay]),
+    [[0, 0], [1, 10], [5, 35], [10, 40], [45, 45]],
+  );
+  assert.equal(lateJoinerWindow(10).phase, 'Initial introductions and first meetings · Short reviews and demos · Permissioned deeper work');
+  assert.equal(lateJoinerWindow(44).phase, 'Readout preparation');
 });
 
-test('earlier evidence never brings the 45-day pilot or record cutoff forward', () => {
-  for (const spacing of [14, 18, 20]) {
-    for (const repair of [11, 17, 20]) {
-      for (const wave of wavePlan(spacing, repair)) {
-        assert.equal(wave.start, 1 + (wave.number - 1) * spacing * 7);
-        assert.equal(wave.serviceClose - wave.start, 44);
-        assert.equal(wave.observationEnd - (wave.start + repair - 1), 28);
-        assert.equal(wave.recordsDue, 7 + Math.max(wave.serviceClose, wave.observationEnd));
-      }
-    }
-  }
+test('late hotel introduction never resets the 45-day clock or starts paid service automatically', () => {
+  const day1 = lateJoinerWindow(1);
+  assert.equal(day1.programmeStartDay, 1);
+  assert.equal(day1.programmeEndDay, 45);
+  assert.equal(day1.remainingFreeDays, 45);
+  assert.equal(day1.resetsClock, false);
+  assert.equal(day1.autoPaidService, false);
+
+  const day20 = lateJoinerWindow(20);
+  assert.equal(day20.joinDay, 20);
+  assert.equal(day20.programmeEndDay, 45);
+  assert.equal(day20.remainingFreeDays, 26);
+  assert.equal(day20.resetsClock, false);
+  assert.equal(day20.autoPaidService, false);
+
+  const day45 = lateJoinerWindow(45);
+  assert.equal(day45.remainingFreeDays, 1);
+  assert.equal(day45.programmeEndDay, 45);
+
+  const afterClose = lateJoinerWindow(46);
+  assert.equal(afterClose.remainingFreeDays, 0);
+  assert.equal(afterClose.autoPaidService, false);
 });
 
-test('hotels per wave changes the schedule and keeps a partial final wave', () => {
-  assert.deepEqual(wavePlan(18, 20, 4).map(wave => wave.start), [1, 127, 253]);
-  const oneByOne = wavePlan(18, 20, 1);
-  assert.equal(oneByOne.length, 10);
-  assert.equal(oneByOne.at(-1).recordsDue, 1189);
-  const singleWave = wavePlan(18, 20, 10);
-  assert.equal(singleWave.length, 1);
-  assert.equal(singleWave[0].recordsDue, 55);
-});
-
-test('pilot planning uses the proposed defaults and calculates the final dates', () => {
-  assert.deepEqual(pilotDefaults, {
-    reconciliation: 95, liaisonHours: 30, hotelsPerWave: 5, spacingWeeks: 18, repairDay: 20,
-  });
-  const { waves, serviceClose, recordsDue } = pilotSchedule(pilotDefaults);
-  assert.deepEqual({ waves, serviceClose, recordsDue }, { waves: 2, serviceClose: 171, recordsDue: 181 });
-});
-
-test('pilot schedule responds to capacity, spacing and repair day', () => {
-  assert.equal(pilotSchedule({ ...pilotDefaults, hotelsPerWave: 10 }).waves, 1);
-  assert.equal(pilotSchedule({ ...pilotDefaults, spacingWeeks: 20 }).serviceClose, 185);
-  assert.equal(pilotSchedule({ ...pilotDefaults, repairDay: 11 }).recordsDue, 178);
+test('post-pilot continuation is kept on a separate conditional timeline', () => {
+  assert.ok(postPilotMilestones.length >= 4);
+  const text = JSON.stringify(postPilotMilestones);
+  assert.match(text, /separate written choice/i);
+  assert.match(text, /3 complete post-repair months/i);
+  assert.match(text, /95%/);
+  assert.match(text, /About four and six months after the pilot/);
+  assert.match(text, /every three months on cumulative gain after finance sign-off and any applicable independent review/);
+  assert.doesNotMatch(text, /9 to 10 month/);
+  assert.doesNotMatch(text, /Day 181|Day 307|Day 1189/);
 });
