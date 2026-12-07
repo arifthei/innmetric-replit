@@ -1,53 +1,87 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calculateScenario, exampleScenario as defaults } from '../src/proposal/calculator.ts';
+import { allocateFund, calculateScenario, evidenceOptions, exampleScenario, subscriptionPrice, workedCases } from '../src/proposal/calculator.ts';
 
-// Fixed fixture so these arithmetic checks do not move with the displayed defaults.
-const exampleScenario = { ...defaults, hotels: 20, monthlyFee: 1000 };
+const expectedReceiptsAndAllocations = [
+  [0, 0, 0, 0, 0],
+  [304500, 0, 30450, 0, 30450],
+  [0, 330000, 0, 165000, 165000],
+  [304500, 330000, 30450, 165000, 195450],
+  [304500, 0, 30450, 0, 30450],
+  [304500, 50000, 30450, 25000, 55450],
+];
 
-test('allocates a share of both cleared fee streams, not invoiced service fees', () => {
-  const result = calculateScenario({ ...exampleScenario, collection: 80, performanceReceipts: 1500 });
-  assert.equal(result.payingHotels, 10);
-  assert.equal(result.invoiced, 10000);
-  assert.equal(result.serviceReceipts, 8000);
-  assert.equal(result.collected, 9500);
-  assert.equal(result.accrual, 950);
-  assert.equal(result.retained + result.accrual, result.collected);
+for (const [index, { label, scenario }] of workedCases.entries()) {
+  test(label, () => {
+    const result = calculateScenario(scenario);
+    assert.deepEqual([
+      result.subscriptionClearedMinor,
+      result.revOpsClearedMinor,
+      result.subscriptionAllocationMinor,
+      result.revOpsAllocationMinor,
+      result.totalAllocationMinor,
+    ], expectedReceiptsAndAllocations[index]);
+    assert.equal(result.subscriptionFeeMinor, [1, 3, 4, 5].includes(index) ? 304500 : 0);
+    assert.equal(result.revOpsFeeMinor, index >= 2 ? 330000 : 0);
+  });
+}
+
+test('five unique hotels: two subscriptions, one of those two also subscribes to RevOps', () => {
+  const hotels = [
+    { ...exampleScenario, revOpsClearedMinor: 50000 },
+    { ...exampleScenario, service: 'subscription' },
+    ...Array.from({ length: 3 }, () => ({ ...exampleScenario, service: 'free' })),
+  ].map(calculateScenario);
+  assert.equal(hotels.length, 5);
+  assert.equal(hotels.reduce((sum, hotel) => sum + hotel.subscriptionClearedMinor, 0), 609000);
+  assert.equal(hotels.reduce((sum, hotel) => sum + hotel.revOpsClearedMinor, 0), 50000);
+  assert.equal(hotels.reduce((sum, hotel) => sum + hotel.totalAllocationMinor, 0), 85900);
 });
 
-test('zero receipts never create accrual, but low receipts have no example threshold', () => {
-  for (const patch of [{ collection: 0 }, { takeUp: 0 }, { hotels: 0 }]) {
-    assert.equal(calculateScenario({ ...exampleScenario, ...patch }).accrual, 0);
+test('subscription prices at room-band boundaries', () => {
+  for (const [rooms, expected] of [[1, 201600], [49, 201600], [50, 304500], [149, 304500], [150, 458700], [300, 458700], [301, 642300]]) {
+    assert.equal(subscriptionPrice(rooms), expected);
   }
-  assert.equal(calculateScenario({ ...exampleScenario, hotels: 2, collection: 1 }).accrual, 1);
-  assert.equal(calculateScenario({ ...exampleScenario, collection: 0, performanceReceipts: 500 }).accrual, 50);
+  for (const rooms of [0, -1, 49.5, NaN, Infinity]) assert.equal(subscriptionPrice(rooms), 0);
 });
 
-test('rounds hotel count down and keeps zero and full shares valid', () => {
-  assert.equal(calculateScenario({ ...exampleScenario, hotels: 3, takeUp: 50 }).payingHotels, 1);
-  assert.equal(calculateScenario({ ...exampleScenario, poolShare: 0 }).accrual, 0);
-  const full = calculateScenario({ ...exampleScenario, poolShare: 100 });
-  assert.equal(full.accrual, full.collected);
-  assert.equal(full.retained, 0);
+test('a negative gain is recorded and a missing gain is kept distinct; neither produces a fee', () => {
+  for (const gainMinor of [-50000, null]) {
+    const result = calculateScenario({ ...exampleScenario, gainMinor });
+    assert.equal(result.gainMinor, gainMinor);
+    assert.equal(result.revOpsFeeMinor, 0);
+    assert.equal(result.revOpsClearedMinor, 0);
+    assert.equal(result.revOpsAllocationMinor, 0);
+  }
 });
 
-test('invalid and out-of-range inputs cannot create negative or excess cash', () => {
-  for (const patch of [{ monthlyFee: -100 }, { hotels: NaN }, { collection: Infinity }, { poolShare: 500 }, { performanceReceipts: -50 }, { performanceReceipts: Infinity }]) {
+test('permission, timing and independent evidence each gate the RevOps fee, not the subscription', () => {
+  for (const patch of [{ dataPermission: false }, { gainDuringFreePeriod: true }, { evidence: 'none' }, { evidence: 'pending' }]) {
     const result = calculateScenario({ ...exampleScenario, ...patch });
-    assert.ok(Number.isFinite(result.accrual));
-    assert.ok(result.accrual >= 0 && result.accrual <= result.collected);
+    assert.equal(result.revOpsFeeMinor, 0);
+    assert.equal(result.revOpsAllocationMinor, 0);
+    assert.equal(result.subscriptionAllocationMinor, 30450);
   }
+  assert.match(evidenceOptions.none, /no evidence/i);
+  assert.match(evidenceOptions.pending, /finance reconciled.*independent review pending/i);
 });
 
-test('exact percentage boundaries do not round down a whole hotel', () => {
-  const result = calculateScenario({ ...exampleScenario, hotels: 50, takeUp: 58 });
-  assert.equal(result.payingHotels, 29);
-  assert.equal(result.accrual, 2900);
+test('zero collection leaves calculated fees intact; partial subscription collection uses the amount received', () => {
+  const unpaid = calculateScenario({ ...exampleScenario, subscriptionClearedMinor: 0, revOpsClearedMinor: 0 });
+  assert.equal(unpaid.subscriptionFeeMinor, 304500);
+  assert.equal(unpaid.revOpsFeeMinor, 330000);
+  assert.equal(unpaid.totalAllocationMinor, 0);
+  const partial = calculateScenario({ ...exampleScenario, subscriptionClearedMinor: 100000, revOpsClearedMinor: 50000 });
+  assert.equal(partial.totalAllocationMinor, 35000);
 });
 
-test('half-fils ties round up and retained income conserves collected cash', () => {
-  const result = calculateScenario({ ...exampleScenario, hotels: 1, takeUp: 100, monthlyFee: 10345.5, poolShare: 9 });
-  assert.equal(result.accrual, 931.1);
-  assert.equal(result.retained, 9414.4);
-  assert.equal(Math.round((result.retained + result.accrual) * 100), 1034550);
+test('invalid and out-of-range receipts cannot create negative or excess allocations', () => {
+  const result = calculateScenario({ ...exampleScenario, subscriptionClearedMinor: Infinity, revOpsClearedMinor: 990000 });
+  assert.equal(result.subscriptionAllocationMinor, 0);
+  assert.equal(result.revOpsAllocationMinor, 165000);
+  assert.equal(allocateFund(-1, NaN).totalAllocationMinor, 0);
+});
+
+test('each allocation rounds half-fils ties up before adding the streams', () => {
+  assert.deepEqual(allocateFund(5, 1), { subscriptionAllocationMinor: 1, revOpsAllocationMinor: 1, totalAllocationMinor: 2 });
 });

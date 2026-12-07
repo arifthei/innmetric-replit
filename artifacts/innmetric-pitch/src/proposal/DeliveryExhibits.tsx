@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { approvedExampleText, evidenceOptions, formatAed, calculateScenario, exampleScenario } from './calculator';
 import { pilotHotels, postRepairDays, type pilotSchedule } from './wave-plan';
 import './exhibits.css';
 
@@ -20,16 +21,17 @@ export function WaveCalendar({ schedule, children }: { schedule: ReturnType<type
 }
 
 export function EvidencePack() {
+  const example = calculateScenario({ ...exampleScenario, evidence: 'pending', subscriptionClearedMinor: 0 });
   return <figure className="delivery-exhibit">
     <figcaption><span className="eyebrow">Fictional wave of five hotels</span><h2>What the liaison could take to management</h2></figcaption>
     <p>Five hotels signed and four supplied usable baselines. Three had a mobile link that lost the visitor’s dates. Two hotels approved repairs that passed a repeat booking check. The third is waiting for its vendor.</p>
     <dl className="evidence-values">
       <div><dt>Retests passed</dt><dd>2 of 3 faults</dd></div>
-      <div><dt>Illustrative attributable revenue gain</dt><dd>AED 33,000</dd></div>
-      <div><dt>Illustrative fund share</dt><dd>AED 634.50</dd></div>
-      <div><dt>Independently verified</dt><dd>AED 0</dd></div>
+      <div><dt>Illustrative attributable revenue gain</dt><dd>{formatAed(example.gainMinor ?? 0)}</dd></div>
+      <div><dt>RevOps fee in this evidence state</dt><dd>{formatAed(example.revOpsFeeMinor)}</dd></div>
     </dl>
-    <p>Fictional worksheet for one paid month: net room revenue of AED 900,000 against AED 850,000 in the same month last year, with the Fujairah market up 2%, gives a baseline of AED 867,000 and an attributable gain of AED 33,000. The performance fee at 10% is AED 3,300. With the AED 3,045 monthly fee InnMetric receives AED 6,345 and sets aside AED 634.50 for the fund. No result has been independently reproduced.</p>
+    <p>Fictional worksheet for one paid month: net room revenue of AED 900,000 against AED 850,000 in the same month last year, with the Fujairah market up 2%, gives a baseline of AED 867,000. {evidenceOptions.pending}. The outstanding step is for the independent reviewer to reproduce the gain.</p>
+    <p>{approvedExampleText}</p>
     <p><strong>Decision for this wave.</strong> Ask the next intake to test the same link. Defer the financial expansion decision. The delivery lead follows up with the vendor at the next weekly review.</p>
     <p>The closeout pack includes dated before-and-after checks, versioned approval, rollback instructions, redacted finance references and exclusions. Include signed figures for every comparable hotel, including losses. List open cases and meeting-only contacts separately.</p>
   </figure>;

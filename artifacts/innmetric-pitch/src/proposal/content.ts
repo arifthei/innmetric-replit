@@ -1,3 +1,5 @@
+import { approvedExampleText, revOpsFundPercent, subscriptionBands, subscriptionFundPercent, subscriptionPriceText } from './calculator.ts';
+
 export type SectionId = 'roadmap' | 'implementation' | 'timeline' | 'team' | 'commercial' | 'data' | 'measurement' | 'verification' | 'kpis' | 'benefits' | 'questions' | 'calculator';
 export interface Card { label?: string; title: string; bullets: string[] }
 export interface ProposalTable { title: string; headers: string[]; rows: string[][] }
@@ -7,17 +9,14 @@ export interface Section {
 }
 
 export const freeDays = 45;
-export const monthlyFees = [
-  { band: '1 to 49 rooms', usd: 549, aed: 2016 },
-  { band: '50 to 149 rooms', usd: 829, aed: 3045 },
-  { band: '150 to 300 rooms', usd: 1249, aed: 4587 },
-  { band: 'More than 300 rooms', usd: 1749, aed: 6423 },
-];
+export const monthlyFees = subscriptionBands.map(({ label, monthlyMinor }, index) => ({
+  band: label, usd: [549, 829, 1249, 1749][index], aed: monthlyMinor / 100,
+}));
 export const paidService = "After the free 45 days a hotel pays only if it signs a separate acceptance: a monthly fee by hotel size plus 10% of verified attributable revenue gain. There is no cap on the percentage; it moves only with verified gain.";
-export const paidServiceTerms = "Monthly fees excluding VAT: AED 2,016 for 1 to 49 rooms; AED 3,045 for 50 to 149 rooms; AED 4,587 for 150 to 300 rooms; AED 6,423 for more than 300 rooms.";
-export const supplierFund = "The fund comes from InnMetric's own income: 10% of every fee InnMetric receives from a participating hotel, monthly fees and performance fees alike, measured before VAT. Hotels pay nothing extra and the Department contributes AED 0.";
+export const paidServiceTerms = subscriptionPriceText;
+export const supplierFund = `The fund comes from InnMetric's own income: ${subscriptionFundPercent}% of cleared subscription receipts and ${revOpsFundPercent}% of cleared RevOps performance fees, excluding VAT. Hotels pay nothing extra and the Department contributes AED 0.`;
 export const supplierFundTerms = "Holder: the Department, in a separate account. A neutral custodian is a fallback only if the Department cannot hold the account.";
-const proposedFundAccrual = "Nothing accrues during the free 45 days. From each hotel's first paid month InnMetric records 10% of the fees actually received in a separate ledger. A refunded or credited fee reduces the accrual by the same 10%. Hotels pay nothing extra and the Department contributes AED 0.";
+const proposedFundAccrual = "Nothing accrues during the free 45 days. InnMetric records allocations from cleared paid fees in a separate ledger. A refund or credit reduces the allocation at the rate for its original fee stream. The ledger is separate from cash transferred to approved custody.";
 const pendingFundCustody = "Until the Department's fund account opens, accrued sums stay in InnMetric's separate ledger. They are not spent or counted as fund cash and are released only on the Department's written instruction.";
 const fundDecisionOwner = "Once the account is open InnMetric transfers the balance, then pays each quarter within 30 days of the quarter's end with a fund statement by hotel size band.";
 const reviewerPolicy = "InnMetric asks the Department to carry out the independent review through its own team or a government body it names. If the Department prefers an external reviewer, InnMetric pays the fee and the scope is agreed in writing first.";
@@ -89,10 +88,10 @@ export const sections: Section[] = [
       { label: 'Days 1 to 45', title: 'AED 0 for every hotel', bullets: ['No service fee, percentage or fund contribution. The period is planned to cover the diagnosis and the repairs.', 'A hotel can leave in writing and revoke data access at any time.'] },
       { label: 'From day 46', title: 'Monthly fee by hotel size', bullets: [paidServiceTerms, 'Covers the audit, repairs, monitoring, the monthly report and a scan for sales outside the hotel’s control. Invoiced at the start of each month.'] },
       { label: 'Performance percentage', title: '10% of verified revenue gain', bullets: [revenueFormula, 'No cap. Gains during the free 45 days carry no percentage. No usable baseline or a failed guardrail means no percentage on that claim. Invoiced every three months on the cumulative total after the reports are approved; overbilling is credited against the next invoice.'] },
-      { label: 'Local supplier fund', title: '10% of InnMetric’s fees', bullets: [supplierFund, proposedFundAccrual, pendingFundCustody, fundDecisionOwner] },
+      { label: 'Local supplier fund', title: 'Separate shares of cleared fees', bullets: [supplierFund, proposedFundAccrual, pendingFundCustody, fundDecisionOwner] },
       { label: 'Custody and contracting', title: 'Department account', bullets: [supplierFundTerms, 'Before the first transfer, eligibility rules, conflict checks, approval and delivery records, settlement and audit rights are agreed. InnMetric does not choose suppliers or make supplier payments.', 'InnMetric’s contracting entity and licence in Fujairah are being set up with the Department’s guidance and are named before any hotel agreement.'] },
     ],
-    note: 'Worked example (illustration, not a forecast): net room revenue AED 900,000 against AED 850,000 in the same month last year with the market up 2% gives a baseline of AED 867,000 and a gain of AED 33,000. The performance fee is AED 3,300; with the AED 3,045 monthly fee InnMetric receives AED 6,345 and the fund share is AED 634.50.',
+    note: approvedExampleText,
   },
   {
     id: 'data', label: 'Data & Security', group: 'Terms & evidence', eyebrow: '06 / Data & security',
@@ -179,7 +178,7 @@ export const sections: Section[] = [
   {
     id: 'calculator', label: 'Scenario Calculator', group: 'The decision', eyebrow: '12 / Presentation tool',
     title: 'Change the assumptions.\nNot the proposed terms.',
-    summary: "Fictional planning examples only. The fund share is fixed at 10% of the fees InnMetric receives; the other inputs are assumptions.",
+    summary: "Compare paid service choices for one fictional hotel. Fund allocations use fixed shares of cleared subscription and RevOps receipts.",
   },
 ];
 

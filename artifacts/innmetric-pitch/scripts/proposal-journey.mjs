@@ -3,6 +3,11 @@ import { runJourney } from "./cdp-harness.mjs";
 
 const base = new URL(process.env.DEMO_WEB_URL ?? "http://localhost:4174/fujairah/");
 const rows = "[aria-labelledby=tab-questions]:not([hidden]) details";
+const setControl = (id, value) => `(() => {
+  const control = document.getElementById(${JSON.stringify(id)});
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(control), 'value').set.call(control, ${JSON.stringify(value)});
+  control.dispatchEvent(new Event(control.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+})()`;
 
 await runJourney(async ({ send, evaluate, waitFor }) => {
   for (const width of [320, 375, 1280]) {
@@ -25,13 +30,18 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     }
     console.log(`Q&A at ${width} px: all ${overflow.length} expanded rows fit without horizontal overflow.`);
     await evaluate("document.querySelector('#tab-calculator').click()");
-    await waitFor("document.querySelector('#panel-calculator:not([hidden]) .proposal-notice')?.innerText.includes('Owner: InnMetric commercial lead')", "visible calculator owner roles");
-    assert.equal(await evaluate("Boolean(document.querySelector('#calculator-pilot-founderHours, #min-hotels, #min-collected'))"), false);
-    await evaluate(`(() => {
-      const input = document.querySelector('#scenario-performanceReceipts');
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '500');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    })()`);
-    await waitFor("document.querySelector('[data-testid=pool-result]')?.textContent === 'AED 1,050'", "performance receipts added to fund accrual");
+    const total = "document.querySelector('#panel-calculator:not([hidden]) [data-testid=pool-result]')?.textContent";
+    await waitFor(`${total} === 'AED 1,954.50'`, "full receipts allocate the two fixed shares");
+    assert.equal(await evaluate("Boolean(document.querySelector('#panel-calculator input[type=range], #calculator-pilot-founderHours, #min-hotels, #min-collected'))"), false);
+    await evaluate(setControl("scenario-revOpsCleared", "500"));
+    await waitFor(`${total} === 'AED 554.50'`, "only the cleared RevOps receipt contributes");
+    await evaluate(setControl("scenario-evidence", "pending"));
+    await waitFor(`${total} === 'AED 304.50' && document.querySelector('#panel-calculator .scenario-result').innerText.includes('Outstanding step: independent review')`, "evidence pending retains the subscription allocation only");
+    await evaluate(setControl("scenario-evidence", "none"));
+    await waitFor("document.querySelector('#panel-calculator .scenario-result').innerText.includes('No evidence to support the gain')", "missing evidence differs from pending review");
+    await evaluate(setControl("scenario-service", "free"));
+    await waitFor(`${total} === 'AED 0'`, "free participation allocates nothing");
+    assert.equal(await evaluate("Boolean(document.querySelector('#scenario-subscriptionCleared, #scenario-revOpsCleared, #scenario-evidence'))"), false);
+    console.log(`Calculator at ${width} px: full, partial, evidence pending, no evidence and free results verified.`);
   }
 });

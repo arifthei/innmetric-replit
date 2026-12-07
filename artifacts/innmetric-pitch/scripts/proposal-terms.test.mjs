@@ -43,7 +43,7 @@ test('the baseline never mixes seasons', () => {
 
 test('the Department holds the fund and carries out the independent review', () => {
   assert.match(section('commercial'), /Holder: the Department, in a separate account/);
-  assert.match(section('commercial'), /10% of every fee InnMetric receives/);
+  assert.match(section('commercial'), /10% of cleared subscription receipts and 50% of cleared RevOps performance fees/);
   assert.match(section('verification'), /carry out the independent review through its own team or a government body it names/);
 });
 

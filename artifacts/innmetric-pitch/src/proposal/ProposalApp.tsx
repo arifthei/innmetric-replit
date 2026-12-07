@@ -1,58 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Printer, RotateCcw } from 'lucide-react';
-import { calculateScenario, exampleScenario, type Scenario } from './calculator';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Printer } from 'lucide-react';
 import { questions, sections, type SectionId } from './content';
 import { EvidencePack, WaveCalendar } from './DeliveryExhibits';
 import { PilotControls, PilotScenario } from './PilotScenario';
 import { pilotDefaults, pilotSchedule } from './wave-plan';
 
-const aed = (value: number) => `AED ${new Intl.NumberFormat('en-AE', { maximumFractionDigits: 2 }).format(value)}`;
 const getSection = (): SectionId => sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
-
-function Calculator() {
-  const [input, setInput] = useState<Scenario>({ ...exampleScenario });
-  const result = calculateScenario(input);
-  const update = (key: keyof Scenario, value: string, max: number) => {
-    setInput((previous) => ({ ...previous, [key]: Math.min(max, Math.max(0, Number(value) || 0)) }));
-  };
-  const controls: { key: keyof Scenario; label: string; max: number; step: number; format: (n: number) => string }[] = [
-    { key: 'hotels', label: 'Eligible hotels', max: 100, step: 1, format: String },
-    { key: 'takeUp', label: 'Subscription take-up', max: 100, step: 1, format: (n) => `${n}%` },
-    { key: 'monthlyFee', label: 'Average monthly fee (AED 2,016 to 6,423)', max: 10000, step: 1, format: aed },
-    { key: 'collection', label: 'Service invoices collected', max: 100, step: 1, format: (n) => `${n}%` },
-    { key: 'performanceReceipts', label: 'Cleared performance fee receipts', max: 100000, step: 50, format: aed },
-    { key: 'poolShare', label: 'Fund share of received fees (proposed 10%)', max: 100, step: 1, format: (n) => `${n}%` },
-  ];
-
-  return <>
-    <div className="proposal-notice"><span className="status-dot" /> Fictional inputs only. The proposed fund share is 10% of the fees InnMetric receives; the other values are planning assumptions.</div>
-    <div className="calculator-layout">
-      <div className="calculator-inputs">
-        <div className="card-heading"><h3>Set the scenario</h3><button className="text-button" onClick={() => setInput({ ...exampleScenario })}><RotateCcw size={14} /> Reset example</button></div>
-        {controls.map((control) => <div className="range-field" key={control.key}>
-          <label htmlFor={`scenario-${control.key}`}>{control.label}<output htmlFor={`scenario-${control.key}`}>{control.format(input[control.key])}</output></label>
-          <input id={`scenario-${control.key}`} type="range" min="0" max={control.max} step={control.step} value={input[control.key]} onChange={(event) => update(control.key, event.target.value, control.max)} />
-          <div className="range-ends" aria-hidden="true"><span>{control.format(0)}</span><span>{control.format(control.max)}</span></div>
-        </div>)}
-      </div>
-      <div className="scenario-result" aria-live="polite" aria-atomic="true">
-        <span className="eyebrow">Paid service · monthly illustration</span>
-        <p className="result-label">Illustrative fund accrual</p><p className="result-total" data-testid="pool-result">{aed(result.accrual)}</p>
-        <p className="result-description">An allocation from InnMetric’s own cleared receipts. It is not cash in the fund or an extra hotel payment.</p>
-        <dl className="result-breakdown">
-          <div><dt>Paying hotels <small>rounded down</small></dt><dd>{result.payingHotels}</dd></div>
-          <div><dt>Service fees invoiced</dt><dd>{aed(result.invoiced)}</dd></div>
-          <div><dt>Cleared service fees</dt><dd>{aed(result.serviceReceipts)}</dd></div>
-          <div><dt>Cleared performance fees</dt><dd>{aed(input.performanceReceipts)}</dd></div>
-          <div><dt>Total cleared receipts</dt><dd>{aed(result.collected)}</dd></div>
-          <div><dt>InnMetric receipts after accrual <small>before costs and tax</small></dt><dd>{aed(result.retained)}</dd></div>
-        </dl>
-        <div className="pilot-zero"><span>Free pilot accrual and transfers</span><strong>AED 0</strong><small>Proposed first accrual: the first paid month. Transfer only after custody approval.</small></div>
-      </div>
-    </div>
-    <div className="method-note"><strong>Calculation</strong><p>Round down the paying hotel count. Multiply it by the monthly fee and collection rate for cleared service receipts. Add cleared performance receipts and apply the fund share.</p><p>Enter only performance fees actually received in the scenario, not invoiced fees or the underlying hotel gains. This illustration does not set funding thresholds or model transfers, supplier payments, taxes or delivery costs.</p></div>
-  </>;
-}
 
 export function ProposalApp() {
   const [active, setActive] = useState<SectionId>(getSection);
@@ -140,10 +93,10 @@ export function ProposalApp() {
           {section.table && <div className="proposal-table-wrap" role="region" aria-label={section.table.title} tabIndex={0}><table><caption>{section.table.title}</caption><thead><tr>{section.table.headers.map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row[0]}>{row.map((cell, i) => i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>}
           {section.cards && <div className={`proposal-cards ${section.id === 'roadmap' ? 'roadmap-cards' : ''}`}>{section.cards.map((card) => <article className="proposal-card" key={card.title}>{card.label && <span className="card-label">{card.label}</span>}<h2>{card.title}</h2><ul>{card.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></article>)}</div>}
           {section.note && <div className="method-note"><strong>{section.id === 'roadmap' ? 'The decision to start' : 'Boundary / to confirm'}</strong><p>{section.note}</p></div>}
-          {section.id === 'timeline' && <WaveCalendar schedule={schedule}><PilotControls input={pilotInput} onChange={updatePilotInput} scope="timeline" /></WaveCalendar>}
+          {section.id === 'timeline' && <WaveCalendar schedule={schedule}><PilotControls input={pilotInput} onChange={updatePilotInput} /></WaveCalendar>}
           {section.id === 'implementation' && <EvidencePack />}
           {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details key={question.title} open={i === 0}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true" /></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
-          {section.id === 'calculator' && <><PilotScenario schedule={schedule} onReset={() => setPilotInput(pilotDefaults)}><PilotControls input={pilotInput} onChange={updatePilotInput} scope="calculator" /></PilotScenario><Calculator /></>}
+          {section.id === 'calculator' && <PilotScenario />}
         </section>)}
         <div className="section-pagination"><button className="text-button" disabled={index === 0} onClick={() => navigate(sections[index - 1].id, true)}><ArrowLeft size={15} />Previous</button><span>{String(index + 1).padStart(2, '0')} / {sections.length}</span><button className="next-button" disabled={index === sections.length - 1} onClick={() => navigate(sections[index + 1].id, true)}>{index < sections.length - 1 ? sections[index + 1].label : 'End of proposal'}<ArrowRight size={15} /></button></div>
         <footer className="proposal-footer"><span>Prepared for Fujairah Tourism and Antiquities Department</span><span>InnMetric · Preliminary proposal, not a signed agreement</span></footer>
