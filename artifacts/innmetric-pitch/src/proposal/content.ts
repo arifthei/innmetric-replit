@@ -128,8 +128,8 @@ export const sections: Section[] = [
     table: { title: 'Evidence status ladder', headers: ['Status', 'Required evidence', 'Use and boundary'], rows: [
       ['Not available', 'No permission, no usable baseline or no evidence to support the gain or savings.', 'Displays "not available". Retests and observations only; AED 0 claimable fee.'],
       ['Indicative', 'Window shorter than three complete months, no same-season baseline or reconciliation below 95%.', 'Directional observation only; not billed.'],
-      ['Reconciled · review pending', 'Hotel finance reconciled the gain to source records and independent review is pending.', 'Shows the outstanding independent review step. Invoice trigger remains conditional until confirmed by founders.'],
-      ['Independently verified', 'Reconciled by hotel finance and reproduced by the Department’s reviewer from the redacted source pack.', 'The only result called independently verified.'],
+      ['Reconciled · review pending', 'Agreed windows, same-season baseline and 95% reconciliation met; hotel finance reconciled the gain to source records and independent review is pending.', 'Shows the outstanding independent review step. Invoice trigger remains conditional until confirmed by founders.'],
+      ['Independently verified', 'Agreed windows, same-season baseline and 95% reconciliation met; reconciled by hotel finance and reproduced by the Department’s reviewer from the redacted source pack.', 'The only result called independently verified.'],
     ] },
     cards: [
       { title: 'Review chain for RevOps and savings', bullets: ['InnMetric assembles the intervention log, baseline, market adjustment and redacted evidence pack.', 'Hotel finance reconciles eligible revenue, OTA invoices and commissions to source records.', 'The Department’s reviewer reproduces RevOps claims from the redacted pack. Independent reproduction of a commission-savings claim is a proposed review with scope to be agreed.'] },
