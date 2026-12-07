@@ -2,29 +2,38 @@ import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import {
   acceptedServices, approvedExampleText, calculateScenario, evidenceOptions, exampleScenario,
-  formatAed, revOpsFeePercent, revOpsFundPercent, serviceOptions, subscriptionPriceText, subscriptionFundPercent,
+  formatAed, fundPercent, minimumRevOpsOnlyMonths, revOpsFeePercent, serviceOptions, subscriptionPriceText,
   workedCases, type Scenario,
 } from './calculator';
 
 const evidenceLabels = {
-  none: 'No supporting evidence',
+  none: 'Unavailable',
+  indicative: 'Indicative',
+  evidenced: 'Evidenced · review not required',
   pending: 'Independent review pending',
   verified: 'Independently verified',
 } satisfies Record<Scenario['evidence'], string>;
 
 const initialAmounts = {
   rooms: String(exampleScenario.rooms),
-  gain: String((exampleScenario.gainMinor ?? 0) / 100),
+  gain: String((exampleScenario.monthlyGainsMinor[0] ?? 0) / 100),
+  gain2: String((exampleScenario.monthlyGainsMinor[1] ?? 0) / 100),
+  gain3: String((exampleScenario.monthlyGainsMinor[2] ?? 0) / 100),
+  priorGain: String(exampleScenario.priorGainMinor / 100),
+  priorAssessed: String(exampleScenario.priorAssessedMinor / 100),
+  priorOnboardingCredit: String(exampleScenario.priorOnboardingCreditMinor / 100),
   subscription: String(exampleScenario.subscriptionClearedMinor / 100),
+  onboarding: String(exampleScenario.onboardingClearedMinor / 100),
   revOps: String(exampleScenario.revOpsClearedMinor / 100),
 };
 
-type ScenarioChoices = Pick<Scenario, 'service' | 'dataPermission' | 'gainDuringFreePeriod' | 'evidence'>;
+type ScenarioChoices = Pick<Scenario, 'service' | 'dataPermission' | 'gainDuringFreePeriod' | 'quarterClosed' | 'evidence'>;
 const initialState = {
   choices: {
     service: exampleScenario.service,
     dataPermission: exampleScenario.dataPermission,
     gainDuringFreePeriod: exampleScenario.gainDuringFreePeriod,
+    quarterClosed: exampleScenario.quarterClosed,
     evidence: exampleScenario.evidence,
   } satisfies ScenarioChoices,
   amounts: initialAmounts,
@@ -36,11 +45,16 @@ function toMinor(value: string) {
 }
 
 function readScenario({ choices, amounts }: typeof initialState): Scenario {
+  const month = (gain: string) => gain === '' ? null : toMinor(gain);
   return {
     ...choices,
     rooms: Number(amounts.rooms),
-    gainMinor: amounts.gain === '' ? null : toMinor(amounts.gain),
+    monthlyGainsMinor: [month(amounts.gain), month(amounts.gain2), month(amounts.gain3)],
+    priorGainMinor: toMinor(amounts.priorGain),
+    priorAssessedMinor: toMinor(amounts.priorAssessed),
+    priorOnboardingCreditMinor: toMinor(amounts.priorOnboardingCredit),
     subscriptionClearedMinor: toMinor(amounts.subscription),
+    onboardingClearedMinor: toMinor(amounts.onboarding),
     revOpsClearedMinor: toMinor(amounts.revOps),
   };
 }
@@ -74,15 +88,29 @@ export function PilotScenario() {
             {Object.entries(serviceOptions).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
         </label>
-        {services.subscription && <>
+        {(services.subscription || services.onboarding) &&
           <label className="scenario-field" htmlFor="scenario-rooms">Hotel rooms
             <input id="scenario-rooms" type="number" min="1" step="1" value={amounts.rooms} onChange={(event) => changeAmount('rooms')(event.currentTarget.value)} />
           </label>
+        }
+        {services.subscription &&
           <AmountField id="scenario-subscriptionCleared" label="Cleared subscription receipts (AED)" value={receiptValue(amounts.subscription, result.subscriptionClearedMinor)} onChange={changeAmount('subscription')} max={result.subscriptionFeeMinor / 100} />
+        }
+        {services.onboarding && <>
+          <p className="scenario-hint">RevOps only has no subscription, a {minimumRevOpsOnlyMonths}-month minimum term and one onboarding charge of half the monthly subscription for this room band.</p>
+          <AmountField id="scenario-onboardingCleared" label="Cleared onboarding fee to date (AED)" value={receiptValue(amounts.onboarding, result.onboardingClearedMinor)} onChange={changeAmount('onboarding')} max={result.onboardingFeeMinor / 100} />
         </>}
         {services.revOps && <>
-          <p className="scenario-hint">RevOps is optional revenue optimisation. No fixed RevOps-only price has been specified.</p>
-          <AmountField id="scenario-gain" label="Attributable room revenue gain or loss (AED)" value={amounts.gain} onChange={changeAmount('gain')} />
+          <p className="scenario-hint">Enter each month’s eligible, undisputed attributable room revenue gain or loss.</p>
+          <AmountField id="scenario-gain" label="Month 1 gain or loss (AED)" value={amounts.gain} onChange={changeAmount('gain')} />
+          <AmountField id="scenario-gain2" label="Month 2 gain or loss (AED)" value={amounts.gain2} onChange={changeAmount('gain2')} />
+          <AmountField id="scenario-gain3" label="Month 3 gain or loss (AED)" value={amounts.gain3} onChange={changeAmount('gain3')} />
+          <details>
+            <summary className="scenario-hint">Earlier quarters (if applicable)</summary>
+            <AmountField id="scenario-priorGain" label="Prior cumulative gain or loss (AED)" value={amounts.priorGain} onChange={changeAmount('priorGain')} />
+            <AmountField id="scenario-priorAssessed" label="Prior net fees assessed, before onboarding credit (AED)" value={amounts.priorAssessed} onChange={changeAmount('priorAssessed')} />
+            {services.onboarding && <AmountField id="scenario-priorOnboardingCredit" label="Onboarding credit already used (AED)" value={amounts.priorOnboardingCredit} onChange={changeAmount('priorOnboardingCredit')} />}
+          </details>
           <div className="scenario-field">
             <label htmlFor="scenario-evidence">Evidence for the gain</label>
             <select id="scenario-evidence" aria-describedby="scenario-evidence-detail" value={input.evidence} onChange={(event) => update('evidence', event.currentTarget.value as Scenario['evidence'])}>
@@ -92,7 +120,8 @@ export function PilotScenario() {
           </div>
           <label className="scenario-checkbox"><input type="checkbox" checked={input.dataPermission} onChange={(event) => update('dataPermission', event.currentTarget.checked)} /> Hotel gave permission to use the data</label>
           <label className="scenario-checkbox"><input type="checkbox" checked={input.gainDuringFreePeriod} onChange={(event) => update('gainDuringFreePeriod', event.currentTarget.checked)} /> Gain occurred during the free programme</label>
-          {result.revOpsFeeMinor > 0 && <AmountField id="scenario-revOpsCleared" label="Cleared RevOps fees (AED)" value={receiptValue(amounts.revOps, result.revOpsClearedMinor)} onChange={changeAmount('revOps')} max={result.revOpsFeeMinor / 100} />}
+          <label className="scenario-checkbox"><input type="checkbox" checked={input.quarterClosed} onChange={(event) => update('quarterClosed', event.currentTarget.checked)} /> Three-month billing period closed</label>
+          {result.revOpsBalanceMinor > 0 && <AmountField id="scenario-revOpsCleared" label="Cleared RevOps fees (AED)" value={receiptValue(amounts.revOps, result.revOpsClearedMinor)} onChange={changeAmount('revOps')} max={result.revOpsBalanceMinor / 100} />}
         </>}
       </div>
       <div className="scenario-result" aria-live="polite" aria-atomic="true">
@@ -103,32 +132,45 @@ export function PilotScenario() {
         <dl className="result-breakdown">
           <div><dt>Monthly subscription price</dt><dd>{formatAed(result.subscriptionFeeMinor)}</dd></div>
           <div><dt>Cleared subscription receipts</dt><dd>{formatAed(result.subscriptionClearedMinor)}</dd></div>
-          <div><dt>Subscription allocation ({subscriptionFundPercent}%)</dt><dd>{formatAed(result.subscriptionAllocationMinor)}</dd></div>
-          <div><dt>Calculated RevOps fee</dt><dd>{formatAed(result.revOpsFeeMinor)}</dd></div>
+          <div><dt>Subscription allocation ({fundPercent}%)</dt><dd>{formatAed(result.subscriptionAllocationMinor)}</dd></div>
+          {services.onboarding && <>
+            <div><dt>One-off onboarding charge</dt><dd>{formatAed(result.onboardingFeeMinor)}</dd></div>
+            <div><dt>Cleared onboarding fee to date</dt><dd>{formatAed(result.onboardingClearedMinor)}</dd></div>
+            <div><dt>Onboarding allocation ({fundPercent}%)</dt><dd>{formatAed(result.onboardingAllocationMinor)}</dd></div>
+          </>}
+          {services.revOps && <div><dt>Cumulative engagement gain or loss</dt><dd>{result.cumulativeGainMinor === null ? 'Unavailable' : formatAed(result.cumulativeGainMinor)}</dd></div>}
+          <div><dt>Calculated quarterly RevOps fee</dt><dd>{formatAed(result.revOpsFeeMinor)}</dd></div>
+          {services.onboarding && <>
+            <div><dt>Onboarding credit applied</dt><dd>{formatAed(result.onboardingCreditMinor)}</dd></div>
+            <div><dt>RevOps fee after onboarding credit</dt><dd>{formatAed(result.revOpsBalanceMinor)}</dd></div>
+          </>}
+          {result.revOpsOverassessmentMinor > 0 && <div><dt>Potential adjustment to prior RevOps fees</dt><dd>{formatAed(result.revOpsOverassessmentMinor)}</dd></div>}
           <div><dt>Cleared RevOps fees</dt><dd>{formatAed(result.revOpsClearedMinor)}</dd></div>
-          <div><dt>RevOps allocation ({revOpsFundPercent}%)</dt><dd>{formatAed(result.revOpsAllocationMinor)}</dd></div>
+          <div><dt>RevOps allocation ({fundPercent}%)</dt><dd>{formatAed(result.revOpsAllocationMinor)}</dd></div>
           <div><dt>Cash transferred to fund</dt><dd>Not modelled</dd></div>
         </dl>
         {services.revOps && <p className="result-description">
           {evidenceOptions[input.evidence]}. {input.evidence === 'pending' && 'Outstanding step: independent review to reproduce the attributable gain.'}
-          {result.gainMinor === null && ' No gain was entered.'}
-          {result.gainMinor !== null && result.gainMinor < 0 && ` Recorded loss: ${formatAed(-result.gainMinor)}.`}
+          {!input.quarterClosed && ' The billing period is not closed.'}
+          {result.gainMinor === null && ' One or more monthly results are missing.'}
+          {result.gainMinor !== null && result.gainMinor < 0 && ` Recorded quarterly loss: ${formatAed(-result.gainMinor)}.`}
         </p>}
       </div>
     </div>
     <div className="method-note">
       <strong>How it works</strong>
       <p>{subscriptionPriceText}</p>
-      <p>RevOps is {revOpsFeePercent}% of positive, eligible room revenue gain attributable to the agreed work and verified independently. Free-period gains and gains without permission or supporting evidence produce no fee in this illustration. A proposed evidence condition is at least 95% reconciliation. Department liaison time is estimated at 30 hours.</p>
-      <p>Allocation uses cleared amounts up to the illustrated fees. The examples exclude credits and refunds; any adjustment follows the original fee stream’s share. A ledger allocation is not a cash transfer, which requires approved custody.</p>
+      <p>Every three months, the RevOps fee is {revOpsFeePercent}% of the positive cumulative eligible gain from the agreed work, less fees already assessed. Losses offset gains. Hotel finance signs each month; where independent review applies, billing waits for the reviewer to reproduce the claim. Free-period gains, unconsented data and Indicative or Unavailable results cannot support a fee.</p>
+      <p>This illustration applies cleared onboarding as credit against later RevOps fees, up to the fee and only once. Onboarding is not refunded if no RevOps fee ever becomes due. Applying credit reduces the later cash receipt; it does not count as a second receipt.</p>
+      <p>The ledger allocates {fundPercent}% of cleared subscription, onboarding and RevOps fees, excluding VAT. Enter net receipts after any refunds or credits; a refund or credit reduces the original allocation at {fundPercent}%. The amounts combine one subscription month, one RevOps quarter and any one-off onboarding received; they are not cash transfers.</p>
     </div>
     <div className="proposal-table-wrap" role="region" aria-label="Worked allocation examples" tabIndex={0}>
       <table>
         <caption>Worked examples · one 100-room hotel, excluding VAT</caption>
-        <thead><tr>{['Scenario', 'Subscription cleared', 'RevOps cleared', 'Subscription allocation', 'RevOps allocation', 'Total allocation'].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+        <thead><tr>{['Scenario', 'Subscription cleared', 'Onboarding cleared', 'RevOps cleared', 'Total ledger allocation'].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{workedCases.map(({ label, scenario }) => {
           const example = calculateScenario(scenario);
-          return <tr key={label}><th scope="row">{label}</th><td>{formatAed(example.subscriptionClearedMinor)}</td><td>{formatAed(example.revOpsClearedMinor)}</td><td>{formatAed(example.subscriptionAllocationMinor)}</td><td>{formatAed(example.revOpsAllocationMinor)}</td><td>{formatAed(example.totalAllocationMinor)}</td></tr>;
+          return <tr key={label}><th scope="row">{label}</th><td>{formatAed(example.subscriptionClearedMinor)}</td><td>{formatAed(example.onboardingClearedMinor)}</td><td>{formatAed(example.revOpsClearedMinor)}</td><td>{formatAed(example.totalAllocationMinor)}</td></tr>;
         })}</tbody>
       </table>
     </div>

@@ -13,36 +13,49 @@ export const serviceOptions = {
 };
 
 export const evidenceOptions = {
-  none: 'No evidence to support the gain',
-  pending: 'Hotel finance reconciled the gain; independent review pending',
-  verified: 'Independently verified under the proposed protocol',
+  none: 'Unavailable: no fair baseline or no data shared',
+  indicative: 'Indicative: the window, comparison or 95% reconciliation condition is not met',
+  evidenced: 'Evidenced: hotel finance signed, exceptions were reviewed and no independent review applies',
+  pending: 'Evidenced: hotel finance signed; required independent review pending',
+  verified: 'Independently verified: hotel finance signed and the agreed reviewer reproduced the claim',
 };
 
 export interface Scenario {
   rooms: number;
   service: keyof typeof serviceOptions;
-  gainMinor: number | null;
+  monthlyGainsMinor: [number | null, number | null, number | null];
   gainDuringFreePeriod: boolean;
   dataPermission: boolean;
+  quarterClosed: boolean;
   evidence: keyof typeof evidenceOptions;
+  priorGainMinor: number;
+  priorAssessedMinor: number;
+  priorOnboardingCreditMinor: number;
   subscriptionClearedMinor: number;
+  onboardingClearedMinor: number;
   revOpsClearedMinor: number;
 }
 
 export const exampleScenario: Scenario = {
   rooms: 100,
   service: 'both',
-  gainMinor: 3300000,
+  monthlyGainsMinor: [3300000, 0, 0],
   gainDuringFreePeriod: false,
   dataPermission: true,
+  quarterClosed: true,
   evidence: 'verified',
+  priorGainMinor: 0,
+  priorAssessedMinor: 0,
+  priorOnboardingCreditMinor: 0,
   subscriptionClearedMinor: 304500,
+  onboardingClearedMinor: 0,
   revOpsClearedMinor: 330000,
 };
 
-export const subscriptionFundPercent = 10;
-export const revOpsFundPercent = 50;
+export const fundPercent = 10;
 export const revOpsFeePercent = 10;
+export const onboardingPercent = 50;
+export const minimumRevOpsOnlyMonths = 3;
 
 export function formatAed(minor: number) {
   return `AED ${new Intl.NumberFormat('en-AE', {
@@ -62,43 +75,67 @@ export function acceptedServices(service: Scenario['service']) {
   return {
     subscription: service === 'subscription' || service === 'both',
     revOps: service === 'revOps' || service === 'both',
+    onboarding: service === 'revOps',
   };
 }
 
-export function allocateFund(subscriptionClearedMinor: number, revOpsClearedMinor: number) {
-  const positiveMinor = (minor: number) => Number.isSafeInteger(minor) ? Math.max(0, minor) : 0;
-  const subscriptionAllocationMinor = Math.round(positiveMinor(subscriptionClearedMinor) / (100 / subscriptionFundPercent));
-  const revOpsAllocationMinor = Math.round(positiveMinor(revOpsClearedMinor) / (100 / revOpsFundPercent));
-  return { subscriptionAllocationMinor, revOpsAllocationMinor, totalAllocationMinor: subscriptionAllocationMinor + revOpsAllocationMinor };
+const positiveMinor = (minor: number) => Number.isSafeInteger(minor) ? Math.max(0, minor) : 0;
+const percentOf = (minor: number, percent: number) => Math.round(minor / (100 / percent));
+
+export function allocateFund(subscriptionClearedMinor: number, onboardingClearedMinor: number, revOpsClearedMinor: number) {
+  const allocation = (minor: number) => percentOf(positiveMinor(minor), fundPercent);
+  const subscriptionAllocationMinor = allocation(subscriptionClearedMinor);
+  const onboardingAllocationMinor = allocation(onboardingClearedMinor);
+  const revOpsAllocationMinor = allocation(revOpsClearedMinor);
+  return { subscriptionAllocationMinor, onboardingAllocationMinor, revOpsAllocationMinor, totalAllocationMinor: subscriptionAllocationMinor + onboardingAllocationMinor + revOpsAllocationMinor };
 }
 
 export function calculateScenario(input: Scenario) {
   const services = acceptedServices(input.service);
-  const subscriptionFeeMinor = services.subscription ? subscriptionPrice(input.rooms) : 0;
-  const gainMinor = input.gainMinor !== null && Number.isSafeInteger(input.gainMinor) ? input.gainMinor : null;
-  const hasEligibleGain = services.revOps && input.dataPermission && !input.gainDuringFreePeriod && input.evidence === 'verified' && gainMinor !== null && gainMinor > 0;
-  const revOpsFeeMinor = hasEligibleGain ? Math.round(gainMinor / (100 / revOpsFeePercent)) : 0;
-  const cleared = (receipt: number, fee: number) => Number.isSafeInteger(receipt) ? Math.min(fee, Math.max(0, receipt)) : 0;
+  const monthlyPrice = subscriptionPrice(input.rooms);
+  const subscriptionFeeMinor = services.subscription ? monthlyPrice : 0;
+  const onboardingFeeMinor = services.onboarding ? percentOf(monthlyPrice, onboardingPercent) : 0;
+  const cleared = (receipt: number, fee: number) => Math.min(fee, positiveMinor(receipt));
+  const onboardingClearedMinor = cleared(input.onboardingClearedMinor, onboardingFeeMinor);
+  const quarterGain = input.monthlyGainsMinor.reduce<number>((sum, gain) => sum + (gain ?? NaN), 0);
+  const gainMinor = input.monthlyGainsMinor.every(Number.isSafeInteger) && Number.isSafeInteger(quarterGain) ? quarterGain : null;
+  const totalGain = (gainMinor ?? NaN) + input.priorGainMinor;
+  const cumulativeGainMinor = Number.isSafeInteger(input.priorGainMinor) && Number.isSafeInteger(totalGain) ? totalGain : null;
+  const evidenceEligible = input.evidence === 'evidenced' || input.evidence === 'verified';
+  const canAssess = services.revOps && input.dataPermission && !input.gainDuringFreePeriod && input.quarterClosed && evidenceEligible && cumulativeGainMinor !== null;
+  const difference = canAssess ? percentOf(Math.max(0, cumulativeGainMinor), revOpsFeePercent) - positiveMinor(input.priorAssessedMinor) : 0;
+  const revOpsFeeMinor = Math.max(0, difference);
+  const revOpsOverassessmentMinor = Math.max(0, -difference);
+  const unusedOnboardingMinor = Math.max(0, onboardingClearedMinor - positiveMinor(input.priorOnboardingCreditMinor));
+  const onboardingCreditMinor = Math.min(revOpsFeeMinor, unusedOnboardingMinor);
+  const revOpsBalanceMinor = revOpsFeeMinor - onboardingCreditMinor;
   const subscriptionClearedMinor = cleared(input.subscriptionClearedMinor, subscriptionFeeMinor);
-  const revOpsClearedMinor = cleared(input.revOpsClearedMinor, revOpsFeeMinor);
+  const revOpsClearedMinor = cleared(input.revOpsClearedMinor, revOpsBalanceMinor);
   return {
     gainMinor,
+    cumulativeGainMinor,
     subscriptionFeeMinor,
+    onboardingFeeMinor,
+    onboardingCreditMinor,
+    onboardingClearedMinor,
     revOpsFeeMinor,
+    revOpsOverassessmentMinor,
+    revOpsBalanceMinor,
     subscriptionClearedMinor,
     revOpsClearedMinor,
-    ...allocateFund(subscriptionClearedMinor, revOpsClearedMinor),
+    ...allocateFund(subscriptionClearedMinor, onboardingClearedMinor, revOpsClearedMinor),
   };
 }
 
 export const workedCases = [
   { label: 'Free participation', scenario: { ...exampleScenario, service: 'free' } },
   { label: 'Subscription only, even if room revenue rises', scenario: { ...exampleScenario, service: 'subscription' } },
-  { label: 'RevOps only, paid in full', scenario: { ...exampleScenario, service: 'revOps' } },
+  { label: 'RevOps only, onboarding and net fee cleared', scenario: { ...exampleScenario, service: 'revOps', onboardingClearedMinor: 152250, revOpsClearedMinor: 177750 } },
+  { label: 'RevOps only, onboarding cleared and no gain', scenario: { ...exampleScenario, service: 'revOps', onboardingClearedMinor: 152250, monthlyGainsMinor: [0, 0, 0] } },
   { label: 'Both fees paid in full', scenario: exampleScenario },
   { label: 'Both services, RevOps unpaid', scenario: { ...exampleScenario, revOpsClearedMinor: 0 } },
   { label: 'Both services, RevOps partly paid', scenario: { ...exampleScenario, revOpsClearedMinor: 50000 } },
 ] satisfies { label: string; scenario: Scenario }[];
 
 const approvedExample = calculateScenario(exampleScenario);
-export const approvedExampleText = `If a 100-room hotel signs for both services and independent review verifies an eligible gain of ${formatAed(exampleScenario.gainMinor ?? 0)}, the illustrative RevOps fee is ${formatAed(approvedExample.revOpsFeeMinor)}. If both fees clear in full, the hotel pays ${formatAed(approvedExample.subscriptionClearedMinor + approvedExample.revOpsClearedMinor)} excluding VAT, including ${formatAed(approvedExample.totalAllocationMinor)} that InnMetric records for the fund. This assumes hypothetical approvals, not an invoice or a cash transfer.`;
+export const approvedExampleText = `A 100-room hotel chooses both services. In one quarter its independently verified attributable gain is ${formatAed(approvedExample.gainMinor ?? 0)}. After hotel finance signs and the reviewer reproduces the claim, the RevOps fee is ${formatAed(approvedExample.revOpsFeeMinor)}, leaving ${formatAed((approvedExample.gainMinor ?? 0) - approvedExample.revOpsFeeMinor)} of the gain after that fee alone. If the fee and one month’s ${formatAed(approvedExample.subscriptionFeeMinor)} subscription both clear, the hotel has paid ${formatAed(approvedExample.subscriptionClearedMinor + approvedExample.revOpsClearedMinor)} excluding VAT. As each payment clears, InnMetric records ${formatAed(approvedExample.subscriptionAllocationMinor)} from subscription and ${formatAed(approvedExample.revOpsAllocationMinor)} from RevOps. The total ledger allocation is ${formatAed(approvedExample.totalAllocationMinor)}, not cash transferred. This illustration assumes hypothetical approvals and is not an invoice.`;

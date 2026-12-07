@@ -96,20 +96,20 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
       console.log(`Q&A at ${width} px: all ${overflow.length} rows fit and reopen on both new and repeated deep links.`);
       await evaluate("document.querySelector('#tab-calculator').click()");
       const total = "document.querySelector('#panel-calculator:not([hidden]) [data-testid=pool-result]')?.textContent";
-      await waitFor(`${total} === 'AED 1,954.50'`, "full receipts allocate the two fixed shares");
+      await waitFor(`${total} === 'AED 634.50'`, "the detailed proposal example allocates ten percent of each cleared fee");
       assert.equal(await evaluate("Boolean(document.querySelector('#panel-calculator input[type=range], #calculator-pilot-founderHours, #min-hotels, #min-collected'))"), false);
       await evaluate(setControl("scenario-revOpsCleared", "500"));
-      await waitFor(`${total} === 'AED 554.50'`, "only the cleared RevOps receipt contributes");
+      await waitFor(`${total} === 'AED 354.50'`, "only the cleared RevOps receipt contributes");
       await evaluate("document.querySelector('#panel-calculator .card-heading button').click()");
-      await waitFor(`${total} === 'AED 1,954.50'`, "reset restores the illustrated receipts");
+      await waitFor(`${total} === 'AED 634.50'`, "reset restores the illustrated receipts");
       await replaceByTyping("scenario-gain", "30000");
       const revOpsReceipt = "document.getElementById('scenario-revOpsCleared')";
-      await waitFor(`${total} === 'AED 1,804.50' && ${revOpsReceipt}?.value === '3000' && ${revOpsReceipt}.max === '3000'`, "typing a lower gain caps the receipt at the final fee without losing the entered receipt");
+      await waitFor(`${total} === 'AED 604.50' && ${revOpsReceipt}?.value === '3000' && ${revOpsReceipt}.max === '3000'`, "typing a lower gain caps the receipt at the final fee without losing the entered receipt");
       await replaceByTyping("scenario-rooms", "49");
       const subscriptionReceipt = "document.getElementById('scenario-subscriptionCleared').value";
-      await waitFor(`${total} === 'AED 1,701.60' && ${subscriptionReceipt} === '2016'`, "typing a lower room count caps the displayed subscription receipt");
+      await waitFor(`${total} === 'AED 501.60' && ${subscriptionReceipt} === '2016'`, "typing a lower room count caps the displayed subscription receipt");
       await replaceByTyping("scenario-rooms", "100");
-      await waitFor(`${total} === 'AED 1,804.50' && ${subscriptionReceipt} === '3045'`, "typing a higher room count restores the original subscription receipt");
+      await waitFor(`${total} === 'AED 604.50' && ${subscriptionReceipt} === '3045'`, "typing a higher room count restores the original subscription receipt");
       await evaluate(setControl("scenario-evidence", "pending"));
       await waitFor(`${total} === 'AED 304.50' && document.querySelector('#panel-calculator .scenario-result').innerText.includes('Outstanding step: independent review')`, "evidence pending retains the subscription allocation only");
       const selectFit = await evaluate(`(() => {
@@ -122,17 +122,25 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
         return { fits: maxLabel <= available, description: document.getElementById(select.getAttribute('aria-describedby')).innerText };
       })()`);
       assert.equal(selectFit.fits, true, `native evidence option labels fit at ${width} px`);
-      assert.match(selectFit.description, /Hotel finance reconciled the gain; independent review pending/);
+      assert.match(selectFit.description, /hotel finance signed; required independent review pending/);
       if (width <= 375) {
         await evaluate("document.getElementById('scenario-evidence').scrollIntoView({ block: 'center' })");
         await screenshot(`evidence-pending-${width}`);
       }
       await evaluate(setControl("scenario-evidence", "none"));
-      await waitFor("document.querySelector('#panel-calculator .scenario-result').innerText.includes('No evidence to support the gain')", "missing evidence differs from pending review");
+      await waitFor("document.querySelector('#panel-calculator .scenario-result').innerText.includes('Unavailable: no fair baseline or no data shared')", "missing evidence differs from pending review");
+      await evaluate(setControl("scenario-evidence", "indicative"));
+      await waitFor(`${total} === 'AED 304.50' && document.querySelector('#panel-calculator .scenario-result').innerText.includes('Indicative:')`, "indicative results cannot support a RevOps fee");
+      await evaluate(setControl("scenario-evidence", "evidenced"));
+      await waitFor(`${total} === 'AED 604.50'`, "finance sign-off suffices when independent review does not apply");
+      await evaluate(setControl("scenario-service", "revOps"));
+      assert.equal(await evaluate("Boolean(document.querySelector('#scenario-subscriptionCleared'))"), false);
+      await evaluate(setControl("scenario-onboardingCleared", "1522.50"));
+      await waitFor(`${total} === 'AED 300' && ${revOpsReceipt}?.value === '1477.5' && document.querySelector('#panel-calculator .scenario-result').innerText.includes('AED 152.25')`, "onboarding is allocated once and reduces the cleared RevOps balance");
       await evaluate(setControl("scenario-service", "free"));
       await waitFor(`${total} === 'AED 0'`, "free participation allocates nothing");
-      assert.equal(await evaluate("Boolean(document.querySelector('#scenario-subscriptionCleared, #scenario-revOpsCleared, #scenario-evidence'))"), false);
-      console.log(`Calculator at ${width} px: full and partial receipts, typed gain and room-band changes, pending or missing evidence and free participation verified.`);
+      assert.equal(await evaluate("Boolean(document.querySelector('#scenario-subscriptionCleared, #scenario-onboardingCleared, #scenario-revOpsCleared, #scenario-evidence'))"), false);
+      console.log(`Calculator at ${width} px: cleared receipts, typed gain and room-band changes, evidence gates, onboarding credit and free participation verified.`);
       await evaluate("document.querySelector('#panel-calculator .card-heading button').click()");
       await send("Emulation.setEmulatedMedia", { media: "print" });
       const print = await evaluate(`(() => {
