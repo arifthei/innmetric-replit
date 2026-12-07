@@ -8,9 +8,9 @@ const controls: {
   key: keyof PilotInput; label: string; owner: string; min: number; max: number; step: number; unit: string; dateInput?: boolean;
 }[] = [
   { key: 'reconciliation', label: 'Revenue reconciliation threshold', owner: 'InnMetric (operations)', min: 0, max: 100, step: 1, unit: '%' },
-  { key: 'liaisonHours', label: 'Scheduled Department liaison hours', owner: 'the Department', min: 0, max: 25, step: 0.5, unit: ' h' },
+  { key: 'liaisonHours', label: 'Scheduled Department liaison hours', owner: 'the Department', min: 0, max: 60, step: 1, unit: ' h' },
   { key: 'hotelsPerWave', label: 'Hotels per wave', owner: 'InnMetric, with the Department', min: 1, max: pilotHotels, step: 1, unit: '', dateInput: true },
-  { key: 'spacingWeeks', label: 'Weeks between wave starts', owner: 'InnMetric (operations)', min: 4, max: 6, step: 1, unit: '', dateInput: true },
+  { key: 'spacingWeeks', label: 'Weeks between wave starts', owner: 'InnMetric (operations)', min: 14, max: 20, step: 1, unit: '', dateInput: true },
   { key: 'repairDay', label: 'Last qualifying repair (hotel day)', owner: 'InnMetric (operations)', min: 11, max: 20, step: 1, unit: '', dateInput: true },
 ];
 
@@ -38,7 +38,7 @@ export function PilotScenario({ schedule, onReset, children }: { schedule: Retur
       </div>
       <div className="scenario-result">
         <span className="eyebrow">Pilot · programme schedule</span>
-        <p className="result-description">In this fictional schedule, Day 1 is the first signature. Wave size, spacing and repair day set the example dates for {pilotHotels} hotels. Actual scope and dates are agreed with the Department at mobilisation.</p>
+        <p className="result-description">In this fictional schedule, Day 1 is the first signature. Wave 1 takes 4 to 5 hotels and an optional midpoint wave adds up to 5 more inside a 9 to 10 month programme (up to {pilotHotels} hotels). Actual scope and dates are agreed with the Department at mobilisation.</p>
         <dl className="result-breakdown" aria-live="polite" aria-atomic="true">
           <div><dt>Waves</dt><dd>{schedule.waves}</dd></div>
           <div><dt>Last service day</dt><dd>Day {schedule.serviceClose}</dd></div>

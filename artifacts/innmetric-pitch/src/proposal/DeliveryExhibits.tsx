@@ -5,11 +5,11 @@ import './exhibits.css';
 export function WaveCalendar({ schedule, children }: { schedule: ReturnType<typeof pilotSchedule>; children: ReactNode }) {
   return <figure className="delivery-exhibit">
     <figcaption><span className="eyebrow">Planning scenario</span><h2>When would management receive the evidence?</h2></figcaption>
-    <p>Programme Day 1 is the first signature. Hotels in each wave sign together; the last wave may be smaller.</p>
+    <p>Programme Day 1 is the first signature. The first wave takes 4 to 5 hotels and an optional midpoint wave adds up to 5 more inside a 9 to 10 month programme.</p>
     <p>Example dates only. Each hotel’s free 45 days start at its own signature; actual dates are set at mobilisation with the Department.</p>
     <div className="plan-controls">{children}</div>
     <div className="proposal-table-wrap" tabIndex={0} role="region" aria-label="Hotel wave calendar">
-      <table><caption>Programme days for {pilotHotels} hotels</caption>
+      <table><caption>Programme days for up to {pilotHotels} hotels (5 + 5 midpoint waves)</caption>
         <thead><tr><th scope="col">Wave</th><th scope="col">First day</th><th scope="col">Service ends</th><th scope="col">Observation complete*</th><th scope="col">Records due*</th></tr></thead>
         <tbody>{schedule.rows.map(wave => <tr key={wave.number}><th scope="row">Wave {wave.number}</th><td>{wave.start}</td><td>{wave.serviceClose}</td><td>{wave.observationEnd}</td><td>{wave.recordsDue}</td></tr>)}</tbody>
       </table>

@@ -5,8 +5,10 @@ import { freeDays, monthlyFees, questions, sections } from '../src/proposal/cont
 const all = JSON.stringify([sections, questions]);
 const section = (id) => JSON.stringify(sections.find((s) => s.id === id));
 
-test('no open TBD markers remain in the proposal copy', () => {
+test('no open TBD markers, USD mentions or 12.5-hour estimates remain in the proposal copy', () => {
   assert.doesNotMatch(all, /\bTBD\b/);
+  assert.doesNotMatch(all, /\bUSD\b/);
+  assert.doesNotMatch(all, /12\.5/);
 });
 
 test('copy follows the site lint rules', () => {

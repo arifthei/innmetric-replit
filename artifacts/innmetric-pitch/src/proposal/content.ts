@@ -14,7 +14,7 @@ export const monthlyFees = [
   { band: 'More than 300 rooms', usd: 1749, aed: 6423 },
 ];
 export const paidService = "After the free 45 days a hotel pays only if it signs a separate acceptance: a monthly fee by hotel size plus 10% of verified attributable revenue gain. There is no cap on the percentage; it moves only with verified gain.";
-export const paidServiceTerms = "Monthly fees excluding VAT, converted from USD at 3.6725: AED 2,016 for 1 to 49 rooms; AED 3,045 for 50 to 149 rooms; AED 4,587 for 150 to 300 rooms; AED 6,423 for more than 300 rooms.";
+export const paidServiceTerms = "Monthly fees excluding VAT: AED 2,016 for 1 to 49 rooms; AED 3,045 for 50 to 149 rooms; AED 4,587 for 150 to 300 rooms; AED 6,423 for more than 300 rooms.";
 export const supplierFund = "The fund comes from InnMetric's own income: 10% of every fee InnMetric receives from a participating hotel, monthly fees and performance fees alike, measured before VAT. Hotels pay nothing extra and the Department contributes AED 0.";
 export const supplierFundTerms = "Holder: the Department, in a separate account. A neutral custodian is a fallback only if the Department cannot hold the account.";
 const proposedFundAccrual = "Nothing accrues during the free 45 days. From each hotel's first paid month InnMetric records 10% of the fees actually received in a separate ledger. A refunded or credited fee reduces the accrual by the same 10%. Hotels pay nothing extra and the Department contributes AED 0.";
