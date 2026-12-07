@@ -37,9 +37,43 @@ const initialAmounts = {
   revOps: String(exampleScenario.revOpsClearedMinor / 100),
 };
 
+type ScenarioChoices = Pick<Scenario, 'service' | 'dataPermission' | 'gainDuringFreePeriod' | 'evidence'>;
+const initialState = {
+  choices: {
+    service: exampleScenario.service,
+    dataPermission: exampleScenario.dataPermission,
+    gainDuringFreePeriod: exampleScenario.gainDuringFreePeriod,
+    evidence: exampleScenario.evidence,
+  } satisfies ScenarioChoices,
+  amounts: initialAmounts,
+};
+
 function toMinor(value: string) {
   const amount = Number(value);
   return Math.sign(amount) * Math.round(Math.abs(amount) * 100);
+}
+
+function readScenario({ choices, amounts }: typeof initialState): Scenario {
+  return {
+    ...choices,
+    rooms: Number(amounts.rooms),
+    gainMinor: amounts.gain === '' ? null : toMinor(amounts.gain),
+    subscriptionClearedMinor: toMinor(amounts.subscription),
+    revOpsClearedMinor: toMinor(amounts.revOps),
+  };
+}
+
+function clampReceipts(state: typeof initialState) {
+  const input = readScenario(state);
+  const result = calculateScenario(input);
+  return {
+    ...state,
+    amounts: {
+      ...state.amounts,
+      subscription: input.subscriptionClearedMinor === result.subscriptionClearedMinor ? state.amounts.subscription : String(result.subscriptionClearedMinor / 100),
+      revOps: input.revOpsClearedMinor === result.revOpsClearedMinor ? state.amounts.revOps : String(result.revOpsClearedMinor / 100),
+    },
+  };
 }
 
 function AmountField({ id, label, value, onChange, max }: { id: string; label: string; value: string; onChange: (value: string) => void; max?: number }) {
@@ -49,24 +83,19 @@ function AmountField({ id, label, value, onChange, max }: { id: string; label: s
 }
 
 export function PilotScenario() {
-  const [input, setInput] = useState(exampleScenario);
-  const [amounts, setAmounts] = useState(initialAmounts);
-  const update = <K extends keyof Scenario>(key: K, value: Scenario[K]) => setInput((previous) => ({ ...previous, [key]: value }));
-  const changeAmount = (key: keyof typeof amounts) => (value: string) => setAmounts((previous) => ({ ...previous, [key]: value }));
+  const [state, setState] = useState(initialState);
+  const { amounts } = state;
+  const input = readScenario(state);
+  const update = <K extends keyof ScenarioChoices>(key: K, value: ScenarioChoices[K]) => setState((previous) => clampReceipts({ ...previous, choices: { ...previous.choices, [key]: value } }));
+  const changeAmount = (key: keyof typeof amounts) => (value: string) => setState((previous) => clampReceipts({ ...previous, amounts: { ...previous.amounts, [key]: value } }));
   const services = acceptedServices(input.service);
-  const result = calculateScenario({
-    ...input,
-    rooms: Number(amounts.rooms),
-    gainMinor: amounts.gain === '' ? null : toMinor(amounts.gain),
-    subscriptionClearedMinor: toMinor(amounts.subscription),
-    revOpsClearedMinor: toMinor(amounts.revOps),
-  });
+  const result = calculateScenario(input);
 
   return <>
     <div className="proposal-notice"><span className="status-dot" /> One fictional hotel. Paid choices assume written acceptance after the free programme. All amounts exclude VAT.</div>
     <div className="calculator-layout">
       <div className="calculator-inputs">
-        <div className="card-heading"><h2>Set the scenario</h2><button className="text-button" onClick={() => { setInput(exampleScenario); setAmounts(initialAmounts); }}><RotateCcw size={14} /> Reset example</button></div>
+        <div className="card-heading"><h2>Set the scenario</h2><button className="text-button" onClick={() => setState(initialState)}><RotateCcw size={14} /> Reset example</button></div>
         <label className="scenario-field" htmlFor="scenario-service">Services accepted in writing
           <select id="scenario-service" value={input.service} onChange={(event) => update('service', event.currentTarget.value as Scenario['service'])}>
             {Object.entries(serviceOptions).map(([value, label]) => <option value={value} key={value}>{label}</option>)}

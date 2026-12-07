@@ -35,6 +35,15 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     assert.equal(await evaluate("Boolean(document.querySelector('#panel-calculator input[type=range], #calculator-pilot-founderHours, #min-hotels, #min-collected'))"), false);
     await evaluate(setControl("scenario-revOpsCleared", "500"));
     await waitFor(`${total} === 'AED 554.50'`, "only the cleared RevOps receipt contributes");
+    await evaluate(setControl("scenario-rooms", "49"));
+    await waitFor(`${total} === 'AED 451.60' && document.getElementById('scenario-subscriptionCleared').value === '2016'`, "a lower room band clamps the stored subscription receipt");
+    await evaluate(setControl("scenario-gain", "1000"));
+    await waitFor(`${total} === 'AED 251.60' && document.getElementById('scenario-revOpsCleared').value === '100'`, "a lower gain clamps the stored RevOps receipt");
+    await evaluate(setControl("scenario-rooms", "100"));
+    await evaluate(setControl("scenario-gain", "33000"));
+    await waitFor(`${total} === 'AED 251.60'`, "raising either fee does not restore receipts that were clamped");
+    await evaluate("document.querySelector('#panel-calculator .card-heading button').click()");
+    await waitFor(`${total} === 'AED 1,954.50'`, "reset restores the illustrated receipts");
     await evaluate(setControl("scenario-evidence", "pending"));
     await waitFor(`${total} === 'AED 304.50' && document.querySelector('#panel-calculator .scenario-result').innerText.includes('Outstanding step: independent review')`, "evidence pending retains the subscription allocation only");
     await evaluate(setControl("scenario-evidence", "none"));
@@ -42,6 +51,6 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     await evaluate(setControl("scenario-service", "free"));
     await waitFor(`${total} === 'AED 0'`, "free participation allocates nothing");
     assert.equal(await evaluate("Boolean(document.querySelector('#scenario-subscriptionCleared, #scenario-revOpsCleared, #scenario-evidence'))"), false);
-    console.log(`Calculator at ${width} px: full, partial, evidence pending, no evidence and free results verified.`);
+    console.log(`Calculator at ${width} px: full, partial, clamped receipts, evidence pending, no evidence and free results verified.`);
   }
 });
