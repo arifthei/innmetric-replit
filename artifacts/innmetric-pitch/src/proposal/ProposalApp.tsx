@@ -5,12 +5,16 @@ import { EvidencePack, WaveCalendar } from './DeliveryExhibits';
 import { PilotScenario } from './PilotScenario';
 
 const questionId = (index: number) => `question-${index + 1}`;
-const getQuestion = () => questions.findIndex((_, index) => window.location.hash === `#${questionId(index)}`);
-const getSection = (): SectionId => getQuestion() >= 0 ? 'questions' : sections.find((section) => section.id === window.location.hash.slice(1))?.id ?? 'roadmap';
+const getDestination = (): { section: SectionId; question: number } => {
+  const hash = window.location.hash.slice(1);
+  const question = questions.findIndex((_, index) => hash === questionId(index));
+  const section = question >= 0 ? 'questions' : sections.find((section) => section.id === hash)?.id ?? 'roadmap';
+  return { section, question };
+};
 
 export function ProposalApp() {
-  const [active, setActive] = useState<SectionId>(getSection);
-  const [linkedQuestion, setLinkedQuestion] = useState(getQuestion);
+  const [destination, setDestination] = useState(getDestination);
+  const { section: active } = destination;
   const [copied, setCopied] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const tabList = useRef<HTMLDivElement>(null);
@@ -18,12 +22,13 @@ export function ProposalApp() {
   const index = sections.findIndex((section) => section.id === active);
 
   useEffect(() => {
-    const sync = () => {
-      setActive(getSection());
-      setLinkedQuestion(getQuestion());
-    };
+    const sync = () => setDestination(getDestination());
     window.addEventListener('hashchange', sync);
-    return () => window.removeEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
   }, []);
   useEffect(() => {
     setCopied(false);
@@ -37,13 +42,15 @@ export function ProposalApp() {
     }
   }, [active]);
   useEffect(() => {
-    if (linkedQuestion < 0) return;
-    document.getElementById(questionId(linkedQuestion))?.scrollIntoView({ block: 'start' });
-  }, [linkedQuestion]);
+    if (destination.question < 0) return;
+    const answer = document.querySelector<HTMLDetailsElement>(`#${questionId(destination.question)}`);
+    if (!answer) return;
+    answer.open = true;
+    answer.scrollIntoView({ block: 'start' });
+  }, [destination]);
 
   const navigate = (id: SectionId, focusContent = false) => {
-    setActive(id);
-    setLinkedQuestion(-1);
+    setDestination({ section: id, question: -1 });
     window.history.replaceState(null, '', `#${id}`);
     if (focusContent) requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -103,7 +110,7 @@ export function ProposalApp() {
           {section.note && <div className="method-note"><strong>{section.id === 'roadmap' ? 'Shape the launch timetable' : 'Boundary / to confirm'}</strong><p>{section.note}</p></div>}
           {section.id === 'timeline' && <WaveCalendar />}
           {section.id === 'implementation' && <EvidencePack />}
-          {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details id={questionId(i)} key={question.title} open={i === 0 || i === linkedQuestion}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true" /></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
+          {section.id === 'questions' && <div className="question-list">{questions.map((question, i) => <details id={questionId(i)} key={question.title} open={i === 0}><summary><span>{String(i + 1).padStart(2, '0')}</span>{question.title}<span className="question-plus" aria-hidden="true" /></summary><div className="question-answer"><p>{question.answer}</p><button className="text-button" onClick={() => navigate(question.target, true)}>See {sections.find((s) => s.id === question.target)?.label}<ArrowRight size={14} /></button></div></details>)}</div>}
           {section.id === 'calculator' && <PilotScenario />}
         </section>)}
         <div className="section-pagination"><button className="text-button" disabled={index === 0} onClick={() => navigate(sections[index - 1].id, true)}><ArrowLeft size={15} />Previous</button><span>{String(index + 1).padStart(2, '0')} / {sections.length}</span><button className="next-button" disabled={index === sections.length - 1} onClick={() => navigate(sections[index + 1].id, true)}>{index < sections.length - 1 ? sections[index + 1].label : 'End of proposal'}<ArrowRight size={15} /></button></div>

@@ -78,13 +78,22 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
         assert.deepEqual(row, { open: true, pixels: 0 }, `Q&A row ${index + 1} at ${width} px`);
       }
       for (const [i, target] of answerTargets.entries()) {
-        await openHash(`question-${i + 1}`, "questions");
-        const detail = `#question-${i + 1}`;
-        assert.equal(await evaluate(`document.querySelector('${detail}').open`), true);
+        const hash = `question-${i + 1}`;
+        const detail = `#${hash}`;
+        const open = `document.querySelector('${detail}').open`;
+        const closeAnswer = `if (${open}) document.querySelector('${detail} summary').click()`;
+        await evaluate(closeAnswer);
+        assert.equal(await evaluate(open), false);
+        await openHash(hash, "questions");
+        await waitFor(open, `Q&A ${i + 1} reopens after a hash change`);
+        await evaluate(closeAnswer);
+        assert.equal(await evaluate(open), false);
+        await openHash(hash, "questions");
+        await waitFor(open, `Q&A ${i + 1} reopens on repeat navigation to the same hash`);
         await evaluate(`document.querySelector('${detail} button').click()`);
         await waitFor(`document.activeElement.matches('#panel-${target} h1') && location.hash === '#${target}'`, `Q&A ${i + 1} answer target`);
       }
-      console.log(`Q&A at ${width} px: all ${overflow.length} expanded rows fit without horizontal overflow.`);
+      console.log(`Q&A at ${width} px: all ${overflow.length} rows fit and reopen on both new and repeated deep links.`);
       await evaluate("document.querySelector('#tab-calculator').click()");
       const total = "document.querySelector('#panel-calculator:not([hidden]) [data-testid=pool-result]')?.textContent";
       await waitFor(`${total} === 'AED 1,954.50'`, "full receipts allocate the two fixed shares");
