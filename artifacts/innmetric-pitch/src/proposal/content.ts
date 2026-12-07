@@ -133,7 +133,7 @@ export const sections: Section[] = [
     ] },
     cards: [
       { title: 'Review chain for RevOps and savings', bullets: ['InnMetric assembles the intervention log, baseline, market adjustment and redacted evidence pack.', 'Hotel finance reconciles eligible revenue, OTA invoices and commissions to source records.', 'The Department’s reviewer reproduces RevOps claims from the redacted pack. Independent reproduction of a commission-savings claim is a proposed review with scope to be agreed.'] },
-      { title: 'Reviewer and open items to confirm', bullets: [reviewerPolicy, 'A claim the reviewer cannot reproduce is withdrawn from billing, credited back to the hotel at the original stream’s share if already billed and left out of the fund calculation.', 'Items flagged for agreement: savings reviewer scope and permissions, performance invoice approval trigger and dispute handling.'] },
+      { title: 'Reviewer and open items to confirm', bullets: [reviewerPolicy, 'A claim the reviewer cannot reproduce is withdrawn from billing, credited back to the hotel if already billed and removed from the fund ledger at the original stream’s share.', 'Items flagged for agreement: savings reviewer scope and permissions, performance invoice approval trigger and dispute handling.'] },
     ],
   },
   {
