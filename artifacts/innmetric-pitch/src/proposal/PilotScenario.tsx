@@ -63,17 +63,8 @@ function readScenario({ choices, amounts }: typeof initialState): Scenario {
   };
 }
 
-function clampReceipts(state: typeof initialState) {
-  const input = readScenario(state);
-  const result = calculateScenario(input);
-  return {
-    ...state,
-    amounts: {
-      ...state.amounts,
-      subscription: input.subscriptionClearedMinor === result.subscriptionClearedMinor ? state.amounts.subscription : String(result.subscriptionClearedMinor / 100),
-      revOps: input.revOpsClearedMinor === result.revOpsClearedMinor ? state.amounts.revOps : String(result.revOpsClearedMinor / 100),
-    },
-  };
+function receiptValue(raw: string, clearedMinor: number) {
+  return toMinor(raw) === clearedMinor ? raw : String(clearedMinor / 100);
 }
 
 function AmountField({ id, label, value, onChange, max }: { id: string; label: string; value: string; onChange: (value: string) => void; max?: number }) {
@@ -86,8 +77,8 @@ export function PilotScenario() {
   const [state, setState] = useState(initialState);
   const { amounts } = state;
   const input = readScenario(state);
-  const update = <K extends keyof ScenarioChoices>(key: K, value: ScenarioChoices[K]) => setState((previous) => clampReceipts({ ...previous, choices: { ...previous.choices, [key]: value } }));
-  const changeAmount = (key: keyof typeof amounts) => (value: string) => setState((previous) => clampReceipts({ ...previous, amounts: { ...previous.amounts, [key]: value } }));
+  const update = <K extends keyof ScenarioChoices>(key: K, value: ScenarioChoices[K]) => setState((previous) => ({ ...previous, choices: { ...previous.choices, [key]: value } }));
+  const changeAmount = (key: keyof typeof amounts) => (value: string) => setState((previous) => ({ ...previous, amounts: { ...previous.amounts, [key]: value } }));
   const services = acceptedServices(input.service);
   const result = calculateScenario(input);
 
@@ -105,7 +96,7 @@ export function PilotScenario() {
           <label className="scenario-field" htmlFor="scenario-rooms">Hotel rooms
             <input id="scenario-rooms" type="number" min="1" step="1" value={amounts.rooms} onChange={(event) => changeAmount('rooms')(event.currentTarget.value)} />
           </label>
-          <AmountField id="scenario-subscriptionCleared" label="Cleared subscription receipts (AED)" value={amounts.subscription} onChange={changeAmount('subscription')} max={result.subscriptionFeeMinor / 100} />
+          <AmountField id="scenario-subscriptionCleared" label="Cleared subscription receipts (AED)" value={receiptValue(amounts.subscription, result.subscriptionClearedMinor)} onChange={changeAmount('subscription')} max={result.subscriptionFeeMinor / 100} />
         </>}
         {services.revOps && <>
           <p className="scenario-hint">RevOps is optional revenue optimisation. No fixed RevOps-only price has been specified.</p>
@@ -117,7 +108,7 @@ export function PilotScenario() {
           </label>
           <label className="scenario-checkbox"><input type="checkbox" checked={input.dataPermission} onChange={(event) => update('dataPermission', event.currentTarget.checked)} /> Hotel gave permission to use the data</label>
           <label className="scenario-checkbox"><input type="checkbox" checked={input.gainDuringFreePeriod} onChange={(event) => update('gainDuringFreePeriod', event.currentTarget.checked)} /> Gain occurred during the free programme</label>
-          {result.revOpsFeeMinor > 0 && <AmountField id="scenario-revOpsCleared" label="Cleared RevOps fees (AED)" value={amounts.revOps} onChange={changeAmount('revOps')} max={result.revOpsFeeMinor / 100} />}
+          {result.revOpsFeeMinor > 0 && <AmountField id="scenario-revOpsCleared" label="Cleared RevOps fees (AED)" value={receiptValue(amounts.revOps, result.revOpsClearedMinor)} onChange={changeAmount('revOps')} max={result.revOpsFeeMinor / 100} />}
         </>}
       </div>
       <div className="scenario-result" aria-live="polite" aria-atomic="true">

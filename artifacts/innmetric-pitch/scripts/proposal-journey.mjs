@@ -10,6 +10,15 @@ const setControl = (id, value) => `(() => {
 })()`;
 
 await runJourney(async ({ send, evaluate, waitFor }) => {
+  async function replaceByTyping(id, value) {
+    await evaluate(`(() => {
+      const input = document.getElementById(${JSON.stringify(id)});
+      input.focus();
+      input.select();
+    })()`);
+    for (const text of value) await send("Input.insertText", { text });
+  }
+
   for (const width of [320, 375, 1280]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width, height: 850, deviceScaleFactor: 1, mobile: false,
@@ -35,15 +44,16 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     assert.equal(await evaluate("Boolean(document.querySelector('#panel-calculator input[type=range], #calculator-pilot-founderHours, #min-hotels, #min-collected'))"), false);
     await evaluate(setControl("scenario-revOpsCleared", "500"));
     await waitFor(`${total} === 'AED 554.50'`, "only the cleared RevOps receipt contributes");
-    await evaluate(setControl("scenario-rooms", "49"));
-    await waitFor(`${total} === 'AED 451.60' && document.getElementById('scenario-subscriptionCleared').value === '2016'`, "a lower room band clamps the stored subscription receipt");
-    await evaluate(setControl("scenario-gain", "1000"));
-    await waitFor(`${total} === 'AED 251.60' && document.getElementById('scenario-revOpsCleared').value === '100'`, "a lower gain clamps the stored RevOps receipt");
-    await evaluate(setControl("scenario-rooms", "100"));
-    await evaluate(setControl("scenario-gain", "33000"));
-    await waitFor(`${total} === 'AED 251.60'`, "raising either fee does not restore receipts that were clamped");
     await evaluate("document.querySelector('#panel-calculator .card-heading button').click()");
     await waitFor(`${total} === 'AED 1,954.50'`, "reset restores the illustrated receipts");
+    await replaceByTyping("scenario-gain", "30000");
+    const revOpsReceipt = "document.getElementById('scenario-revOpsCleared')";
+    await waitFor(`${total} === 'AED 1,804.50' && ${revOpsReceipt}?.value === '3000' && ${revOpsReceipt}.max === '3000'`, "typing a lower gain caps the receipt at the final fee without losing the entered receipt");
+    await replaceByTyping("scenario-rooms", "49");
+    const subscriptionReceipt = "document.getElementById('scenario-subscriptionCleared').value";
+    await waitFor(`${total} === 'AED 1,701.60' && ${subscriptionReceipt} === '2016'`, "typing a lower room count caps the displayed subscription receipt");
+    await replaceByTyping("scenario-rooms", "100");
+    await waitFor(`${total} === 'AED 1,804.50' && ${subscriptionReceipt} === '3045'`, "typing a higher room count restores the original subscription receipt");
     await evaluate(setControl("scenario-evidence", "pending"));
     await waitFor(`${total} === 'AED 304.50' && document.querySelector('#panel-calculator .scenario-result').innerText.includes('Outstanding step: independent review')`, "evidence pending retains the subscription allocation only");
     await evaluate(setControl("scenario-evidence", "none"));
@@ -51,6 +61,6 @@ await runJourney(async ({ send, evaluate, waitFor }) => {
     await evaluate(setControl("scenario-service", "free"));
     await waitFor(`${total} === 'AED 0'`, "free participation allocates nothing");
     assert.equal(await evaluate("Boolean(document.querySelector('#scenario-subscriptionCleared, #scenario-revOpsCleared, #scenario-evidence'))"), false);
-    console.log(`Calculator at ${width} px: full, partial, clamped receipts, evidence pending, no evidence and free results verified.`);
+    console.log(`Calculator at ${width} px: full and partial receipts, typed gain and room-band changes, pending or missing evidence and free participation verified.`);
   }
 });
